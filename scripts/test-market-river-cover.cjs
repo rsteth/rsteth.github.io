@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../market-river-cover.js'), 'utf8');
 const homepage = fs.readFileSync(path.join(__dirname, '../homepage.js'), 'utf8');
 const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-const base = 'https://market-river-generator-089089716476-dev.s3.us-east-1.amazonaws.com';
+const base = 'https://market-river-archive.robin-stethem.workers.dev';
 const record = (date, slot, weather, extra = {}) => ({
     date, slot, weather, image_url: `${base}/images/${date}-${slot}-${weather}.webp`, ...extra
 });

@@ -4,7 +4,7 @@
     const cover = document.querySelector('[data-market-river-cover]');
     if (!cover) return;
 
-    const base = 'https://market-river-generator-089089716476-dev.s3.us-east-1.amazonaws.com';
+    const base = 'https://market-river-archive.robin-stethem.workers.dev';
     const slots = ['open', 'midday', 'close'];
     const weather = ['sunny', 'cloudy', 'rainy'];
     const dateFormat = new Intl.DateTimeFormat('en-US', {
