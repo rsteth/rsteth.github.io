@@ -12,11 +12,7 @@ I started the Museum of Other Realities as a social space for creatives prototyp
 
 https://museumor.com
 
-## Prosocial Design
-
-A design lab for healthier social spaces, co-founded with Andy Moore. We build small research vehicles, like VanChat, to test how timing, size, and lightness affect trust and talk.
-
-https://prosocial.design
+Learning Machines: https://stethem.com/learning-machines/ — small ML teaching experiments. First: attention and memory.
 
 ## Reads
 
@@ -60,7 +56,11 @@ Generative art driven by live stock market data. At the open, midday, and close,
 
 [Read more](https://stethem.com/market-river/index.md)
 
-Learning Machines: https://stethem.com/learning-machines/ — small ML teaching experiments. First: attention and memory.
+## Prosocial Design
+
+A design lab for healthier social spaces, co-founded with Andy Moore. We build small research vehicles, like VanChat, to test how timing, size, and lightness affect trust and talk.
+
+https://prosocial.design
 
 ## Great Circle
 
