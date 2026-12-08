@@ -53,6 +53,7 @@
     <p>Fourteen dimensions does not mean fourteen spatial directions. It means fourteen independent coordinates are needed to specify the pose.</p>
     <p>In robotics, <strong>forward kinematics</strong> takes joint angles and calculates where the hands end up. <strong>Inverse kinematics</strong>, or IK, works backward: give the robot a desired hand pose and solve for joint angles that achieve it.</p>
     <p>Inverse kinematics may have more than one solution. Your elbow can move while your hand stays approximately in place; a robot can have that same redundancy.</p>
+    <p>In a working robot, IK usually sits low in the stack. A planner or a learned policy decides where the hands should go, and a fast controller solves for the joint angles many times a second, correcting as sensors report where the hands really are.</p>
     <div class="exhibit" id="panel-0" aria-labelledby="panel-0-title">
       <div class="exhibit-head">
         <h3 id="panel-0-title">Fourteen independent joint angles</h3>
@@ -66,7 +67,7 @@
       <div class="joint-vector" data-vector="0"></div>
     </div>
     <p>A <em>manifold</em> is a space that looks locally like an ordinary flat coordinate space, even if its global geometry is curved or complicated. The surface of a sphere is a familiar example: it sits in 3D space, but its location can be described with two coordinates.</p>
-    <p>Our robot&#x27;s configuration space is harder to visualize, partly because revolute joint angles have a rotational topology and real joints have limits. But the idea is the same: a point is a configuration, and a path through the space is a movement of the robot.</p>
+    <p>Our robot&#x27;s configuration space is harder to picture than a sphere. Each joint is a hinge, so its angle runs around a circle instead of along a line, and a real joint stops partway round, which gives the space edges. But the idea is the same: a point is a configuration, and a path through the space is a movement of the robot.</p>
   </section>
 
   <section id="grasp" aria-labelledby="heading-1">
@@ -79,7 +80,15 @@
     <p>The hands can no longer move independently. They must preserve a fixed relative position <strong>and orientation</strong>. In this idealized example, that introduces six independent constraints: three positional and three rotational.</p>
     <p class="equation">14 joint dimensions − 6 grasp constraints = 8 remaining dimensions</p>
     <p>So the valid poses of our fourteen-joint robot lie on an eight-dimensional <em>constraint manifold</em>, locally and away from singularities.</p>
+    <div class="exhibit" id="nest-figure" aria-labelledby="nest-figure-title">
+      <div class="exhibit-head">
+        <h3 id="nest-figure-title">Smaller spaces inside the larger one</h3>
+      </div>
+      <img class="sheet-static nest-static" src="./nest-static.svg" alt="A wireframe box with a curved sheet floating inside it and a narrow band running across the sheet. A key reads: every pose of the arms, 14 numbers; poses that keep the grasp, 8; poses a handoff uses, 2." width="640" height="500">
+      <p class="small">A sketch of the nesting, drawn with far fewer dimensions than the real thing. The box stands for every pose of the two arms, the sheet inside it for the poses that keep the grasp, and the band across the sheet for the poses one handoff uses. Each sits inside the one before, and each needs fewer numbers to say where you are in it.</p>
+    </div>
     <p>Six of those remaining degrees of freedom can describe the ball&#x27;s position and orientation; the other two describe ways the arms can change posture without moving the ball. This description is local: the whole space may not have one simple eight-number coordinate system.</p>
+    <p>In the panel below, those eight numbers go into an IK solver, written <em>g</em>, which returns the fourteen joint angles.</p>
     <div class="exhibit" id="panel-1" aria-labelledby="panel-1-title">
       <div class="exhibit-head">
         <h3 id="panel-1-title">Eight controls, one rigid grasp</h3>
@@ -134,7 +143,7 @@
     </ul>
     <p>The joint angles all change together when those two values change. We can write a compact decoder as:</p>
     <p class="equation">z ∈ ℝ², q ≈ f(z) ∈ ℝ¹⁴</p>
-    <p>The two numbers encode a point in a <em>learned or designed action space</em>. The decoder expands it into a full fourteen-joint pose; a constraint solver can correct the result to maintain the rigid grasp.</p>
+    <p>The two numbers encode a point in a <em>learned or designed action space</em>. The decoder expands it into a full fourteen-joint pose; a constraint solver can correct the result to maintain the rigid grasp. The panel below has both kinds: a designed <em>f</em>, which hands Reach and Present to the solver <em>g</em> and is exact, and a fitted <em>f</em>, which is approximate.</p>
     <div class="exhibit" id="panel-3" aria-labelledby="panel-3-title">
       <div class="exhibit-head">
         <h3 id="panel-3-title">Two ways to encode a handoff</h3>
@@ -156,9 +165,43 @@
   <section id="compression" aria-labelledby="heading-4">
     <p class="eyebrow">04 / compression isn&#x27;t always distillation</p>
     <h2 id="heading-4">Three operations that sound similar.</h2>
-    <p><strong>Constraint reduction:</strong> fourteen joint variables are restricted by six known grasp constraints, yielding an eight-dimensional valid set locally. This comes from geometry.</p>
-    <p><strong>Representation learning:</strong> recorded handoffs are approximated with a compact code. This discovers statistical structure in a collection of movements. The resulting 2D representation can be useful without spanning every motion the robot is capable of making.</p>
-    <p><strong>Knowledge distillation:</strong> a capable teacher, perhaps a slow planner that evaluates many possible motions, supplies behavior for a smaller student policy to imitate. Distillation transfers a mapping from situations to good actions; the student may or may not use a low-dimensional code.</p>
+    <div class="trio">
+      <div>
+        <svg viewBox="0 0 160 96" role="img" aria-label="A wireframe box with one flat sheet inside it: of all the box, only the sheet is allowed.">
+          <g fill="none" stroke="#302e28" stroke-opacity=".3"><path d="M60 62h70V12H60zM30 78 60 62M100 78l30-16M100 28l30-16M30 28 60 12"/></g>
+          <path d="M40 66 108 58 124 30 56 38z" fill="#c3c6b4" stroke="#302e28" stroke-opacity=".7"/>
+          <g fill="none" stroke="#302e28" stroke-opacity=".6"><path d="M30 78h70V28H30z"/></g>
+        </svg>
+        <h3>Constraint reduction</h3>
+        <p>Six known grasp constraints restrict the fourteen joint angles to an eight-dimensional set of valid poses, locally. Nothing is learned: it comes from geometry and is exact.</p>
+        <p>Here: the rigid grasp in <a href="#panel-1">the grasp panel</a>, where the solver <em>g</em> turns eight numbers into fourteen.</p>
+        <p class="formula">14 − 6 = 8, <i>q</i> = <i>g</i>(<i>c</i>)<span>eight numbers in, fourteen out, exact</span></p>
+      </div>
+      <div>
+        <svg viewBox="0 0 160 96" role="img" aria-label="A scatter of dots lying close to one straight line drawn through them, with a single hollow dot well off the line.">
+          <path d="M18 84h128M18 84V10" fill="none" stroke="#302e28" stroke-opacity=".3"/>
+          <path d="M22 74 142 24" fill="none" stroke="#9c4635" stroke-width="2" stroke-linecap="round"/>
+          <g fill="#302e28"><circle cx="30" cy="68" r="2.6"/><circle cx="40" cy="69" r="2.6"/><circle cx="49" cy="60" r="2.6"/><circle cx="58" cy="62" r="2.6"/><circle cx="68" cy="52" r="2.6"/><circle cx="77" cy="53" r="2.6"/><circle cx="87" cy="45" r="2.6"/><circle cx="97" cy="46" r="2.6"/><circle cx="107" cy="36" r="2.6"/><circle cx="118" cy="37" r="2.6"/><circle cx="130" cy="27" r="2.6"/></g>
+          <circle cx="112" cy="70" r="3.4" fill="none" stroke="#302e28" stroke-width="1.5"/>
+        </svg>
+        <h3>Representation learning</h3>
+        <p>Recorded handoffs are approximated with a compact code, which captures the statistical structure of that collection of movements. The code can be useful without covering every motion the robot can make.</p>
+        <p>Here: the fitted coordinates in <a href="#panel-3">the handoff panel</a>, where the decoder <em>f</em> is learned from examples and is approximate.</p>
+        <p class="formula"><i>q</i> ≈ <i>f</i>(<i>z</i>)<span>two numbers in, fourteen out, approximate</span></p>
+      </div>
+      <div>
+        <svg viewBox="0 0 160 96" role="img" aria-label="A large box labelled slow planner joined by an arrow to a small box labelled fast policy.">
+          <rect x="12" y="20" width="66" height="56" rx="3" fill="#dbd7ca" stroke="#302e28" stroke-opacity=".7"/>
+          <rect x="108" y="36" width="34" height="24" rx="3" fill="#f6f3eb" stroke="#302e28" stroke-opacity=".7"/>
+          <path d="M82 48h21M97 43l6 5-6 5" fill="none" stroke="#9c4635" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <g font-family="monospace" font-size="9" fill="#6b695f" text-anchor="middle"><text x="45" y="45">slow</text><text x="45" y="57">planner</text><text x="125" y="74">fast policy</text></g>
+        </svg>
+        <h3>Knowledge distillation</h3>
+        <p>A capable teacher, perhaps a slow planner that weighs many possible motions, supplies behavior for a smaller student policy to imitate. What transfers is a mapping from situations to good actions; the student may or may not use a low-dimensional code.</p>
+        <p>Here: nothing is distilled on this page, but the route search in <a href="#panel-2">the cost panel</a> is the kind of slow teacher a fast policy would copy. <a href="../attention-and-memory/">Lesson two</a> has a real case, a model converted by per-layer distillation.</p>
+        <p class="formula"><i>π</i>(<i>s</i>) ≈ plan(<i>s</i>)<span>a fast student imitating a slow teacher</span></p>
+      </div>
+    </div>
     <p>The same robot can benefit from all three. We can constrain its body using physics, describe practiced skills compactly, and transfer an expensive planner&#x27;s decisions into a faster controller.</p>
   </section>
 
@@ -180,7 +223,14 @@
     <p class="eyebrow">06 / back to learning machines</p>
     <h2 id="heading-6">High dimensionality doesn&#x27;t require high-dimensional solutions.</h2>
     <p>A neural network may work with representations containing thousands of numbers, while a particular task depends on variations along only a handful of effective directions. A compact representation can make the patterns easier to learn, reuse or control.</p>
-    <p>LoRA is a related example. It approximates a model&#x27;s <em>weight updates</em> with low-rank matrices rather than fine-tuning every weight independently. This doesn&#x27;t literally discover a robot-like manifold inside the network&#x27;s activations, but it exploits the possibility that useful adaptation can be expressed with relatively few effective parameters.</p>
+    <p><strong>L</strong>ow-<strong>R</strong>ank <strong>A</strong>daptation, or LoRA, is a related example. It approximates a model&#x27;s <em>weight updates</em> with low-rank matrices rather than fine-tuning every weight independently. In the terms of the panels above, the small matrices are the few numbers, and multiplying them together expands them into the full update. That makes LoRA more like the fitted <em>f</em> than like <em>g</em>. Nothing derives it from the problem; it is a bet that the update a task needs is one the small matrices can produce. It also doesn&#x27;t literally discover a robot-like manifold inside the network&#x27;s activations.</p>
+    <div class="exhibit" id="lora-figure" aria-labelledby="lora-figure-title">
+      <div class="exhibit-head">
+        <h3 id="lora-figure-title">Few numbers in, many numbers out</h3>
+      </div>
+      <img class="sheet-static lora-static" src="./lora-static.svg" alt="Top: fourteen joint-angle traces, seven for each arm, all changing as one control, Reach, runs from minus one to one. Bottom: a toy LoRA update drawn as grids of shaded cells, a tall 8 by 2 matrix B times a wide 2 by 10 matrix A giving the full 8 by 10 update, so 36 numbers set 80." width="640" height="590">
+      <p class="small">Top: the designed <em>f</em> from the handoff panel, with Present held at zero. Each line is one joint angle as Reach runs from −1 to 1, so one number moves fourteen. Bottom: a toy LoRA update with made-up numbers. Multiplying the tall matrix <em>B</em> by the wide matrix <em>A</em> fills in every cell of the update: one number in <em>B</em> sets a whole row, and one in <em>A</em> a whole column. Here 36 numbers set 80. For a 4,096 × 4,096 layer at rank 8, about 65 thousand would stand in for almost 17 million.</p>
+    </div>
     <p>Our volleyball robot began with fourteen independently movable joints. Under an idealized rigid grasp, it had eight available degrees of freedom. And a particular family of successful handoffs might be approximated with only two coordinated variables.</p>
     <p>Those last two variables aren&#x27;t universal. A handoff skill isn&#x27;t a juggling skill, and a good compression for one task may fail on another.</p>
     <p>The robot doesn&#x27;t need to rediscover the geometry of a sphere. It needs to learn what to do with the ball.</p>

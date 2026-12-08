@@ -12,6 +12,8 @@ import {project,depth,visibleBoxFaces,paintRobot} from '../learning-machines/man
 import {threadData,paintThreads,projector,rmsDegrees,VIEWS} from '../learning-machines/manifolds/threads.mjs';
 import * as Sheet from '../learning-machines/manifolds/sheet.mjs';
 import * as Terrain from '../learning-machines/manifolds/terrain.mjs';
+import * as Nest from '../learning-machines/manifolds/nest.mjs';
+import * as Lora from '../learning-machines/manifolds/lora.mjs';
 import {numberBoxHTML,vectorHTML,fixed} from '../learning-machines/manifolds/numbers.mjs';
 // Each route has dark ink and a pale casing; at least one edge exceeds 3:1 across the full field.
 const luminance=rgb=>rgb.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
@@ -165,7 +167,46 @@ for(const field of ['torque','jointLimit','clearanceCost']){
   assert.equal(Terrain.nearestCell(points,routes[1].path,-900,-900),null);
  }
 }
-assert.match(script,/terrainFigure\(\{onGoal:/);assert.match(script,/M\.planGridPath\(grid,start,goal,\{field,weight:4\}\)/);
+assert.match(script,/terrainFigure\(\{onGoal:/);
+// The two example buttons are toggles: the same handler shows an example and, pressed again, goes back.
+assert.match(script,/function inspect\(example\)\{if\(target===example\)/);assert.match(script,/out\.setAttribute\('aria-pressed',String\(target===F\.outsideSkill\)\)/);assert.match(script,/M\.planGridPath\(grid,start,goal,\{field,weight:4\}\)/);
+// Decoder and toy LoRA comparison (last section). The robot row is real: every swept pose keeps the grasp. The LoRA row is a toy
+// whose arithmetic must still be right: the update is B times A, has rank 2, and one number in B or A reaches exactly one row or column.
+assert.ok(page.includes('id="lora-figure"')&&page.includes('src="./lora-static.svg"'));assert.match(script,/loraFigure\(\$\('#lora-figure'\),F,M\)/);
+assert.ok(page.indexOf('id="learning"')<page.indexOf('id="lora-figure"')&&page.indexOf('id="lora-figure"')<page.indexOf('id="sources"'));
+{const samples=Lora.sweep(F,M);assert.equal(samples.length,33);assert.equal(samples[0].reach,-1);assert.equal(samples.at(-1).reach,1);
+ for(const s of samples){assert.equal(s.q.length,14);assert.ok(M.relativeGraspError(s.q).positionResidualM<.001,'every swept pose keeps the grasp');}
+ const moving=Array.from({length:14},(_,k)=>Math.max(...samples.map(s=>s.q[k]))-Math.min(...samples.map(s=>s.q[k]))).filter(range=>range>.01).length;assert.ok(moving>=10,'one control moves most of the fourteen joints');
+ const q=Lora.poseAt(M,samples,.4);assert.ok(M.relativeGraspError(q).positionResidualM<.001);
+ const lanes=Lora.lanesSVG(samples,.4,q);assert.equal((lanes.match(/<polyline/g)||[]).length,14);assert.equal((lanes.match(/<circle/g)||[]).length,14);assert.ok(!lanes.includes('NaN'));}
+{const factors=Lora.toyFactors(),W=Lora.product(factors),{few,many}=Lora.counts();
+ assert.equal(factors.B.length,Lora.ROWS);assert.equal(factors.B[0].length,Lora.RANK);assert.equal(factors.A.length,Lora.RANK);assert.equal(factors.A[0].length,Lora.COLS);
+ assert.equal(few,36);assert.equal(many,80);assert.equal(W.length,8);assert.equal(W[0].length,10);
+ for(let i=0;i<8;i++)for(let j=0;j<10;j++)assert.ok(Math.abs(W[i][j]-(factors.B[i][0]*factors.A[0][j]+factors.B[i][1]*factors.A[1][j]))<1e-12);
+ const changed=(next)=>{const V=Lora.product(next),cells=[];for(let i=0;i<8;i++)for(let j=0;j<10;j++)if(Math.abs(V[i][j]-W[i][j])>1e-9)cells.push([i,j]);return cells;};
+ const b=structuredClone(factors);b.B[Lora.PICK.B[0]][Lora.PICK.B[1]]+=.5;assert.ok(changed(b).length>0&&changed(b).every(([i])=>i===Lora.PICK.B[0]),'one number in B reaches one row of the update');
+ const a=structuredClone(factors);a.A[Lora.PICK.A[0]][Lora.PICK.A[1]]+=.5;assert.ok(changed(a).length>0&&changed(a).every(([,j])=>j===Lora.PICK.A[1]),'one number in A reaches one column of the update');
+ const grids=Lora.factorsSVG(factors);assert.equal((grids.match(/<rect/g)||[]).length,16+20+80+4);assert.ok(!grids.includes('NaN'));
+ assert.match(page,/Here 36 numbers set 80\./);assert.equal(2*4096*8,65536);assert.equal(4096*4096,16777216);}
+// Section 04 names one example of each operation from the page, with a small drawing and a formula for each.
+{const trio=page.slice(page.indexOf('<div class="trio">'),page.indexOf('id="contact"'));
+ assert.equal((trio.match(/<svg viewBox="0 0 160 96" role="img" aria-label="[^"]+"/g)||[]).length,3);assert.equal((trio.match(/class="formula"/g)||[]).length,3);
+ for(const [heading,target] of [['Constraint reduction','#panel-1'],['Representation learning','#panel-3'],['Knowledge distillation','#panel-2']]){assert.ok(trio.includes('<h3>'+heading+'</h3>'),heading);assert.ok(trio.includes('href="'+target+'"'),target);assert.ok(page.includes('id="'+target.slice(1)+'"'));}
+ assert.ok(readFileSync(resolve(root,'learning-machines/attention-and-memory/index.html'),'utf8').includes('per-layer distillation'),'lesson two is a real case of distillation');}
+// Nested-spaces sketch (grasp section): the sheet stays inside the box, the band stays on the sheet, and the painter stays finite
+// and inside its canvas at every yaw and size.
+assert.ok(page.includes('id="nest-figure"')&&page.includes('src="./nest-static.svg"'));assert.match(script,/nestFigure\(/);
+assert.ok(page.indexOf('id="grasp"')<page.indexOf('id="nest-figure"')&&page.indexOf('id="nest-figure"')<page.indexOf('id="panel-1"'),'the sketch sits in the grasp section, before its panel');
+for(let u=-Nest.EDGE;u<=Nest.EDGE+1e-9;u+=Nest.EDGE/8){
+ for(let v=-Nest.EDGE;v<=Nest.EDGE+1e-9;v+=Nest.EDGE/8){const z=Nest.height(u,v);assert.ok(z>.2&&z<Nest.TALL-.2,'the sheet floats inside the box');}
+ assert.ok(Math.abs(Nest.bandCentre(u))+Nest.BAND<Nest.EDGE-.2,'the band stays on the sheet');
+}
+for(const [W,H] of [[300,300],[507,436],[640,470]])for(let turn=0;turn<8;turn++){
+ const yaw=Nest.START_YAW+turn*Math.PI/4,P=Nest.projector(W,H,yaw);
+ for(const x of [-1,1])for(const y of [-1,1])for(const z of [0,Nest.TALL]){const [px,py]=P([x,y,z]);assert.ok(px>=0&&px<=W&&py>=60&&py<=H,`nest box stays inside a ${W}x${H} canvas, below its key`);}
+ const drawn=[];const nestContext=new Proxy({},{get:(_,k)=>k==='measureText'?t=>({width:t.length*7.2}):(...args)=>{for(const n of args)if(typeof n==='number')assert.ok(Number.isFinite(n),k);drawn.push(k);},set:()=>true});
+ Nest.paintNest(nestContext,W,H,yaw);assert.ok(drawn.includes('fill')&&drawn.filter(k=>k==='fillText').length===6);
+}
 // Schematic sheets (top of the page): each map point lifts to one point on every sheet, each sheet stretches the map's grid sideways in its own way (without folding it) so
 // no surface coordinate repeats a map coordinate and its outline runs both outside and inside the map's, the sheets stay stacked above the map, and the painter stays finite and inside its canvas.
 assert.ok(page.includes('id="sheet-figure"')&&page.includes('src="./sheet-static.svg"'));assert.match(script,/sheetFigure\(/);
@@ -202,13 +243,18 @@ assert.equal(fixed(-.001),'0.00');assert.equal(fixed(1.239),'1.24');
  assert.equal(six.length,6);assert.equal(two.length,2);assert.equal(new Set([...six,...two]).size,8,'all eight numbers differ');
  assert.ok(page.includes('<div class="numbers sheet-numbers">'+[surfaces,map].map(numberBoxHTML).join('')+'</div>'),'static number boxes match the default route');
  assert.notDeepEqual(Sheet.numbersAt(Sheet.TARGET,.5),Sheet.numbersAt(Sheet.TARGET,1));}
+assert.deepEqual(F.landscape.slice,{x:0,roll:0,pitch:0,yaw:0,leftPosture:0,rightPosture:0},'the six inputs the slice holds still');
+assert.ok(vectorHTML({symbol:'q',fn:'g',values:['1','2'],quiet:[1]}).includes('<span>1</span><span class="vector-quiet">2</span>'));
 assert.equal(numberBoxHTML({caption:'a < b',rows:[['r',['1','2']]]}),'<table class="number-box"><caption>a &lt; b</caption><tbody><tr><th scope="row">r</th><td>1</td><td>2</td></tr></tbody></table>');
-// Each robot panel shows its fourteen joint angles as a box. Beneath it the free panel writes the same angles out as the vector q,
-// and the other three show the smaller set of numbers that produced the pose.
-assert.match(script,/joint angles in degrees · 14 numbers/);assert.equal((script.match(/p\.fewer=\(\)=>/g)||[]).length,4);
-assert.match(script,/p\.fewer=\(\)=>\(\{symbol:'q',columns:7,/);
+// The free-arms panel shows its fourteen joint angles as a labelled box with the same angles written out as the vector q beneath.
+// The other three write q as a function of the few numbers that produced the pose (g for the solver, f, approximately, for the fit)
+// and then q written out again under that formula. g always takes the eight grasp numbers; the slice holds six of them at the
+// values the fixture records. Both controllers in the last panel are the decoder f of the text above it.
+assert.match(script,/joint angles in degrees · 14 numbers/);assert.equal((script.match(/p\.fewer=\(\)=>/g)||[]).length,3);assert.equal((script.match(/p\.boxed=true/g)||[]).length,1);
+assert.match(script,/q\]:\[formula,q\]\);\}/);
 assert.equal(vectorHTML({symbol:'q',values:['-1.5','2.0'],columns:2}),'<p class="vector" role="math" aria-label="q equals \u22121.5, 2.0"><i>q</i><span>=</span><span class="vector-body" style="grid-template-columns:repeat(2,auto)"><span>\u22121.5</span><span>2.0</span></span></p>');
-for(const caption of ['grasp controls · 8 numbers','position in the slice · 2 numbers','skill controls'])assert.ok(script.includes(caption),caption);
+for(const line of ["{symbol:'q',fn:'g',heads:['x','y','z','roll','pitch','yaw','L elbow','R elbow'],","quiet:[0,3,4,5,6,7],values:[grid.slice.x,p.ball.position[1],p.ball.position[2],grid.slice.roll,","{symbol:'q',fn:'f',heads:['Reach','Present'],","{symbol:'q',relation:'≈',fn:'f',heads:['PC1','PC2'],"])assert.ok(script.includes(line),line);
+assert.equal(vectorHTML({symbol:'q',relation:'≈',fn:'f',heads:['a','b'],values:['-0.5','1.0']}),'<p class="vector" role="math" aria-label="q is approximately f of \u22120.5, 1.0"><i>q</i><span>≈</span><i>f</i><span class="vector-paren">(</span><span class="vector-body has-heads" style="grid-template-columns:repeat(2,auto)"><span class="vector-head">a</span><span class="vector-head">b</span><span>\u22120.5</span><span>1.0</span></span><span class="vector-paren">)</span></p>');
 // Spinning never changes the drawn size: the scale depends on the canvas alone.
 {const span=yaw=>{const P=Sheet.projector(640,640,yaw),a=P([0,0,Sheet.MAP_Z]),b=P([0,0,1]);return Math.hypot(a[0]-b[0],a[1]-b[1]);};assert.ok(Math.abs(span(0)-span(1.3))<1e-9);}
 console.log('PASS: manifolds source integrity, links, four static fallbacks, article concepts, actual 14-joint FK, renderer finiteness, rank, route and PCA fixture integration, schematic sheet');
