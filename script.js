@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', function() {
-    const publicBaseUrl = 'https://market-river-generator-089089716476-dev.s3.us-east-1.amazonaws.com';
+    const publicBaseUrl = 'https://market-river-archive.robin-stethem.workers.dev';
     const slotOrder = ['open', 'midday', 'close'];
     const slotLabels = {
         open: 'Open',
