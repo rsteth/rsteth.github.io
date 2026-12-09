@@ -33,6 +33,7 @@ function render() {
   $('r-card').innerHTML = `<div class="card-picker"><span class="switch-label">Whose card</span>${state.pieces.map((piece, index) =>
     `<button type="button" data-act="piece" data-idx="${index}" data-fid="card-${index}" aria-pressed="${index === ui.piece}">${R.esc(R.show(piece))}</button>`).join('')}</div>` + R.cardHTML(m, ui.piece);
   $('r-listen').innerHTML = R.listenHTML(m);
+  $('r-work').innerHTML = R.workHTML(m);
   $('r-path-chips').innerHTML = R.pathChipsHTML(m);
   $('r-path-switch').innerHTML = R.switcherHTML(m);
   $('r-scores').innerHTML = R.scoresHTML(m);
