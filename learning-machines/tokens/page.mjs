@@ -92,15 +92,6 @@ stage.addEventListener('pointermove', event => {
 });
 for (const type of ['pointerup', 'pointercancel']) stage.addEventListener(type, () => { drag = null; });
 
-// Section links: mark the section being read.
-const links = [...document.querySelectorAll('.study-nav a')];
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) if (entry.isIntersecting) links.forEach(link => link.toggleAttribute('aria-current', link.hash === `#${entry.target.getAttribute('aria-labelledby')}`));
-  }, { rootMargin: '-30% 0px -60% 0px' });
-  links.forEach(link => observer.observe(document.querySelector(link.hash).closest('section')));
-}
-
 for (const id of ['mode', 'seed', 'yaw']) $(id).disabled = false;
 document.body.classList.add('notes-ready');
 render();

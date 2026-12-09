@@ -73,6 +73,8 @@
 .learning-study section[id^=stage-] {scroll-margin-top:64px;}
 /* Pieces */
 .panel-label {font:11px var(--font-mono);color:var(--muted);margin:0 0 8px;letter-spacing:.04em;}
+/* it labels the strip under it, so it keeps the strip's full width, not the text column */
+.token-study .learning-page > section > p.panel-label {max-width:none;}
 .piece-panel .text-box {border:0;padding:0 0 8px;margin:0 0 8px;}
 .token-study .piece-row {display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:16px 0;padding:0;}
 .token-study .piece-row li {padding:0;min-width:0;border:0;}
