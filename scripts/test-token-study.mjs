@@ -42,7 +42,7 @@ for(const subject of M.SUBJECTS)for(const verb of M.VERBS)for(const covered of [
 }
 
 // Caveats appear once; controls start disabled; nothing autoplays.
-for(const caveat of ['A hand-authored example, not a trained model','The eight notes and their labels are ours','stands in for the rest of a real vocabulary'])assert.equal(count(html,caveat),1,caveat);
+for(const caveat of ['hand-authored example, not a trained model','The eight notes and their labels are ours','stands in for the rest of a real vocabulary'])assert.equal(count(html,caveat),1,caveat);
 for(const id of ['choose','next-cycle','reset','mode','seed','yaw'])assert.match(html,new RegExp('disabled id="'+id+'"'));
 assert.equal(count(html,'<button '),count(html,' disabled>')+count(html,'<button disabled'),'every button starts disabled');
 assert.match(html,/role="status" aria-live="polite"/);assert.ok(!html.includes('<canvas'));
