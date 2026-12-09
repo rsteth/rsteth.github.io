@@ -179,5 +179,5 @@
 }
 /* Figures (standards, rules 10 to 12): a label above, `fig. NN / title`, and a caption below. */
 .study-figure {margin:36px 0 32px;}
-.study-figure .eyebrow {margin:0 0 16px;}
+.study-figure .eyebrow,.cards-figure .eyebrow {margin:0 0 16px;}
 .study-figure figcaption {font:12px/1.7 var(--font-mono);color:var(--muted);margin-top:16px;}
