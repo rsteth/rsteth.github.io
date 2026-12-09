@@ -96,7 +96,7 @@ A sketch of the nesting, drawn with far fewer dimensions than the real thing. Th
 </figcaption>
     </figure>
     <p>Six of those remaining degrees of freedom can describe the ball's position and orientation; the other two describe ways the arms can change posture without moving the ball. This description is local: the whole space may not have one simple eight-number coordinate system.</p>
-    <p>In the panel below, those eight numbers go into an IK solver, written <em>g</em>, which returns the fourteen joint angles.</p>
+    <p>In fig. 04, those eight numbers go into an IK solver, written <em>g</em>, which returns the fourteen joint angles.</p>
     <figure class="exhibit study-figure" id="panel-1" aria-labelledby="panel-1-title">
       <div class="exhibit-head">
         <p class="eyebrow" id="panel-1-title">fig. 04 / Eight controls, one rigid grasp</p>
@@ -153,7 +153,7 @@ Each valid pose in this slice has a cost, drawn as ground: the harder a pose is 
     </ul>
     <p>The joint angles all change together when those two values change. We can write a compact decoder as:</p>
     <p class="equation">z ∈ ℝ², q ≈ f(z) ∈ ℝ¹⁴</p>
-    <p>The two numbers encode a point in a <em>learned or designed action space</em>. The decoder expands it into a full fourteen-joint pose; a constraint solver can correct the result to maintain the rigid grasp. The panel below has both kinds: a designed <em>f</em>, which hands Reach and Present to the solver <em>g</em> and is exact, and a fitted <em>f</em>, which is approximate.</p>
+    <p>The two numbers encode a point in a <em>learned or designed action space</em>. The decoder expands it into a full fourteen-joint pose; a constraint solver can correct the result to maintain the rigid grasp. Fig. 06 has both kinds: a designed <em>f</em>, which hands Reach and Present to the solver <em>g</em> and is exact, and a fitted <em>f</em>, which is approximate.</p>
     <figure class="exhibit study-figure" id="panel-3" aria-labelledby="panel-3-title">
       <div class="exhibit-head">
         <p class="eyebrow" id="panel-3-title">fig. 06 / Two ways to encode a handoff</p>
@@ -185,7 +185,7 @@ Reach and Present are designed task coordinates. Principal component analysis (P
         </svg>
         <h3>Constraint reduction</h3>
         <p>Six known grasp constraints restrict the fourteen joint angles to an eight-dimensional set of valid poses, locally. Nothing is learned: it comes from geometry and is exact.</p>
-        <p>Here: the rigid grasp in <a href="#panel-1">the grasp panel</a>, where the solver <em>g</em> turns eight numbers into fourteen.</p>
+        <p>Here: the rigid grasp in <a href="#panel-1">fig. 04</a>, where the solver <em>g</em> turns eight numbers into fourteen.</p>
         <p class="formula">14 − 6 = 8, <i>q</i> = <i>g</i>(<i>c</i>)<span>eight numbers in, fourteen out, exact</span></p>
       </div>
       <div>
@@ -197,7 +197,7 @@ Reach and Present are designed task coordinates. Principal component analysis (P
         </svg>
         <h3>Representation learning</h3>
         <p>Recorded handoffs are approximated with a compact code, which captures the statistical structure of that collection of movements. The code can be useful without covering every motion the robot can make.</p>
-        <p>Here: the fitted coordinates in <a href="#panel-3">the handoff panel</a>, where the decoder <em>f</em> is learned from examples and is approximate.</p>
+        <p>Here: the fitted coordinates in <a href="#panel-3">fig. 06</a>, where the decoder <em>f</em> is learned from examples and is approximate.</p>
         <p class="formula"><i>q</i> ≈ <i>f</i>(<i>z</i>)<span>two numbers in, fourteen out, approximate</span></p>
       </div>
       <div>
@@ -209,7 +209,7 @@ Reach and Present are designed task coordinates. Principal component analysis (P
         </svg>
         <h3>Knowledge distillation</h3>
         <p>A capable teacher, perhaps a slow planner that weighs many possible motions, supplies behavior for a smaller student policy to imitate. What transfers is a mapping from situations to good actions; the student may or may not use a low-dimensional code.</p>
-        <p>Here: nothing is distilled on this page, but the route search in <a href="#panel-2">the cost panel</a> is the kind of slow teacher a fast policy would copy. <a href="../attention-and-memory/">Lesson two</a> has a real case, a model converted by per-layer distillation.</p>
+        <p>Here: nothing is distilled on this page, but the route search in <a href="#panel-2">fig. 05</a> is the kind of slow teacher a fast policy would copy. <a href="../attention-and-memory/">Lesson two</a> has a real case, a model converted by per-layer distillation.</p>
         <p class="formula"><i>π</i>(<i>s</i>) ≈ plan(<i>s</i>)<span>a fast student imitating a slow teacher</span></p>
       </div>
     </div>
@@ -232,14 +232,14 @@ Reach and Present are designed task coordinates. Principal component analysis (P
     <p class="eyebrow">07 / back to learning machines</p>
     <h2 id="learning">High dimensionality doesn't require high-dimensional solutions.</h2>
     <p>A neural network may work with representations containing thousands of numbers, while a particular task depends on variations along only a handful of effective directions. A compact representation can make the patterns easier to learn, reuse or control.</p>
-    <p><strong>L</strong>ow-<strong>R</strong>ank <strong>A</strong>daptation, or LoRA, is a related example. It approximates a model's <em>weight updates</em> with low-rank matrices rather than fine-tuning every weight independently. In the terms of the panels above, the small matrices are the few numbers, and multiplying them together expands them into the full update. That makes LoRA more like the fitted <em>f</em> than like <em>g</em>. Nothing derives it from the problem; it is a bet that the update a task needs is one the small matrices can produce. It also doesn't literally discover a robot-like manifold inside the network's activations.</p>
+    <p><strong>L</strong>ow-<strong>R</strong>ank <strong>A</strong>daptation, or LoRA, is a related example. It approximates a model's <em>weight updates</em> with low-rank matrices rather than fine-tuning every weight independently. In the terms of figs. 04 and 06, the small matrices are the few numbers, and multiplying them together expands them into the full update. That makes LoRA more like the fitted <em>f</em> than like <em>g</em>. Nothing derives it from the problem; it is a bet that the update a task needs is one the small matrices can produce. It also doesn't literally discover a robot-like manifold inside the network's activations.</p>
     <figure class="exhibit study-figure" id="lora-figure" aria-labelledby="lora-figure-title">
       <div class="exhibit-head">
         <p class="eyebrow" id="lora-figure-title">fig. 07 / Few numbers in, many numbers out</p>
       </div>
       <img class="sheet-static lora-static" src="./lora-static.svg" alt="Top: fourteen joint-angle traces, seven for each arm, all changing as one control, Reach, runs from minus one to one. Bottom: a toy LoRA update drawn as grids of shaded cells, a tall 8 by 2 matrix B times a wide 2 by 10 matrix A giving the full 8 by 10 update, so 36 numbers set 80." width="640" height="590">
       <figcaption>
-Top: the designed <em>f</em> from the handoff panel, with Present held at zero. Each line is one joint angle as Reach runs from −1 to 1, so one number moves fourteen. Bottom: a toy LoRA update with made-up numbers. Multiplying the tall matrix <em>B</em> by the wide matrix <em>A</em> fills in every cell of the update: one number in <em>B</em> sets a whole row, and one in <em>A</em> a whole column. Here 36 numbers set 80. For a 4,096 × 4,096 layer at rank 8, about 65 thousand would stand in for almost 17 million.
+Top: the designed <em>f</em> from fig. 06, with Present held at zero. Each line is one joint angle as Reach runs from −1 to 1, so one number moves fourteen. Bottom: a toy LoRA update with made-up numbers. Multiplying the tall matrix <em>B</em> by the wide matrix <em>A</em> fills in every cell of the update: one number in <em>B</em> sets a whole row, and one in <em>A</em> a whole column. Here 36 numbers set 80. For a 4,096 × 4,096 layer at rank 8, about 65 thousand would stand in for almost 17 million.
 </figcaption>
     </figure>
     <p>Our volleyball robot began with fourteen independently movable joints. Under an idealized rigid grasp, it had eight available degrees of freedom. And a particular family of successful handoffs might be approximated with only two coordinated variables.</p>
