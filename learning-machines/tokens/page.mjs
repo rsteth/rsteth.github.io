@@ -39,7 +39,6 @@ function render() {
   $('r-ribbon').innerHTML = R.ribbonHTML(m, selection);
   $('r-append').innerHTML = R.appendHTML(m, ui.results);
   $('status').textContent = R.statusText(m, ui.results);
-  $('pipeline-text').textContent = latest()?.text ?? state.text;
   $('choose').disabled = ui.results.length > 0;
   $('next-cycle').disabled = !latest() || latest().stopped;
   $('reset').disabled = ui.results.length === 0;
@@ -93,13 +92,13 @@ stage.addEventListener('pointermove', event => {
 });
 for (const type of ['pointerup', 'pointercancel']) stage.addEventListener(type, () => { drag = null; });
 
-// Pipeline: mark the section being read.
-const links = [...document.querySelectorAll('.pipeline a')];
+// Section links: mark the section being read.
+const links = [...document.querySelectorAll('.study-nav a')];
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) if (entry.isIntersecting) links.forEach(link => link.toggleAttribute('aria-current', link.hash === `#${entry.target.id}`));
+    for (const entry of entries) if (entry.isIntersecting) links.forEach(link => link.toggleAttribute('aria-current', link.hash === `#${entry.target.getAttribute('aria-labelledby')}`));
   }, { rootMargin: '-30% 0px -60% 0px' });
-  document.querySelectorAll('section[id^=stage-]').forEach(section => observer.observe(section));
+  links.forEach(link => observer.observe(document.querySelector(link.hash).closest('section')));
 }
 
 for (const id of ['mode', 'seed', 'yaw']) $(id).disabled = false;

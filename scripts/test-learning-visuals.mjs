@@ -38,7 +38,7 @@ assert.equal((html.match(/<canvas[^>]+aria-hidden="true"/g)||[]).length,3);
 assert.match(html,/<label[^>]+for="layer-focus"/);assert.match(html,/One tile = the whole stack’s state at 1,024 tokens/);assert.ok(!html.includes('logarithmic'));assert.ok(!html.includes('layers-next'));
 assert.ok(html.includes('id="recall-log"')&&html.includes('id="recall-state"'));
 for(const tag of html.matchAll(/<(input|button|select)\b[^>]*>/g))assert.match(tag[0],/disabled/,'No-script controls disabled');
-assert.ok(html.includes('<div id="experiment">'));assert.ok(html.includes('class="growth-chart"'));assert.match(html,/<details id="linear-growth" open>/);
+assert.ok(html.includes('class="growth-chart"'));assert.match(html,/<details id="linear-growth" open>/);
 assert.match(css,/grid-template-columns:repeat\(2,1fr\)/);assert.match(css,/prefers-reduced-motion:reduce/);assert.match(globalCSS,/prefers-reduced-motion:no-preference/);
 assert.match(home,/role="img" aria-label="Two isometric layer stacks/);
 assert.equal((home.match(/class="learning-thumb-slab"/g)||[]).length,8);
