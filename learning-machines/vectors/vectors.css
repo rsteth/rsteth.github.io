@@ -1,0 +1,119 @@
+/* 04 / talking in vectors. Sits on the site's styles.css and learning-machines/learning.css. */
+.vectors-study .learning-page{max-width:1000px}
+.vectors-study header{margin-bottom:36px}
+.vectors-study section{scroll-margin-top:20px}
+.vectors-study .opening{margin:0 0 72px}
+.study-nav{display:grid;grid-template-columns:repeat(4,max-content);gap:0 32px;margin:32px 0 60px;font:12px var(--font-mono)}
+.study-nav a{min-height:44px;display:flex;align-items:center}
+.vectors-study footer p{margin:14px 0 0}
+
+/* Footnotes: a small mark in the text, and the notes listed after the last section. */
+.vectors-study sup{font:11px var(--font-mono);line-height:0;margin-left:1px}
+.notes{margin:0 0 56px;padding:16px 0 0 20px;border-top:1px solid #d5d1c6;font-size:13px;line-height:1.7;color:var(--muted)}
+.notes li{padding-left:4px}
+
+/* Results tables: mono heads and numbers, hairline rules. */
+.results{width:100%;border-collapse:collapse;margin:32px 0;font-size:14px;line-height:1.5}
+.results th{font:400 12px/1.5 var(--font-mono);color:var(--muted);text-align:left;vertical-align:bottom;padding:0 16px 12px 0;border-bottom:1px solid var(--ink)}
+.results td{padding:12px 16px 12px 0;border-bottom:1px solid #d5d1c6;vertical-align:baseline}
+.results .num{text-align:right;font-family:var(--font-mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:0;padding-left:8px}
+.results th.num{font-size:12px;white-space:normal}
+
+/* Figures use the shared instrument panel: viewfinder corners and the faint dither. */
+.study-figure{margin:36px 0 32px}
+.study-figure .eyebrow{margin:0 0 16px}
+.study-figure figcaption{font:12px/1.7 var(--font-mono);color:var(--muted);margin-top:16px}
+
+/* fig. 01: two panels that stack on a phone. Terracotta is the sender's side and sage the receiver's; sage areas
+   also carry a dither, so the pair does not rest on hue alone. Accent marks the message. */
+.twin{--alice:#b05a3a;--alice-tint:#e6c4b1;--bob:#5f7050;--bob-tint:#d3d8c5;--bob-dot:#a9b596;
+ display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.twin-title{font:400 12px/1.6 var(--font-mono);color:var(--ink);margin:0 0 12px!important}
+.twin svg{display:block;width:100%;height:auto;overflow:visible}
+.twin text{font:12px var(--font-mono);fill:var(--muted)}
+.twin .lab{fill:var(--ink)}
+.twin .sym{font:italic 500 15px var(--font-heading);fill:var(--ink)}
+.twin .hot{fill:var(--accent)}
+.twin .cut,.twin .cut-a,.twin .cut-b{paint-order:stroke;stroke:#f6f3eb;stroke-width:10px;stroke-linejoin:round}
+.twin .cut-a{stroke:var(--alice-tint);stroke-width:4px}.twin .cut-b{stroke:var(--bob-tint);stroke-width:4px}
+.twin .nm{font:500 34px var(--font-heading);letter-spacing:-.02em}
+.twin .an{fill:var(--alice)}.twin .bn{fill:var(--bob)}
+.twin .head{fill:#f6f3eb;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.twin .alice{fill:var(--alice-tint);stroke:var(--alice);stroke-width:1.5}
+.twin .bob{stroke:var(--bob);stroke-width:1.5}
+.twin .bt{fill:var(--bob-tint)}.twin .bd{fill:var(--bob-dot)}
+.twin marker path{fill:none;stroke:var(--muted);stroke-width:1.2}
+.twin .dash{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+.twin .link{stroke:var(--ink);stroke-width:1.25}
+.twin .flow{fill:none;stroke:var(--muted);stroke-width:1}
+.twin .frame{fill:none;stroke:var(--ink);stroke-width:1.5}
+.twin .zframe{fill:none;stroke:var(--accent);stroke-width:2}
+.twin .t0{fill:#f1ede2}.twin .t1{fill:#d9d4c7}.twin .t2{fill:#b3aea2}.twin .t3{fill:#7d7a70}.twin .t4{fill:#302e28}
+.twin .z0{fill:#9c523d}.twin .z1{fill:#d79f85}.twin .z2{fill:#5e2f22}
+
+/* fig. 02 */
+.flow{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:16px;align-items:center}
+.node,.channels>div{border:1px solid #c7c4b7;background:#f6f3eb;padding:12px 16px}
+.node span,.node strong,.node small,.channels b,.channels span{display:block}
+.node span{font:11px/1.6 var(--font-mono);color:var(--muted)}
+.node strong{font:500 18px/1.3 var(--font-heading)}
+.node small,.channels span{font-size:13px;line-height:1.4;color:var(--muted)}
+.channels{display:grid;gap:8px}
+.channels>div{border-left:3px solid var(--ink)}
+.channels>.vectors{border-left-color:var(--accent)}
+.channels>.both{border-left-color:var(--hybrid)}
+.channels b{font:400 12px/1.6 var(--font-mono)}
+
+/* fig. 04 */
+.routepair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.track .small{margin:0 0 8px}
+.stops{display:flex;align-items:center;list-style:none;gap:24px;margin:0;padding:0;font:14px var(--font-mono)}
+.stops li{position:relative;border:1px solid #c7c4b7;background:#f6f3eb;min-width:40px;padding:8px 0;text-align:center}
+.stops li+li::before{content:'';position:absolute;left:-20px;top:50%;width:16px;border-top:1px solid var(--muted)}
+.stops li+li::after{content:'';position:absolute;left:-9px;top:50%;width:5px;height:5px;border:solid var(--muted);border-width:1px 1px 0 0;transform:translateY(-50%) rotate(45deg)}
+.stops .state{border:2px solid var(--accent)}
+.routing fieldset{margin:24px 0 16px}
+.mixed-routes .small{margin:8px 0 0}
+.show-h{display:none}
+.routing:has(#edge-h:checked) .show-f{display:none}
+.routing:has(#edge-h:checked) .show-h{display:block}
+
+/* fig. 03: accent for vectors, ink for words; circle and square say who sent. The wide drawing fills the panel, so
+   its labels are set larger as the page narrows to stay close to one size on screen; a phone gets the squarer one. */
+.chart>svg{display:block;width:100%;height:auto;margin:0;overflow:visible}
+.chart>svg.narrow{display:none}
+.chart>svg text{font:10px var(--font-mono);fill:var(--muted)}
+.chart>svg .lab{fill:var(--ink)}
+.chart .grid{stroke:#ddd8cb;stroke-width:1}
+.chart .grid.base,.chart .ref{stroke:#b9b4a8;stroke-width:1}
+.chart .wl{stroke:var(--ink);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.chart .w{fill:var(--ink)}.chart .v{fill:var(--accent)}.chart .n{fill:none;stroke:var(--muted);stroke-width:1.5}
+.chart>svg .w,.chart>svg .v{stroke:#f6f3eb;stroke-width:2}
+.chart .hit{fill:transparent}
+.chart g:hover .w,.chart g:hover .v{stroke:var(--ink)}
+.chart-key{list-style:none;display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 12px;padding:0;font:12px/1.7 var(--font-mono);color:var(--muted)}
+.chart-key svg{display:inline-block;width:10px;height:10px;margin-right:8px;overflow:visible}
+.axis-title{font:11px var(--font-mono);color:var(--muted);margin:0 0 4px!important}
+
+@media(max-width:900px){
+ .twin{grid-template-columns:1fr;gap:28px}.twin svg{max-width:520px}
+ .chart>.wide text{font-size:13px}
+}
+@media(max-width:720px){
+ .chart>.wide text{font-size:16px}
+ .chart>.wide .w,.chart>.wide .v{transform-box:fill-box;transform-origin:center;transform:scale(1.3)}
+ .chart>.wide .wl{stroke-width:2.6}
+}
+@media(max-width:540px){
+ .vectors-study .learning-page{padding-inline:18px}
+ .study-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+ .results td,.results th{padding-right:8px}
+ .twin text{font-size:16px}.twin .sym{font-size:18px}.twin .l2{transform:translateY(4px)}.twin .l3{transform:translateY(8px)}
+ .flow{grid-template-columns:1fr;gap:8px}
+ .channels{grid-template-columns:repeat(3,1fr)}.channels>div{padding:8px}.channels span{font-size:12px}
+ .node{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:baseline}.node small{grid-column:1/-1}
+ .routepair{grid-template-columns:1fr;gap:16px}.stops{gap:20px}.stops li{min-width:36px}
+ .stops li+li::before{left:-17px;width:14px}.stops li+li::after{left:-8px}
+ .chart>svg.wide{display:none}.chart>svg.narrow{display:block}
+ .chart>.narrow text{font-size:12px}
+}

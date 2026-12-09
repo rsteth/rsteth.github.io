@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Can LLMs talk to each other in vectors? · Learning Machines</title>
+  <meta name="description" content="Two small frozen models on a Mac hand work to each other as vectors instead of words. What got through, how fast, and where words still win.">
+  <meta property="og:title" content="Can LLMs talk to each other in vectors?">
+  <meta property="og:description" content="Two small frozen models on a Mac hand work to each other as vectors instead of words. What got through, how fast, and where words still win.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://stethem.com/learning-machines/vectors/">
+  <link rel="canonical" href="https://stethem.com/learning-machines/vectors/">
+  <link rel="icon" href="../../favicon.png">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../learning-machines/learning.css">
+  <link rel="stylesheet" href="vectors.css">
+</head>
+<body class="learning-study vectors-study">
+<main class="container learning-page">
+  <a class="back" href="../"><svg class="arrow arrow-w arrow-before" viewBox="0 0 24 11" aria-hidden="true" focusable="false"><path d="M24 5.5H1.2M6 1 1.2 5.5 6 10"/></svg>learning machines</a>
+  <header>
+    <p class="eyebrow">04 / talking in vectors</p>
+    <h1>Can LLMs talk to each other in vectors?</h1>
+    <p>We tried sending the numbers instead, they got through and were much faster than words of the same quality. Notes on what worked, what didn't, and where words still win.</p>
+  </header>
+  <div class="opening">
+<figure class="visual-panel study-figure" aria-labelledby="twin-cap">
+<p class="eyebrow">fig. 01 / two projections of the same problem</p>
+<div class="twin">
+<div>
+<p class="twin-title">A message is a bottleneck</p>
+<svg viewBox="0 0 480 356" role="img" aria-label="An autoencoder. On the left a tall grid of many cells, x, what the sender holds. An encoder narrows it to a bottleneck of four cells, z, the message. A decoder widens that back into a grid the same size, x prime, what the receiver rebuilds: the same broad pattern with the fine detail gone. Ideally the two ends are identical.">
+<defs>
+<marker id="tw-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 7 4 1 7"/></marker>
+<pattern id="tw-pa" width="6" height="6" patternUnits="userSpaceOnUse"><rect class="bt" width="6" height="6"/><rect class="bd" width="2" height="2"/><rect class="bd" x="3" y="3" width="2" height="2"/></pattern>
+</defs>
+<text x="240" y="22" text-anchor="middle">ideally identical: <tspan class="sym">x ≈ x′</tspan></text>
+<line class="dash" x1="72" x2="408" y1="44" y2="44" marker-start="url(#tw-a)" marker-end="url(#tw-a)"/>
+<text class="sym" x="40" y="49" text-anchor="middle">x</text>
+<text class="sym" x="440" y="49" text-anchor="middle">x′</text>
+<g shape-rendering="crispEdges">
+<path class="t0" d="M16 138h6v6h-6zM16 234h6v6h-6zM16 246h6v6h-6zM16 258h6v6h-6zM16 270h6v6h-6zM16 276h6v6h-6zM22 228h6v6h-6zM22 240h6v6h-6zM22 252h6v6h-6zM22 264h6v6h-6zM22 270h6v6h-6zM22 294h6v6h-6zM28 126h6v6h-6zM28 234h6v6h-6zM28 246h6v6h-6zM28 258h6v6h-6zM34 108h6v6h-6zM34 120h6v6h-6zM34 132h6v6h-6zM40 90h6v6h-6zM40 96h6v6h-6zM40 102h6v6h-6zM40 108h6v6h-6zM40 114h6v6h-6zM40 126h6v6h-6zM40 138h6v6h-6zM40 216h6v6h-6zM46 72h6v6h-6zM46 96h6v6h-6zM46 108h6v6h-6zM46 120h6v6h-6zM46 198h6v6h-6zM46 204h6v6h-6zM46 210h6v6h-6zM46 216h6v6h-6zM46 222h6v6h-6zM46 228h6v6h-6zM52 102h6v6h-6zM52 174h6v6h-6zM52 186h6v6h-6zM52 192h6v6h-6zM52 198h6v6h-6zM52 204h6v6h-6zM52 210h6v6h-6zM52 216h6v6h-6zM52 222h6v6h-6zM58 186h6v6h-6zM58 192h6v6h-6zM58 198h6v6h-6zM58 204h6v6h-6zM58 288h6v6h-6zM58 294h6v6h-6zM58 300h6v6h-6z"/>
+<path class="t1" d="M16 126h6v6h-6zM16 150h6v6h-6zM16 156h6v6h-6zM16 162h6v6h-6zM16 168h6v6h-6zM16 174h6v6h-6zM16 240h6v6h-6zM16 252h6v6h-6zM16 264h6v6h-6zM16 282h6v6h-6zM22 120h6v6h-6zM22 132h6v6h-6zM22 144h6v6h-6zM22 234h6v6h-6zM22 246h6v6h-6zM22 258h6v6h-6zM22 276h6v6h-6zM22 282h6v6h-6zM28 102h6v6h-6zM28 114h6v6h-6zM28 138h6v6h-6zM28 198h6v6h-6zM34 90h6v6h-6zM34 96h6v6h-6zM34 102h6v6h-6zM34 114h6v6h-6zM34 126h6v6h-6zM34 144h6v6h-6zM34 228h6v6h-6zM34 240h6v6h-6zM34 252h6v6h-6zM40 84h6v6h-6zM40 120h6v6h-6zM40 132h6v6h-6zM40 204h6v6h-6zM40 210h6v6h-6zM40 222h6v6h-6zM40 234h6v6h-6zM46 84h6v6h-6zM46 90h6v6h-6zM46 102h6v6h-6zM46 114h6v6h-6zM46 132h6v6h-6zM46 144h6v6h-6zM46 180h6v6h-6zM46 192h6v6h-6zM46 240h6v6h-6zM52 84h6v6h-6zM52 96h6v6h-6zM52 114h6v6h-6zM52 180h6v6h-6zM52 234h6v6h-6zM52 294h6v6h-6zM52 300h6v6h-6zM58 78h6v6h-6zM58 84h6v6h-6zM58 174h6v6h-6zM58 180h6v6h-6zM58 216h6v6h-6zM58 222h6v6h-6zM58 228h6v6h-6zM58 264h6v6h-6zM58 270h6v6h-6zM58 276h6v6h-6zM58 282h6v6h-6z"/>
+<path class="t2" d="M16 144h6v6h-6zM16 180h6v6h-6zM16 186h6v6h-6zM16 216h6v6h-6zM16 222h6v6h-6zM16 228h6v6h-6zM16 288h6v6h-6zM16 294h6v6h-6zM22 108h6v6h-6zM22 138h6v6h-6zM22 150h6v6h-6zM22 156h6v6h-6zM22 162h6v6h-6zM22 216h6v6h-6zM22 222h6v6h-6zM22 288h6v6h-6zM22 300h6v6h-6zM28 120h6v6h-6zM28 132h6v6h-6zM28 150h6v6h-6zM28 216h6v6h-6zM28 222h6v6h-6zM28 228h6v6h-6zM28 240h6v6h-6zM28 252h6v6h-6zM28 264h6v6h-6zM28 270h6v6h-6zM28 276h6v6h-6zM34 66h6v6h-6zM34 72h6v6h-6zM34 78h6v6h-6zM34 84h6v6h-6zM34 138h6v6h-6zM34 150h6v6h-6zM34 210h6v6h-6zM34 216h6v6h-6zM34 222h6v6h-6zM34 234h6v6h-6zM34 264h6v6h-6zM40 72h6v6h-6zM40 78h6v6h-6zM40 150h6v6h-6zM40 192h6v6h-6zM40 198h6v6h-6zM40 228h6v6h-6zM40 246h6v6h-6zM46 78h6v6h-6zM46 126h6v6h-6zM46 150h6v6h-6zM46 162h6v6h-6zM46 168h6v6h-6zM46 174h6v6h-6zM46 234h6v6h-6zM46 252h6v6h-6zM46 300h6v6h-6zM52 72h6v6h-6zM52 78h6v6h-6zM52 108h6v6h-6zM52 126h6v6h-6zM52 138h6v6h-6zM52 162h6v6h-6zM52 168h6v6h-6zM52 228h6v6h-6zM52 246h6v6h-6zM52 258h6v6h-6zM52 282h6v6h-6zM58 66h6v6h-6zM58 72h6v6h-6zM58 90h6v6h-6zM58 96h6v6h-6zM58 108h6v6h-6zM58 162h6v6h-6zM58 168h6v6h-6zM58 240h6v6h-6zM58 252h6v6h-6z"/>
+<path class="t3" d="M16 66h6v6h-6zM16 72h6v6h-6zM16 102h6v6h-6zM16 114h6v6h-6zM16 132h6v6h-6zM16 192h6v6h-6zM16 198h6v6h-6zM16 210h6v6h-6zM16 300h6v6h-6zM22 66h6v6h-6zM22 126h6v6h-6zM22 168h6v6h-6zM22 174h6v6h-6zM22 180h6v6h-6zM22 204h6v6h-6zM22 210h6v6h-6zM28 66h6v6h-6zM28 72h6v6h-6zM28 78h6v6h-6zM28 84h6v6h-6zM28 90h6v6h-6zM28 96h6v6h-6zM28 108h6v6h-6zM28 144h6v6h-6zM28 156h6v6h-6zM28 162h6v6h-6zM28 210h6v6h-6zM28 282h6v6h-6zM28 288h6v6h-6zM28 294h6v6h-6zM28 300h6v6h-6zM34 156h6v6h-6zM34 162h6v6h-6zM34 198h6v6h-6zM34 204h6v6h-6zM34 246h6v6h-6zM34 270h6v6h-6zM34 294h6v6h-6zM34 300h6v6h-6zM40 66h6v6h-6zM40 144h6v6h-6zM40 156h6v6h-6zM40 168h6v6h-6zM40 174h6v6h-6zM40 180h6v6h-6zM40 186h6v6h-6zM40 240h6v6h-6zM40 258h6v6h-6zM40 300h6v6h-6zM46 66h6v6h-6zM46 138h6v6h-6zM46 156h6v6h-6zM46 264h6v6h-6zM46 288h6v6h-6zM46 294h6v6h-6zM52 66h6v6h-6zM52 120h6v6h-6zM52 150h6v6h-6zM52 156h6v6h-6zM52 240h6v6h-6zM52 270h6v6h-6zM52 276h6v6h-6zM58 102h6v6h-6zM58 120h6v6h-6zM58 132h6v6h-6zM58 144h6v6h-6zM58 156h6v6h-6zM58 234h6v6h-6zM58 246h6v6h-6zM58 258h6v6h-6z"/>
+<path class="t4" d="M16 78h6v6h-6zM16 84h6v6h-6zM16 90h6v6h-6zM16 96h6v6h-6zM16 108h6v6h-6zM16 120h6v6h-6zM16 204h6v6h-6zM22 72h6v6h-6zM22 78h6v6h-6zM22 84h6v6h-6zM22 90h6v6h-6zM22 96h6v6h-6zM22 102h6v6h-6zM22 114h6v6h-6zM22 186h6v6h-6zM22 192h6v6h-6zM22 198h6v6h-6zM28 168h6v6h-6zM28 174h6v6h-6zM28 180h6v6h-6zM28 186h6v6h-6zM28 192h6v6h-6zM28 204h6v6h-6zM34 168h6v6h-6zM34 174h6v6h-6zM34 180h6v6h-6zM34 186h6v6h-6zM34 192h6v6h-6zM34 258h6v6h-6zM34 276h6v6h-6zM34 282h6v6h-6zM34 288h6v6h-6zM40 162h6v6h-6zM40 252h6v6h-6zM40 264h6v6h-6zM40 270h6v6h-6zM40 276h6v6h-6zM40 282h6v6h-6zM40 288h6v6h-6zM40 294h6v6h-6zM46 186h6v6h-6zM46 246h6v6h-6zM46 258h6v6h-6zM46 270h6v6h-6zM46 276h6v6h-6zM46 282h6v6h-6zM52 90h6v6h-6zM52 132h6v6h-6zM52 144h6v6h-6zM52 252h6v6h-6zM52 264h6v6h-6zM52 288h6v6h-6zM58 114h6v6h-6zM58 126h6v6h-6zM58 138h6v6h-6zM58 150h6v6h-6zM58 210h6v6h-6z"/>
+<path class="t0" d="M416 234h12v12h-12zM416 246h12v12h-12zM416 258h12v12h-12zM416 270h12v12h-12zM440 90h12v12h-12zM440 102h12v12h-12zM440 114h12v12h-12zM452 186h12v12h-12zM452 198h12v12h-12zM452 210h12v12h-12z"/>
+<path class="t1" d="M416 138h12v12h-12zM416 150h12v12h-12zM416 282h12v12h-12zM428 102h12v12h-12zM428 114h12v12h-12zM428 126h12v12h-12zM428 138h12v12h-12zM428 234h12v12h-12zM428 246h12v12h-12zM440 78h12v12h-12zM440 126h12v12h-12zM440 198h12v12h-12zM440 210h12v12h-12zM440 222h12v12h-12zM452 174h12v12h-12zM452 222h12v12h-12zM452 282h12v12h-12zM452 294h12v12h-12z"/>
+<path class="t2" d="M416 126h12v12h-12zM416 162h12v12h-12zM416 174h12v12h-12zM416 222h12v12h-12zM416 294h12v12h-12zM428 90h12v12h-12zM428 210h12v12h-12zM428 222h12v12h-12zM428 258h12v12h-12zM440 66h12v12h-12zM440 138h12v12h-12zM440 150h12v12h-12zM440 174h12v12h-12zM440 186h12v12h-12zM440 234h12v12h-12zM452 66h12v12h-12zM452 78h12v12h-12zM452 90h12v12h-12zM452 102h12v12h-12zM452 162h12v12h-12zM452 234h12v12h-12zM452 270h12v12h-12z"/>
+<path class="t3" d="M416 66h12v12h-12zM416 114h12v12h-12zM416 186h12v12h-12zM416 198h12v12h-12zM416 210h12v12h-12zM428 66h12v12h-12zM428 78h12v12h-12zM428 150h12v12h-12zM428 198h12v12h-12zM428 270h12v12h-12zM428 282h12v12h-12zM428 294h12v12h-12zM440 162h12v12h-12zM440 246h12v12h-12zM440 294h12v12h-12zM452 114h12v12h-12zM452 126h12v12h-12zM452 150h12v12h-12zM452 246h12v12h-12zM452 258h12v12h-12z"/>
+<path class="t4" d="M416 78h12v12h-12zM416 90h12v12h-12zM416 102h12v12h-12zM428 162h12v12h-12zM428 174h12v12h-12zM428 186h12v12h-12zM440 258h12v12h-12zM440 270h12v12h-12zM440 282h12v12h-12zM452 138h12v12h-12z"/>
+</g>
+<rect class="frame" x="16" y="66" width="48" height="240"/>
+<rect class="frame" x="416" y="66" width="48" height="240"/>
+<polygon class="alice" points="84,76 180,156 180,216 84,296"/>
+<text class="lab" x="132" y="190" text-anchor="middle">encoder</text>
+<polygon class="bob" fill="url(#tw-pa)" points="300,156 396,76 396,296 300,216"/>
+<text class="lab cut-b" x="348" y="190" text-anchor="middle">decoder</text>
+<g shape-rendering="crispEdges"><rect class="z0" x="234" y="162" width="12" height="12"/><rect class="z1" x="234" y="174" width="12" height="12"/><rect class="z2" x="234" y="186" width="12" height="12"/><rect class="z0" x="234" y="198" width="12" height="12"/></g>
+<rect class="zframe" x="234" y="162" width="12" height="48"/>
+<text class="hot" x="240" y="132" text-anchor="middle">bottleneck</text>
+<text class="sym" x="240" y="150" text-anchor="middle">z</text>
+<text x="240" y="234" text-anchor="middle">the message:</text>
+<text class="l2" x="240" y="250" text-anchor="middle">a few tokens</text>
+<text class="l3" x="240" y="266" text-anchor="middle">or eight slots</text>
+<path class="flow" d="M67 186H81" marker-end="url(#tw-a)"/><path class="flow" d="M184 186H229" marker-end="url(#tw-a)"/><path class="flow" d="M251 186H296" marker-end="url(#tw-a)"/><path class="flow" d="M399 186H413" marker-end="url(#tw-a)"/>
+<text x="16" y="330">what the</text>
+<text class="l2" x="16" y="346">sender holds</text>
+<text x="464" y="330" text-anchor="end">what the</text>
+<text class="l2" x="464" y="346" text-anchor="end">receiver rebuilds</text>
+</svg>
+</div>
+<div>
+<p class="twin-title">Each side works from its model of the other</p>
+<svg viewBox="0 0 480 420" role="img" aria-label="Two heads in profile, SmolLM2 on the left and Qwen on the right, facing each other across a dashed line marked interface. Inside SmolLM2’s head is a large circle in Qwen’s colour, SmolLM2’s model of Qwen, and inside that a smaller circle in SmolLM2’s colour, SmolLM2’s model of Qwen’s model of SmolLM2. Qwen’s head mirrors it: Qwen’s model of SmolLM2, holding Qwen’s model of SmolLM2’s model of Qwen. A dashed arrow joins the two inner circles across the interface.">
+<defs>
+<marker id="tw-b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 7 4 1 7"/></marker>
+<pattern id="tw-pb" width="6" height="6" patternUnits="userSpaceOnUse"><rect class="bt" width="6" height="6"/><rect class="bd" width="2" height="2"/><rect class="bd" x="3" y="3" width="2" height="2"/></pattern>
+</defs>
+<text class="lab" x="240" y="22" text-anchor="middle">interface</text>
+<line class="dash" x1="240" x2="240" y1="32" y2="340"/>
+<path class="head" d="M58 298C60 272 50 254 38 238C8 198 6 112 50 70C86 36 150 32 184 64C200 80 208 106 206 130C205 140 205 147 208 154C213 166 221 180 224 189C226 196 220 200 211 200C208 205 212 209 214 213C210 217 208 220 212 224C214 232 206 236 204 244C204 258 192 264 176 264C160 264 150 266 146 276C144 284 146 290 148 298"/>
+<path class="head" d="M58 298C60 272 50 254 38 238C8 198 6 112 50 70C86 36 150 32 184 64C200 80 208 106 206 130C205 140 205 147 208 154C213 166 221 180 224 189C226 196 220 200 211 200C208 205 212 209 214 213C210 217 208 220 212 224C214 232 206 236 204 244C204 258 192 264 176 264C160 264 150 266 146 276C144 284 146 290 148 298" transform="translate(480 0) scale(-1 1)"/>
+<circle class="bob" fill="url(#tw-pb)" cx="106" cy="152" r="80"/>
+<circle class="alice" cx="132" cy="188" r="32"/>
+<circle class="alice" cx="374" cy="152" r="80"/>
+<circle class="bob" fill="url(#tw-pb)" cx="348" cy="188" r="32"/>
+<line class="dash link" x1="138" x2="342" y1="188" y2="188" marker-start="url(#tw-b)" marker-end="url(#tw-b)"/>
+<text class="lab cut-b" x="106" y="114" text-anchor="middle">SmolLM2’s model</text>
+<text class="lab cut-b l2" x="106" y="130" text-anchor="middle">of Qwen</text>
+<text class="lab cut-a" x="374" y="114" text-anchor="middle">Qwen’s model</text>
+<text class="lab cut-a l2" x="374" y="130" text-anchor="middle">of SmolLM2</text>
+<path class="flow" d="M104 314C92 288 104 246 122 217" marker-end="url(#tw-b)"/>
+<path class="flow" d="M376 314C388 288 376 246 358 217" marker-end="url(#tw-b)"/>
+<text class="cut" x="112" y="332" text-anchor="middle">SmolLM2’s model of Qwen’s</text>
+<text class="cut l2" x="112" y="348" text-anchor="middle">model of SmolLM2</text>
+<text class="cut" x="368" y="332" text-anchor="middle">Qwen’s model of SmolLM2’s</text>
+<text class="cut l2" x="368" y="348" text-anchor="middle">model of Qwen</text>
+<text class="nm an" x="112" y="402" text-anchor="middle">SmolLM2</text>
+<text class="nm bn" x="368" y="402" text-anchor="middle">Qwen</text>
+</svg>
+</div>
+</div>
+<figcaption id="twin-cap">
+A message is a bottleneck: the sender squeezes what it holds into something narrow, passes it through an interface, and the receiver rebuilds what it can. Each side works from its own model of the other. Encoder / decoder after <a href="https://lilianweng.github.io/posts/2018-08-12-vae/">Lilian Weng’s autoencoder illustration</a>. Alice and Bob (the heads) go back to <a href="https://doi.org/10.1145/359340.359342">Rivest, Shamir and Adleman’s 1978 paper on RSA</a>.
+</figcaption>
+</figure>
+  <nav class="study-nav" aria-label="Sections"><a href="#sending-the-cache-directly">01 / the cache</a><a href="#is-it-faster">02 / speed</a><a href="#how-loose-can-the-translation-be">03 / looser bridges</a><a href="#one-model-feeding-itself">04 / feeding itself</a><a href="#what-if-the-sender-isnt-sure">05 / an unsure sender</a><a href="#so-is-this-practical">06 / is it practical</a><a href="#what-we-still-want-to-know">07 / open questions</a><a href="#acknowledgements">08 / thanks</a></nav>
+    <p>LLM's currently communicate among themselves in plain language or occasionally develop a shorthand, artefacts of their development and a compatibility layer for human consumption, but this takes time to both encode and decode. When one AI agent hands work to another, it writes a message for its counterpart to read. Writing is usually the slowest part, because a model produces (encodes) text one token at a time. Reading (decoding) is quicker, since the receiver takes in the whole message in one pass, but both ends pay to turn what they hold into words and back again. The message also holds only what the sender got around to encoding, which is a small window into a much larger latent space.</p>
+    <p>Inside that latent space a model works on arrays of numbers, vectors, which could be imagined as positions and orientations in it. Text is just what comes out at the very end so we can understand it. What if we skip the writing and hand those vectors straight to the receiver? If bandwidth is cheap and the time goes into turning a model’s state into language and back again, that should not only be faster but potentially carry more as well. What we wanted to know is whether the receiver can make sense of what it gets, and whether the time saved is worth what gets lost.</p>
+    <p>We ran a set of experiments with two off-the-shelf models, <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct">SmolLM2-360M-Instruct</a> and <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">Qwen2.5-1.5B-Instruct</a>. In short: yes, models can speak to each other in vectors. After some hiccups and with an appropriate setup Qwen was able to pick the right answer out of eight 117 times in 280 from vectors alone, with no words sent. If it were guessing at random one would expect a hit rate of just 35 in 280. SmolLM2 took 50 ms to produce those vectors. To reach the same accuracy in words it had to write a summary of up to 20 tokens, which took 378 ms, more than seven times as long.</p>
+    <p>We achieved this by having vectors pass through a small translator fitted for this pair of models, which we call Anji.<sup><a href="#note-anji" aria-label="Note 1">1</a></sup> It still worked when fitted on a different kind of code from the test programs (104), and training it on how well Qwen could use the result took it to 146. Two copies of the same model could skip translation altogether and lose nothing, which has interesting implications for agent swarms, so long as their topology consists of homogeneous nodes (the planning and execution layers use identical copies).</p>
+    <p>Words kept two advantages: given time to write 40 tokens, the summary beat every vector we sent between the two different models, with 168, and when the sender was torn between two answers, the frozen receiver read a blend of the two as just one of them. A trained reader fixed most of that, and simply sending both candidates’ names as plain text (“C or E”) still did a little better.</p>
+  </div>
+  <section aria-labelledby="sending-the-cache-directly">
+    <p class="eyebrow">01 / the cache</p>
+    <h2 id="sending-the-cache-directly">Sending the cache directly</h2>
+    <p>As a transformer reads, it keeps a key-value cache: a record of each earlier position that later positions look back at. <a href="https://stethem.com/learning-machines/attention-and-memory/">Article two</a> looks at what a model keeps there and how it grows. In principle a second model could be handed that cache and carry on as if it had read the text itself, however in practice two different models lay their numbers out differently, so the cache must be translated. Whether or not at the limit (given all the information available in the universe) models would converge on a single representation is an interesting question I would like to answer one day.</p>
+    <p>Translation has been done with training. <a href="https://arxiv.org/abs/2510.03215">Cache-to-Cache</a>, by Tianyu Fu and colleagues, trains a projection between two models’ caches and learns which layers of the receiver to feed. <a href="https://github.com/Ayan-Bandyopadhyay/neuralese-swarms">Ayan Bandyopadhyay’s Neuralese Swarms</a> trains a translator and sends 64 cache slots per document. Its reported results depend on the task: close to English on parts of a code-retrieval benchmark, well behind English on Wikipedia retrieval and on writing code.</p>
+    <p>We wanted to see how far this gets without training. SmolLM2 was our sender and Qwen our receiver. Between them we fitted a plain linear map, one per receiver layer, on 96 calibration passages that we generated from two templates, one of prose and one of code. That set of maps is Anji, the bridge. We squeezed each document into eight cache slots.</p>
+<figure class="visual-panel study-figure" aria-labelledby="flow-cap">
+<p class="eyebrow">fig. 02 / three ways to hand off a program</p>
+<div class="flow">
+<div class="node">
+<span>sender</span><strong>SmolLM2</strong><small>reads one candidate</small>
+</div>
+<div class="channels">
+<div class="words">
+<b>English</b><span>write a short summary</span>
+</div>
+<div class="vectors">
+<b>Vectors</b><span>translate the attention cache</span>
+</div>
+<div class="both">
+<b>Hybrid</b><span>send the summary and the cache</span>
+</div>
+</div>
+<div class="node">
+<span>receiver</span><strong>Qwen</strong><small>ranks the candidates</small>
+</div>
+</div>
+<figcaption id="flow-cap">
+The task and the eight candidates stay fixed. Only the message that gives Qwen its context changes.
+</figcaption>
+</figure>
+    <p>For the task, Qwen gets a short description of a programming problem from the <a href="https://arxiv.org/abs/2108.07732">Mostly Basic Python Problems benchmark</a> and has to say which of eight candidate programs matches it. SmolLM2 reads each program and passes along a one-sentence English summary, the translated cache, or both. We renamed variables and functions to make matching on names less useful. Qwen ranks the candidates by how well each message predicts the task description.</p>
+    <table class="results">
+      <thead><tr><th>What Qwen received</th><th class="num">Right first choice, of 48</th></tr></thead>
+      <tbody>
+        <tr><td>The program itself, as a reference</td><td class="num">45</td></tr>
+        <tr><td>English summary</td><td class="num">27</td></tr>
+        <tr><td>Qwen’s own cache, squeezed to eight slots</td><td class="num">27</td></tr>
+        <tr><td>English plus another program’s vectors</td><td class="num">15</td></tr>
+        <tr><td>English plus translated vectors</td><td class="num">12</td></tr>
+        <tr><td>Translated vectors only</td><td class="num">8</td></tr>
+        <tr><td>Expected from guessing</td><td class="num">6</td></tr>
+        <tr><td>Another program’s vectors</td><td class="num">3</td></tr>
+      </tbody>
+    </table>
+    <p>The first attempt was a flop: vectors alone got 8 of 48, just two more than guessing randomly. Adding the vectors to the English summary made that summary worse, and it made no difference whether the vectors belonged to the right program or to a different one. The one hint was that Qwen’s own cache for each program, squeezed into the same eight slots, still found the right one 27 times out of 48, implying that squeezing wasn’t the whole problem.</p>
+    <p>To see what the vectors were doing, we compared every message against sending nothing at all on 280 tasks the first run had never touched, and wrote down what we expected before scoring them. The measure is Qwen’s log perplexity on the task description once it has the message, which is how surprised it is by each token on average, lower is better. With no message it was 2.7 (natural log), a perplexity of about 15: on average Qwen was as unsure of each next token as if it were choosing among 15 equally likely ones. The right program's translated cache pushed it up by 1.7, as though choosing from 80 tokens, and made things worse in 243 of the 280 tasks. The wrong program’s cache pushed it up by the same amount. So the first attempt was a failure: Anji was sending interference, and the same interference whichever program it came from. Little about the program itself was getting through.</p>
+    <p>We identified the cause, the calibration text: on new passages from our two templates Anji predicted Qwen’s cache well, while on real programs it did worse than handing every program the same average cache. It had learned to translate our templates but not much else. The fix was to fit the same kind of linear map again, but this time on 96 real programs from the benchmark (none of them among the 280) and with a stronger penalty on large weights. Then we reran the 280.</p>
+    <table class="results">
+      <thead><tr><th>What Qwen received, 280 fresh tasks</th><th class="num">Right first choice</th></tr></thead>
+      <tbody>
+        <tr><td>The program itself, as a reference</td><td class="num">255</td></tr>
+        <tr><td>English summary</td><td class="num">168</td></tr>
+        <tr><td>Qwen’s own cache, squeezed to eight slots</td><td class="num">152</td></tr>
+        <tr><td>Vectors from the refitted Anji</td><td class="num">117</td></tr>
+        <tr><td>English plus those vectors</td><td class="num">92</td></tr>
+        <tr><td>Vectors from the original Anji</td><td class="num">43</td></tr>
+        <tr><td>Expected from guessing</td><td class="num">35</td></tr>
+      </tbody>
+    </table>
+    <p>With no English the refitted channel found the right program 117 times, and a randomized control that shuffled the eight caches so each candidate was dealt another's found it 23 times. A later check separated the two changes by trying all four combinations: the template passages or real programs as calibration text, paired with a weak penalty or strong one. The calibration text decided whether the program got through: our template passages were all one sentence and one function with the names and numbers changed, so Anji never saw how one program differs from another. Fitted on programs from the same benchmark as the test, Anji found the right one 106 times with the weak penalty and 117 with the strong one; fitted on the templates passages it found 43 and 45, barely above the 35 expected from guessing. The penalty decided how much harm a poor translation did and a stronger one kept the map’s weights small; where Anji has little to go on its output stays close to an average cache, which does Qwen less harm than providing a strong but poorly informed opinion. On the template fit it cut the added surprise from 1.7 to 0.3 without finding any more right answers.</p>
+    <p>The refitted Anji has seen programs like the ones it carries, so on its own this shows that a simple bridge can work when its calibration text looks like its cargo. Section 3 tests whether it travels. Most of the loss comes before any translation: Qwen given the program's text to read for itself gets 255, its own cache squeezed to eight slots gets 152, and SmolLM2's reading translated into the same eight slots gets 117.</p>
+    <p>Sending the summary and the vectors together still didn't work: 92, far below the summary alone (168). An average cache with nothing in it did even worse in the same position (70). It appears that putting anything in front of the summary muddies the waters, and whether the two could be combined in some more useful way is an open question.</p>
+  </section>
+  <section aria-labelledby="is-it-faster">
+    <p class="eyebrow">02 / speed</p>
+    <h2 id="is-it-faster">Is it faster?</h2>
+    <p>The primary reason to send vectors is speed, so the comparison that matters here is accuracy against the sender’s time. On the same 280 tasks we capped SmolLM2’s summary at 5, 10, 20 or 40 tokens and timed each against the eight-slot vectors. As a best case for translation we also made a second copy of Qwen the sender, writing summaries or handing over its own cache. Each program was timed alone, after warm-up, with the GPU to itself.</p>
+<figure class="visual-panel study-figure chart" aria-labelledby="frontier-cap">
+<p class="eyebrow">fig. 03 / speed against accuracy for each message</p>
+<ul class="chart-key">
+<li><svg viewBox="0 0 12 12" aria-hidden="true"><circle class="w" cx="6" cy="6" r="5"/></svg>written summary</li>
+<li><svg viewBox="0 0 12 12" aria-hidden="true"><circle class="v" cx="6" cy="6" r="5"/></svg>vectors</li>
+<li><svg viewBox="0 0 12 12" aria-hidden="true"><circle class="n" cx="6" cy="6" r="5"/></svg>SmolLM2 sends</li>
+<li><svg viewBox="0 0 12 12" aria-hidden="true"><rect class="n" x="1" y="1" width="10" height="10"/></svg>a copy of Qwen sends</li>
+</ul>
+<p class="axis-title">sender’s speed, programs per second</p>
+<svg class="wide" viewBox="0 12 800 388" role="img" aria-label="Scatter plot of right answers against the sender’s speed for each kind of message. Most of the numbers are in the table below; the trained Anji is explained in section 3.">
+<line class="grid base" x1="44" x2="780" y1="340.0" y2="340.0"/><text x="36" y="344.0" text-anchor="end">0</text>
+<line class="grid" x1="44" x2="780" y1="270.0" y2="270.0"/><text x="36" y="274.0" text-anchor="end">5</text>
+<line class="grid" x1="44" x2="780" y1="200.0" y2="200.0"/><text x="36" y="204.0" text-anchor="end">10</text>
+<line class="grid" x1="44" x2="780" y1="130.0" y2="130.0"/><text x="36" y="134.0" text-anchor="end">15</text>
+<line class="grid" x1="44" x2="780" y1="60.0" y2="60.0"/><text x="36" y="64.0" text-anchor="end">20</text>
+<text x="44.0" y="362" text-anchor="middle">0</text>
+<text x="175.4" y="362" text-anchor="middle">50</text>
+<text x="306.9" y="362" text-anchor="middle">100</text>
+<text x="438.3" y="362" text-anchor="middle">150</text>
+<text x="569.7" y="362" text-anchor="middle">200</text>
+<text x="701.1" y="362" text-anchor="middle">250</text>
+<text x="780" y="392" text-anchor="end">right first choice, of 280</text>
+<line class="ref" x1="136.0" x2="136.0" y1="44" y2="340"/><text x="136.0" y="36" text-anchor="middle">guessing: 35</text>
+<line class="ref" x1="714.3" x2="714.3" y1="44" y2="340"/><text x="780" y="36" text-anchor="end">Qwen reads the program itself: 255</text>
+<polyline class="wl" points="151.8,218.3 283.2,265.9 362.1,303.0 485.6,319.4"/>
+<polyline class="wl" points="551.3,301.9 632.8,317.5"/>
+<g><title>SmolLM2 summary, 5 tokens: 41 right, 8.7 per second (115 ms)</title><circle class="hit" cx="151.8" cy="218.3" r="16"/><circle class="w" cx="151.8" cy="218.3" r="6"/></g>
+<g><title>SmolLM2 summary, 10 tokens: 91 right, 5.3 per second (189 ms)</title><circle class="hit" cx="283.2" cy="265.9" r="16"/><circle class="w" cx="283.2" cy="265.9" r="6"/></g>
+<g><title>SmolLM2 summary, 20 tokens: 121 right, 2.6 per second (378 ms)</title><circle class="hit" cx="362.1" cy="303.0" r="16"/><circle class="w" cx="362.1" cy="303.0" r="6"/></g>
+<g><title>SmolLM2 summary, 40 tokens: 168 right, 1.5 per second (681 ms)</title><circle class="hit" cx="485.6" cy="319.4" r="16"/><circle class="w" cx="485.6" cy="319.4" r="6"/></g>
+<g><title>Qwen summary, 10 tokens: 193 right, 2.7 per second (367 ms)</title><circle class="hit" cx="551.3" cy="301.9" r="16"/><rect class="w" x="545.8" y="296.4" width="11" height="11"/></g>
+<g><title>Qwen summary, 40 tokens: 224 right, 1.6 per second (621 ms)</title><circle class="hit" cx="632.8" cy="317.5" r="16"/><rect class="w" x="627.3" y="312.0" width="11" height="11"/></g>
+<g><title>SmolLM2 vectors, plain Anji, 8 slots: 117 right, 20 per second (50 ms)</title><circle class="hit" cx="351.5" cy="60.0" r="16"/><circle class="v" cx="351.5" cy="60.0" r="6"/></g>
+<g><title>SmolLM2 vectors, trained Anji, 8 slots: 146 right, 20 per second (50 ms), drawn at the plain Anji’s speed (not timed separately)</title><circle class="hit" cx="427.8" cy="60.0" r="16"/><circle class="v" cx="427.8" cy="60.0" r="6"/></g>
+<g><title>Qwen’s whole cache, to a copy of itself: 255 right, 15.6 per second (64 ms)</title><circle class="hit" cx="714.3" cy="121.2" r="16"/><rect class="v" x="708.8" y="115.8" width="11" height="11"/></g>
+<text class="lab" x="701.3" y="125.2" text-anchor="end">whole cache</text>
+<text class="lab" x="355.5" y="92.0" text-anchor="end">plain Anji</text>
+<text class="lab" x="423.8" y="92.0" text-anchor="start">trained Anji</text>
+<text class="lab" x="162.8" y="210.3" text-anchor="start">5 tokens</text>
+<text class="lab" x="289.2" y="251.9" text-anchor="start">10</text>
+<text class="lab" x="362.1" y="287.0" text-anchor="middle">20</text>
+<text class="lab" x="485.6" y="303.4" text-anchor="middle">40</text>
+<text class="lab" x="547.3" y="285.9" text-anchor="end">10</text>
+<text class="lab" x="634.8" y="301.5" text-anchor="middle">40</text>
+</svg>
+<svg class="narrow" viewBox="0 0 360 300" role="img" aria-label="Scatter plot of right answers against the sender’s speed for each kind of message. Most of the numbers are in the table below; the trained Anji is explained in section 3.">
+<line class="grid base" x1="30" x2="352" y1="250.0" y2="250.0"/><text x="22" y="254.0" text-anchor="end">0</text>
+<line class="grid" x1="30" x2="352" y1="203.0" y2="203.0"/><text x="22" y="207.0" text-anchor="end">5</text>
+<line class="grid" x1="30" x2="352" y1="156.0" y2="156.0"/><text x="22" y="160.0" text-anchor="end">10</text>
+<line class="grid" x1="30" x2="352" y1="109.0" y2="109.0"/><text x="22" y="113.0" text-anchor="end">15</text>
+<line class="grid" x1="30" x2="352" y1="62.0" y2="62.0"/><text x="22" y="66.0" text-anchor="end">20</text>
+<text x="30.0" y="270" text-anchor="middle">0</text>
+<text x="87.5" y="270" text-anchor="middle">50</text>
+<text x="145.0" y="270" text-anchor="middle">100</text>
+<text x="202.5" y="270" text-anchor="middle">150</text>
+<text x="260.0" y="270" text-anchor="middle">200</text>
+<text x="317.5" y="270" text-anchor="middle">250</text>
+<text x="352" y="292" text-anchor="end">right first choice, of 280</text>
+<line class="ref" x1="70.2" x2="70.2" y1="46" y2="250"/><text x="70.2" y="38" text-anchor="middle">guessing: 35</text>
+<line class="ref" x1="323.2" x2="323.2" y1="46" y2="250"/><text x="352" y="20" text-anchor="end">Qwen reads the program itself: 255</text>
+<polyline class="wl" points="77.2,168.3 134.7,200.3 169.2,225.1 223.2,236.2"/>
+<polyline class="wl" points="251.9,224.4 287.6,234.9"/>
+<g><title>SmolLM2 summary, 5 tokens: 41 right, 8.7 per second (115 ms)</title><circle class="hit" cx="77.2" cy="168.3" r="16"/><circle class="w" cx="77.2" cy="168.3" r="5.5"/></g>
+<g><title>SmolLM2 summary, 10 tokens: 91 right, 5.3 per second (189 ms)</title><circle class="hit" cx="134.7" cy="200.3" r="16"/><circle class="w" cx="134.7" cy="200.3" r="5.5"/></g>
+<g><title>SmolLM2 summary, 20 tokens: 121 right, 2.6 per second (378 ms)</title><circle class="hit" cx="169.2" cy="225.1" r="16"/><circle class="w" cx="169.2" cy="225.1" r="5.5"/></g>
+<g><title>SmolLM2 summary, 40 tokens: 168 right, 1.5 per second (681 ms)</title><circle class="hit" cx="223.2" cy="236.2" r="16"/><circle class="w" cx="223.2" cy="236.2" r="5.5"/></g>
+<g><title>Qwen summary, 10 tokens: 193 right, 2.7 per second (367 ms)</title><circle class="hit" cx="251.9" cy="224.4" r="16"/><rect class="w" x="246.9" y="219.4" width="10" height="10"/></g>
+<g><title>Qwen summary, 40 tokens: 224 right, 1.6 per second (621 ms)</title><circle class="hit" cx="287.6" cy="234.9" r="16"/><rect class="w" x="282.6" y="229.9" width="10" height="10"/></g>
+<g><title>SmolLM2 vectors, plain Anji, 8 slots: 117 right, 20 per second (50 ms)</title><circle class="hit" cx="164.6" cy="62.0" r="16"/><circle class="v" cx="164.6" cy="62.0" r="5.5"/></g>
+<g><title>SmolLM2 vectors, trained Anji, 8 slots: 146 right, 20 per second (50 ms), drawn at the plain Anji’s speed (not timed separately)</title><circle class="hit" cx="197.9" cy="62.0" r="16"/><circle class="v" cx="197.9" cy="62.0" r="5.5"/></g>
+<g><title>Qwen’s whole cache, to a copy of itself: 255 right, 15.6 per second (64 ms)</title><circle class="hit" cx="323.2" cy="103.1" r="16"/><rect class="v" x="318.2" y="98.1" width="10" height="10"/></g>
+<text class="lab" x="310.8" y="107.1" text-anchor="end">whole cache</text>
+<text class="lab" x="168.6" y="88.0" text-anchor="end">plain Anji</text>
+<text class="lab" x="193.9" y="88.0" text-anchor="start">trained Anji</text>
+<text class="lab" x="87.7" y="160.3" text-anchor="start">5 tokens</text>
+<text class="lab" x="140.7" y="188.3" text-anchor="start">10</text>
+<text class="lab" x="169.2" y="211.1" text-anchor="middle">20</text>
+<text class="lab" x="223.2" y="222.2" text-anchor="middle">40</text>
+<text class="lab" x="247.9" y="210.4" text-anchor="end">10</text>
+<text class="lab" x="289.6" y="220.9" text-anchor="middle">40</text>
+</svg>
+<figcaption id="frontier-cap">
+Right is more accurate and up is faster, hover over a mark for its numbers. The trained Anji is introduced in section 3. It is drawn at the plain Anji’s speed because it is the same kind of map; it was not timed separately.
+</figcaption>
+</figure>
+    <table class="results">
+      <thead><tr><th>What the sender produced</th><th class="num">Right, of 280</th><th class="num">Sender’s time, ms</th></tr></thead>
+      <tbody>
+        <tr><td>SmolLM2, summary of up to 5 tokens</td><td class="num">41</td><td class="num">115</td></tr>
+        <tr><td>SmolLM2, summary of up to 10 tokens</td><td class="num">91</td><td class="num">189</td></tr>
+        <tr><td>SmolLM2, summary of up to 20 tokens</td><td class="num">121</td><td class="num">378</td></tr>
+        <tr><td>SmolLM2, summary of up to 40 tokens</td><td class="num">168</td><td class="num">681</td></tr>
+        <tr><td>SmolLM2, vectors in eight slots</td><td class="num">117</td><td class="num">50</td></tr>
+        <tr><td>Copy of Qwen, summary of up to 10 tokens</td><td class="num">193</td><td class="num">367</td></tr>
+        <tr><td>Copy of Qwen, summary of up to 40 tokens</td><td class="num">224</td><td class="num">621</td></tr>
+        <tr><td>Copy of Qwen, its cache squeezed to eight slots</td><td class="num">152</td><td class="num">70</td></tr>
+        <tr><td>Copy of Qwen, its whole cache</td><td class="num">255</td><td class="num">64</td></tr>
+        <tr><td>No sender: Qwen reads the program</td><td class="num">255</td><td class="num">none</td></tr>
+      </tbody>
+    </table>
+    <p>As one might expect, vectors win handily where speed is concerned. The eight slots took 50 ms and got 117 right, while the quickest summary of five tokens took more than twice as long and got 41. To match the vectors SmolLM2 needed 20 tokens (121, a statistical tie), and those took 378 ms, 7.6 times as long. About 25 ms of every figure is the sender reading the program, which it has to do either way. Take that out and it’s 25 ms against 353.</p>
+    <p>Given more time, words do better, and the 40-token summary got 168, well ahead of these vectors.</p>
+    <p>However, a copy of Qwen didn’t have to make that trade, simply handing over its whole cache untranslated and unsqueezed in 64 ms. The receiver then got the same 255 tasks right as when it read the programs itself, with scores equal to within rounding. Writing a summary of up to 40 tokens took that sender about ten times as long and was less accurate, with 224.</p>
+    <p>Section 1 made the squeeze to eight slots look like the limit, so the natural fix appeared to be more slots. Interestingly, the additional slots made it worse, with sixteen scoring lower than eight, both for Anji (91 against 117) and for Qwen’s own cache (123 against 152). Since the whole cache is perfect, the damage comes from the averaging, and a later look at the saved scores narrowed it down. The cost appears when a program's first token is averaged with the one after it. In sixteen slots, a 31-token program, whose first token has a slot to itself, loses nothing, and a 32-token program loses a great deal. Most of our programs are about 42 tokens long, so sixteen slots blends the first token with one or two others, while eight slots dilutes it among four to six, which does less harm.</p>
+    <p>On programs this short nothing beats reading. Qwen reading a program itself takes 78 ms and gets 255. The vector handoff takes the sender 50 ms and the receiver another 18, and gets 117. Even the lossless whole-cache handoff, at 64 plus 29, is slower. A handoff pays here only if the sender has already read the material for its own reasons, in which case its extra cost drops to 20 or 25 ms. The case where a handoff should pay most is material too long for the receiver to reread, or work the receiver would otherwise repeat, and we haven’t tested that here.</p>
+    <p>The vectors are also much bigger. A 40-token summary averaged 134 bytes. The eight-slot cache is 224 KiB in half precision and the whole cache about 1.4 MiB. That’s fine if bandwidth is cheap, which is the assumption here.</p>
+  </section>
+  <section aria-labelledby="how-loose-can-the-translation-be">
+    <p class="eyebrow">03 / looser bridges</p>
+    <h2 id="how-loose-can-the-translation-be">How loose can the translation be?</h2>
+    <p>Anji had to reproduce every layer’s keys and values, judged by squared error, without ever being told whether the receiver could use the result. Our setup is also fitted on programs from the same benchmark it is tested on, which is the easiest case for it: in use, a translator has to carry text unlike anything it was fitted on.</p>
+    <p>The projects that report this working are looser. Cache-to-Cache trains its projection on the receiver’s own task and learns which layers to feed. Neuralese Swarms trains its translator on 20,000 texts and reports 69% against 77% for English on a renamed-identifier version of the same benchmark, with 64 slots. <a href="https://github.com/frnsco/constellation">Constellation</a> fits a bridge much like Anji but aims it at four soft tokens at the receiver’s input, to give a text model sight and hearing. <a href="https://arxiv.org/abs/2501.14082">Vignav Ramesh and Kenneth Li</a> pause one model mid-computation and merge its activation with another’s, with no training at all. At the far end, <a href="https://github.com/SauersML/neural-pairing">neural-pairing</a> trains cross-attention between two 4B models from different families at eight middle layers, and adapters on both models, so that each reads the other’s hidden states as it writes. It reports the receiver writing a word from the partner’s private prompt in 40 of 40 trials, and in none with the link cut.</p>
+    <p>We resolved to try three of these techniques: training the map on what the receiver does with the message, feeding only some of the receiver's layers, and aiming at soft tokens at its input instead of its cache. We also took away the luck. Everything in this round was fitted on 2,000 documented functions from Python's standard library, and no benchmark program was used to fit or choose anything.</p>
+    <table class="results">
+      <thead><tr><th>What the eight slots went through</th><th class="num">Right, of 280</th><th class="num">Swapped</th></tr></thead>
+      <tbody>
+        <tr><td>Anji fitted on 96 benchmark programs, from section 1</td><td class="num">117</td><td class="num">23</td></tr>
+        <tr><td>Anji fitted on 96 library functions</td><td class="num">79</td><td class="num">30</td></tr>
+        <tr><td>Anji fitted on 2,000 library functions</td><td class="num">104</td><td class="num">28</td></tr>
+        <tr><td>The same, used in the top third of Qwen’s layers only</td><td class="num">145</td><td class="num">17</td></tr>
+        <tr><td>The same, then trained on the receiver’s loss</td><td class="num">146</td><td class="num">22</td></tr>
+        <tr><td>Eight soft tokens at the input, fitted</td><td class="num">48</td><td class="num">30</td></tr>
+        <tr><td>Eight soft tokens at the input, trained</td><td class="num">49</td><td class="num">30</td></tr>
+      </tbody>
+    </table>
+    <p>Anji travels. Fitted on library code, having never seen a benchmark program, it found the right one 104 times in 280. That’s three times what guessing gives, and that fell to 28 when each candidate was dealt another candidate’s message. More calibration text helped. It didn’t quite catch the version fitted on the benchmark’s own programs, though 104 and 117 are too close to call on 280 tasks. Both sets are Python, so this only tests travel between kinds of code within one language.</p>
+    <p>Training on what the receiver does with the message helped a lot. We took the library-fitted Anji and ran 300 steps of gradient descent through frozen Qwen, asking only that each function’s one-line description become more likely. The map keeps its shape, so the sender does no extra work. It got 146. That is ahead of SmolLM2’s 20-token summary (121), behind its 40-token one (168), and level with Qwen’s own cache squeezed into the same eight slots (152). A smaller, different model, translated, now does about as well as the receiver’s own states do through that squeeze. Neural-pairing reports the same order of operations paying off: its link starts from a ridge fit and then trains, and from a random start it learns the same game several times more slowly.</p>
+    <p>The layers surprised us, we predicted the middle ones would matter most but it was actually the top third: the plain library-fitted Anji used only there, with a blank average cache in the rest, scored 145 with no training at all. The middle scored 92, and the bottom 45, which made Qwen's predictions worse than no message did. Our best guess is that the translated low layers are mostly noise that the rest of the network then has to work around. We found this on the same 280 tasks, and the library data we used for choosing gave no hint of it, so it needs fresh tasks before we’d rely on it. Others have found that a subset of layers can be enough. <a href="https://arxiv.org/abs/2510.03346">One group</a> reports that sharing the cache from as few as 30% of the layers, between two instances of one model, came close to giving one model all the input.</p>
+    <p>Soft tokens at the input didn’t work, and a control explains at least part of that. Qwen’s own input embeddings, averaged down to eight vectors and not translated at all, got only 59. Averaging is the problem again. Methods like Soft Thinking, which comes up in section 5, place one vector per position and don’t average across positions. We didn’t try that here.</p>
+  </section>
+  <section aria-labelledby="one-model-feeding-itself">
+    <p class="eyebrow">04 / feeding itself</p>
+    <h2 id="one-model-feeding-itself">One model feeding itself</h2>
+    <p>A simpler case than two models: can a model use its own internal state as input? In ordinary step-by-step reasoning a model writes a token, reads it back, and continues. <a href="https://arxiv.org/abs/2412.06769">Coconut</a>, by Shibo Hao and colleagues, trains a model to skip the token and feed its last hidden vector straight back in.</p>
+    <p>We tried a crude version with no training. Frozen Qwen got four rounds of consuming its own hidden vectors while solving 48 small route puzzles. It got 4 right. Four random vectors got 3, and four ordinary generated tokens got 6, which is what guessing gives. The correct route in writing and the same readout returns the right node 41 times.</p>
+    <p>So the loop ran and didn’t help, but the text version didn’t help either, which means we learned little about latent reasoning and a fair amount about our prompt. From then on we required the plain-text version of a task to work before testing anything else on it. An arrow-style prompt failed that bar, but a dictionary lookup format passed.</p>
+  </section>
+  <section aria-labelledby="what-if-the-sender-isnt-sure">
+    <p class="eyebrow">05 / an unsure sender</p>
+    <h2 id="what-if-the-sender-isnt-sure">What if the sender isn’t sure?</h2>
+    <p>The next idea was to send much less. Instead of translating a whole cache, give both models a tiny shared vocabulary, eight named nodes on a map, and send eight weights, one per node. The receiver uses the weights to blend its own embeddings of those eight names into one input position. This weighted blend of token embeddings is what Zhen Zhang and colleagues call <a href="https://arxiv.org/abs/2505.15778">Soft Thinking</a>.</p>
+    <p>Our first test worked, but doesn’t show much. We told the sender which node it was on, so the packet of eight weights it sent sat mostly on that one node, and on 64 fresh maps Qwen answered exactly as it did when handed the node’s letter. If a vector is going to beat a word, it should be when the sender has two candidates and can’t choose. So we built that: a sender torn between two nodes, and a receiver whose own map settles it.</p>
+    <p>The sender reads a dictionary in which its key appears twice with different values. Its packet is taken straight from the model: the probability it puts on each of the eight node names as its next token. Nothing is fitted and no answer is typed in. On the receiver’s map only one of the two nodes leads anywhere, and which one is random.</p>
+    <p>First the receiver alone, with weights set by hand. Each row is 64 maps where just one of the two nodes is usable.</p>
+    <table class="results">
+      <thead><tr><th>Weight on the usable node</th><th class="num">Right answer, of 64</th></tr></thead>
+      <tbody>
+        <tr><td>10%</td><td class="num">9</td></tr>
+        <tr><td>25%</td><td class="num">9</td></tr>
+        <tr><td>40%</td><td class="num">12</td></tr>
+        <tr><td>45%</td><td class="num">26</td></tr>
+        <tr><td>50%</td><td class="num">50</td></tr>
+        <tr><td>55%</td><td class="num">61</td></tr>
+        <tr><td>60%</td><td class="num">62</td></tr>
+        <tr><td>90%</td><td class="num">62</td></tr>
+      </tbody>
+    </table>
+    <p>A packet with no information in it gets between 10 and 14. Qwen reads a blend as its heavier ingredient. Give the usable node 40% of the weight and it’s ignored. Give it half and Qwen’s map picks it out about three times in four. So the weights do set the answer, but like a switch that flips at one half: how much heavier one side is tells the receiver nothing.</p>
+    <p>Then the whole chain, Qwen sending to Qwen, on 96 pairs of maps. As a sender Qwen did hold both candidates, with 99.6% of its weight on the true pair. It rarely split them evenly, though. The runner-up typically got 7%.</p>
+    <table class="results">
+      <thead><tr><th>What crossed</th><th class="num">Passes</th><th class="num">Right, of 96</th></tr></thead>
+      <tbody>
+        <tr><td>One symbol, the sender’s first choice</td><td class="num">1</td><td class="num">49</td></tr>
+        <tr><td>Soft packet, the sender’s own weights</td><td class="num">1</td><td class="num">49</td></tr>
+        <tr><td>Both names as text, “C or E”</td><td class="num">1</td><td class="num">65</td></tr>
+        <tr><td>The top two blended evenly in one position</td><td class="num">1</td><td class="num">68</td></tr>
+        <tr><td>Both names, after asking whether the first is on the map</td><td class="num">2</td><td class="num">90</td></tr>
+        <tr><td>The usable node itself, as a ceiling</td><td class="num">1</td><td class="num">93</td></tr>
+      </tbody>
+    </table>
+    <p>The soft packet and the single symbol got the same 49 maps right. Blending the top two evenly and throwing the weights away did better, at the cost of 8 maps the single symbol had right. The plainest option won: send two names, ask the receiver whether the first one is on its map, and look up the second if it isn’t.</p>
+    <p>With SmolLM2 sending, the trouble started earlier: it had the true pair as its top two on only 29 of the 96 maps, and a handoff can’t pass on a candidate the sender never held.</p>
+    <p>That left an obvious objection: nobody had taught this receiver to read a blend. So we tried. Qwen’s weights stayed frozen. In front of its map we put 16 trainable prompt vectors, let the eight node embeddings that render the packet move too, and trained on freshly generated maps with the loss on the final answer. There were three versions: one fed the plain blend, one in which a small network could redraw the sender’s eight weights as a single vector before the receiver saw it, and one fed the two names as text. Then we scored the same 96 pairs.</p>
+    <table class="results">
+      <thead><tr><th>What crossed, to the trained receiver</th><th class="num">Passes</th><th class="num">Right, of 96</th></tr></thead>
+      <tbody>
+        <tr><td>Soft packet, the plain blend, 400 steps</td><td class="num">1</td><td class="num">52</td></tr>
+        <tr><td>Soft packet, redrawn by a small trained network, 400 steps</td><td class="num">1</td><td class="num">57</td></tr>
+        <tr><td>Soft packet, the plain blend, 1,600 steps</td><td class="num">1</td><td class="num">70</td></tr>
+        <tr><td>Soft packet, redrawn, 1,600 steps</td><td class="num">1</td><td class="num">85</td></tr>
+        <tr><td>Both names as text, 400 steps</td><td class="num">1</td><td class="num">93</td></tr>
+      </tbody>
+    </table>
+    <p>The two names went from 65 to 93, which is the ceiling, in a single pass and with no follow-up question, within the 400 steps we had planned. At that point the plain blend had barely moved, 52 against 49 untrained, and the redrawn packet was at 57. With four times the training the redrawn packet got 85 and the plain blend 70. Where the sender’s first choice led nowhere, the redrawn packet let the receiver recover the second one on 42 of 53 maps, from one vector in one position, with no word chosen anywhere. With weights set by hand, a usable node holding only 10% of the weight was found 63 times in 64 from the redrawn packet and 26 times from the plain blend. Untrained, that figure was 9.</p>
+    <p>So a vector can carry two ranked candidates to this receiver. It took a trained prompt and four times the training that the names needed, and the names still did better. The plain blend got only as far as an untrained even mix of the top two (68). Our guess is that a blend that is nine parts one token still looks too much like that token. The trained reader also paid for keeping the runner-up in play. When both nodes were usable and the weights were split 60/40, the reader of redrawn packets followed the heavier one 41 or 50 times in 64, depending on which side was heavier, where the untrained receiver almost never missed. All of this is one small receiver, one task and eight names.</p>
+  </section>
+  <section aria-labelledby="so-is-this-practical">
+    <p class="eyebrow">06 / is it practical</p>
+    <h2 id="so-is-this-practical">So is this practical?</h2>
+    <p>Sending the cache directly looked dead after the first run, and it isn’t. The failure was ours: we calibrated Anji on text that looked nothing like what it had to carry; with that fixed, the answer is yes. A plain linear map carried enough of what SmolLM2 had read for Qwen to pick the right program 117 times in 280, with guessing at 35 and swapped messages at 23. A map fitted on standard-library code, with no benchmark programs, got 104, and one trained on the receiver’s loss got 146. All three are the same kind of map, which took the sender about 50 ms to apply. A summary of the same quality took several hundred ms.</p>
+    <p>It’s practical in a narrower sense than we’d like. Our programs were short, about 50 tokens, which is less than this paragraph. On material that short the receiver can simply read it: Qwen took 78 ms and got 255, about as fast as any handoff and far more accurate. And if the sender has time to write 40 tokens, the summary is better. The good case is longer material, where reading it again is slow and a useful summary takes many tokens to write, with a sender that has already done the reading. We haven’t yet built a task that looks like that.</p>
+    <p>Between copies of one model the case is quite strong, a whole cache moved from one Qwen to another with nothing lost, in a tenth of the time it took to write a worse summary. Others report similar findings; <a href="https://arxiv.org/abs/2511.20639">LatentMAS</a> passes latent working memory between agents built on one model, with no training, and reports about four times faster inference, <a href="https://arxiv.org/abs/2310.06272">CIPHER</a> skips the token-picking step and passes a blend of embeddings between models that share a vocabulary. That is the kind of packet our frozen receiver in section 5 read as its heaviest ingredient, so we’d like to know what differs.</p>
+    <p>In its first test the shared vocabulary carried a label. That’s useful as a protocol, since a named field is easy to check and cheap to send: eight half-precision weights are 16 bytes, an exact choice among eight nodes is three bits, and two names in order are about six. We wouldn’t call it a faster way for models to talk: one token should cost about as much to produce as one set of weights.</p>
+    <p>Three of the failures involved an average. Cache slots made by averaging entries did worse the more of them we sent. Eight averaged input embeddings carried almost nothing, even untranslated. A blend of two tokens was read as one of them. In each case the frozen receiver did well with things it had seen before, real cache entries and real tokens, and badly with averages of them. We didn’t set out to test that, so it’s a hunch, but it says where to look: compression that selects instead of averaging, or a receiver trained on what it will be sent. The trained reader in section 5 is one case of the second working. Neural-pairing avoids the problem from both sides: its reader attends over every one of the partner’s token states, with nothing averaged, and is trained to use them.</p>
+  </section>
+  <section aria-labelledby="what-we-still-want-to-know">
+    <p class="eyebrow">07 / open questions</p>
+    <h2 id="what-we-still-want-to-know">What we still want to know</h2>
+    <p>Does the handoff pay on long material? Everything here fits in about 40 tokens, so the receiver could always just read it. The interesting case is a long document or a long piece of work, where rereading costs far more than 78 ms.</p>
+    <p>Does the top-layers result hold on new tasks, and does it stack with training? Each got about 145 on its own. We haven’t tried both together.</p>
+    <p>What happens when several copies of one model work together? Passing one whole cache was lossless. A summary placed after a cache was read worse than the summary alone, which makes us think the trouble starts when pieces of cache made in different contexts get stitched together.</p>
+    <p>Could a router sit in the middle? With more than two kinds of model, a bridge for every pair gets out of hand, while a hub that each model translates into and out of needs one bridge per model. Neuralese Swarms does a version of this, lining up two more model families with the space its Qwen translator feeds. <a href="https://arxiv.org/abs/2209.15430">Luca Moschella and colleagues</a> describe a vector by its resemblance to a shared set of examples, which is one way to define a common space. Anji did best on the kind of code it was fitted on and still worked on another kind, so a router might get by with one general bridge per model, or it might need several and a way to pick between them. We only tested Python against Python.</p>
+    <p>Do the vectors carry anything words can’t? A hidden state is far larger than a sentence, and it’s tempting to think it holds shades of meaning that are lost when the model picks a word. The one place we looked, the unsure sender, two names in text carried as much as the vector did. A fairer test would pass on something that is hard to say briefly, such as how the sender weighs many options at once, or a long piece of half-finished work.</p>
+    <p>And does any of this reach past text? Constellation points its bridge at sight and hearing. For video, that’s where we’d start: does that kind of handoff help a director catch a continuity error that a caption misses?</p>
+  </section>
+  <section aria-labelledby="acknowledgements">
+    <p class="eyebrow">08 / thanks</p>
+    <h2 id="acknowledgements">Acknowledgements</h2>
+    <p>I would like to thank my two collaborators, GPT Astra 6.2 and Claude Fable 5.2.</p>
+    <p>The papers and projects this article refers to, in the order they appear:</p>
+    <ul class="notes">
+      <li>Lilian Weng. <a href="https://lilianweng.github.io/posts/2018-08-12-vae/">From Autoencoder to Beta-VAE</a>, 2018.</li>
+      <li>Ronald L. Rivest, Adi Shamir, Leonard Adleman. <a href="https://doi.org/10.1145/359340.359342">A Method for Obtaining Digital Signatures and Public-Key Cryptosystems</a>, 1978.</li>
+      <li>HuggingFaceTB. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct">SmolLM2-360M-Instruct</a>, model card.</li>
+      <li>Qwen. <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">Qwen2.5-1.5B-Instruct</a>, model card.</li>
+      <li>Tianyu Fu, Zihan Min, Hanling Zhang, Jichao Yan, Guohao Dai, Wanli Ouyang and Yu Wang. <a href="https://arxiv.org/abs/2510.03215">Cache-to-Cache: Direct Semantic Communication Between Large Language Models</a>, 2025.</li>
+      <li>Ayan Bandyopadhyay. <a href="https://github.com/Ayan-Bandyopadhyay/neuralese-swarms">Neuralese Swarms</a>, 2026.</li>
+      <li>Jacob Austin, Augustus Odena, Maxwell Nye, Maarten Bosma, Henryk Michalewski, David Dohan, Ellen Jiang, Carrie Cai, Michael Terry, Quoc Le and Charles Sutton. <a href="https://arxiv.org/abs/2108.07732">Program Synthesis with Large Language Models</a> (the Mostly Basic Python Problems benchmark), 2021.</li>
+      <li>Francesco Zaffino. <a href="https://github.com/frnsco/constellation">Constellation</a>, 2026.</li>
+      <li>Vignav Ramesh and Kenneth Li. <a href="https://arxiv.org/abs/2501.14082">Communicating Activations Between Language Model Agents</a>, 2025.</li>
+      <li>SauersML. <a href="https://github.com/SauersML/neural-pairing">neural-pairing</a>, 2026.</li>
+      <li>Xiangyu Shi, Marco Chiesa, Gerald Q. Maguire and Dejan Kostic. <a href="https://arxiv.org/abs/2510.03346">KVComm: Enabling Efficient LLM Communication through Selective KV Sharing</a>, 2025.</li>
+      <li>Shibo Hao, Sainbayar Sukhbaatar, DiJia Su, Xian Li, Zhiting Hu, Jason Weston and Yuandong Tian. <a href="https://arxiv.org/abs/2412.06769">Training Large Language Models to Reason in a Continuous Latent Space</a> (Coconut), 2024.</li>
+      <li>Zhen Zhang, Xuehai He, Weixiang Yan, Ao Shen, Chenyang Zhao, Shuohang Wang, Yelong Shen and Xin Eric Wang. <a href="https://arxiv.org/abs/2505.15778">Soft Thinking: Unlocking the Reasoning Potential of LLMs in Continuous Concept Space</a>, 2025.</li>
+      <li>Jiaru Zou, Ruizhong Qiu, Gaotang Li, Xiyuan Yang, Katherine Tieu, Pan Lu, Ke Shen, Hanghang Tong, Yejin Choi, Jingrui He, James Zou, Mengdi Wang and Ling Yang. <a href="https://arxiv.org/abs/2511.20639">Latent Collaboration in Multi-Agent Systems</a> (LatentMAS), 2025.</li>
+      <li>Chau Pham, Boyi Liu, Yingxiang Yang, Zhengyu Chen, Tianyi Liu, Jianbo Yuan, Bryan A. Plummer, Zhaoran Wang and Hongxia Yang. <a href="https://arxiv.org/abs/2310.06272">Let Models Speak Ciphers: Multiagent Debate through Embeddings</a> (CIPHER), 2023.</li>
+      <li>Luca Moschella, Valentino Maiorca, Marco Fumero, Antonio Norelli, Francesco Locatello and Emanuele Rodolà. <a href="https://arxiv.org/abs/2209.15430">Relative representations enable zero-shot latent space communication</a>, 2022.</li>
+    </ul>
+  </section>
+  <ol class="notes" aria-label="Notes">
+    <li id="note-anji">Named after the <a href="https://en.wikipedia.org/wiki/Anji_Bridge">Anji Bridge</a> in Zhao County, Hebei, also called the Zhaozhou Bridge. The mason Li Chun built it around 600 CE, and it is the oldest open-spandrel stone bridge in the world: its one shallow arch spans about 37 metres, and two small arches cut through each shoulder lighten it and let floodwater through. The name means “safe crossing”.</li>
+  </ol>
+  <details>
+    <summary>Methods, assumptions &amp; limits</summary>
+    <div class="source-details">
+    <p>Everything ran locally on Apple Metal, in half precision except for the trained-receiver experiment and the training of Anji, which used single precision. Model weights stayed frozen throughout. What was fitted or trained: the fits of Anji, a readout head, and in the last two experiments a trained Anji, a soft prompt and a small packet-drawing network, each trained by gradient descent through the frozen receiver. The retrieval test and each of the route tests use their own data and answer rule, so their scores can’t be compared with each other. The route tasks are small on purpose, with explicit states and a fixed set of eight answers. In the test with weights set by hand, the mirror-image maps gave nearly the same column, and rescaling the blend to the length of a normal token changed none of it.</p>
+    <p>The 280 fresh tasks share none with the first 48 or with the 96 programs used to refit Anji. They have now been scored in four experiments; nothing was fitted or chosen on them, and each experiment first had to reproduce the earlier scores exactly. For the interference, timing, looser-translation and two-candidate experiments the design and predictions were written down before the test data was scored.</p>
+    <p>Added afterwards, and so weaker evidence: the check that separated calibration text from penalty, the summary-plus-cache comparisons, the top-layers finding, the comparisons between the trained Anji and the summaries and Qwen’s own squeezed cache, and the two longer adapter runs.</p>
+    <p>Timings are medians per program from one run with nothing else on the machine, and exclude any network or serialization. The trained Anji ran for a few hundred steps on one seed. The trained prompts ran for 400 steps on one seed and hold about 37,000 trained numbers, or 137,000 in the version with a redrawing network. The redrawn packet was still improving on our development maps when it stopped, so we gave it 1,600 steps, a figure fixed before that run started, and then gave the plain blend the same. “Held out” means held out from our fitting, not necessarily unseen in the models’ original training. Figures quoted from other projects are their authors’ own.</p>
+    </div>
+  </details>
+  <footer>
+    <a href="../manifolds/"><svg class="arrow arrow-w arrow-before" viewBox="0 0 24 11" aria-hidden="true" focusable="false"><path d="M24 5.5H1.2M6 1 1.2 5.5 6 10"/></svg>03 / manifolds and motion</a>
+    <p><a href="../">All experiments</a></p>
+  </footer>
+</main>
+</body>
+</html>
