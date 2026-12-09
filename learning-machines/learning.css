@@ -160,7 +160,7 @@
 .cards-figure .cards-last rect {stroke:var(--accent);stroke-width:2;}
 .cards-figure text {font:14px var(--font-mono);fill:var(--ink);}
 .cards-arcs path {fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.7;}
-.cards-figure figcaption {font:12px/1.7 var(--font-mono);color:var(--muted);margin-top:14px;}
+.cards-figure figcaption {font:13px/1.7 var(--font-mono);color:var(--muted);margin-top:14px;}
 @media(max-width:540px){.cards-figure text{font-size:20px;}.cards-figure {margin-bottom:56px;}}
 /* The row of section links (standards, rule 5): one bar that stays at the top of the screen while the page scrolls.
    On a wide screen it wraps onto a second line if it has to; on a narrow one it stays one line and scrolls sideways. */
@@ -180,4 +180,23 @@
 /* Figures (standards, rules 10 to 12): a label above, `fig. NN / title`, and a caption below. */
 .study-figure {margin:36px 0 32px;}
 .study-figure .eyebrow,.cards-figure .eyebrow {margin:0 0 16px;}
-.study-figure figcaption {font:12px/1.7 var(--font-mono);color:var(--muted);margin-top:16px;}
+.study-figure figcaption {font:13px/1.7 var(--font-mono);color:var(--muted);margin-top:16px;}
+
+/* Reading column. The text an article is written in sits in a column of comfortable line length, centred in the page's
+   column. The header, figures, controls and panels keep the full width. */
+.learning-study .learning-page > section > :is(p,h2,h3,ul,ol,table),
+.learning-study .learning-page > .opening > p,
+.learning-study .learning-page > ol.notes,
+.learning-study .learning-page > details,
+.learning-study .learning-page > footer {max-width:700px;margin-inline:auto;}
+.learning-study .learning-page > header > p:not(.eyebrow):not(.small) {font-size:21px;line-height:1.5;}
+@media(max-width:540px) {.learning-study .learning-page > header > p:not(.eyebrow):not(.small) {font-size:19px;}}
+
+/* On a wide screen the section links leave the top of the page and stand in the left margin, in view while the page scrolls. */
+@media(min-width:1440px) {
+ .study-nav {float:left;width:184px;margin:6px 0 0 -204px;padding:0;flex-direction:column;flex-wrap:nowrap;gap:0;top:40px;background:none;border:0;}
+ .learning-page .study-nav a {min-height:0;padding:7px 0 7px 12px;white-space:normal;line-height:1.45;border-left:1px solid #d5d1c6;}
+ .learning-page .study-nav a[aria-current] {background:none;border-left:2px solid var(--accent);padding-left:11px;}
+ .learning-page .opening:has(+ .study-nav) {margin-bottom:56px;}
+ .learning-page section {scroll-margin-top:24px;}.learning-page h2 {scroll-margin-top:72px;}
+}
