@@ -64,7 +64,7 @@ export function piecesHTML(pieces, ids, { selected = -1, generated = 0, act = nu
 }
 const choice = (act, value, current, live, text = value) =>
   `<button type="button" class="seg-button" data-act="${act}" data-val="${value}" data-fid="${act}-${value}" aria-pressed="${value === current}"${live ? '' : ' disabled'}>${esc(text)}</button>`;
-/** Who / did-what switcher shared by sections 00 and 03. */
+/** Who / did-what switcher shared by sections 01 and 04. */
 export function switcherHTML(m, { live = true } = {}) {
   return `<div class="switcher"><span class="switch-group"><span class="switch-label">Who</span>${M.SUBJECTS.map(s => choice('subject', s, m.state.subject, live)).join('')}</span>`
     + `<span class="switch-group"><span class="switch-label">Did what</span>${M.VERBS.map(v => choice('verb', v, m.state.verb, live)).join('')}</span></div>`;
@@ -272,7 +272,7 @@ export function statusText(m, results) {
 export function appendHTML(m, results) {
   const latest = results.at(-1);
   const table = count => `<p class="small cards-count">Cards on the table: ${count}. Every one has to be kept for the next piece to listen to.</p>`;
-  if (!latest) return `<p class="text-box">${esc(m.state.text)}</p><p class="small">Choose a piece in section 03 and it is appended here.</p>${table(m.state.pieces.length)}`;
+  if (!latest) return `<p class="text-box">${esc(m.state.text)}</p><p class="small">Choose a piece in section 04 and it is appended here.</p>${table(m.state.pieces.length)}`;
   if (latest.generated === 0) return `<p class="text-box">${esc(latest.text)}</p><p class="small">Nothing was appended: the choice fell outside this toy's handful of candidates.</p>${table(latest.pieces.length)}`;
   const before = latest.pieces.slice(0, latest.pieces.length - 1).join(''), fresh = latest.pieces.at(-1);
   return piecesHTML(latest.pieces, latest.ids, { generated: latest.generated })

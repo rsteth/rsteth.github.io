@@ -162,3 +162,22 @@
 .cards-arcs path {fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.7;}
 .cards-figure figcaption {font:12px/1.7 var(--font-mono);color:var(--muted);margin-top:14px;}
 @media(max-width:540px){.cards-figure text{font-size:20px;}.cards-figure {margin-bottom:56px;}}
+/* The row of section links (standards, rule 5): one bar that stays at the top of the screen while the page scrolls.
+   On a wide screen it wraps onto a second line if it has to; on a narrow one it stays one line and scrolls sideways. */
+.study-nav {position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:0 24px;margin:32px 0 56px;padding:4px 0;background:var(--page-background);border-block:1px solid #d5d1c6;font:12px var(--font-mono);}
+.learning-page .study-nav a {min-height:36px;display:flex;align-items:center;white-space:nowrap;color:var(--muted);text-decoration:none;}
+.learning-page .study-nav a:hover,.learning-page .study-nav a:focus-visible {color:var(--ink);}
+/* A page's own script may mark the link of the section being read. */
+.learning-page .study-nav a[aria-current] {color:var(--ink);background:linear-gradient(var(--accent),var(--accent)) 0 100%/100% 2px no-repeat;}
+.learning-page .opening:has(+ .study-nav) {margin-bottom:0;}
+/* A link lands on a heading; these leave room above it for the bar and for the label over the heading. */
+.learning-page section {scroll-margin-top:90px;}.learning-page h2 {scroll-margin-top:156px;}
+@media(max-width:700px) {
+ .study-nav {flex-wrap:nowrap;gap:0 20px;overflow-x:auto;scrollbar-width:none;}.study-nav::-webkit-scrollbar {display:none;}
+ .learning-page .study-nav a {min-height:44px;}
+ .learning-page section {scroll-margin-top:62px;}.learning-page h2 {scroll-margin-top:128px;}
+}
+/* Figures (standards, rules 10 to 12): a label above, `fig. NN / title`, and a caption below. */
+.study-figure {margin:36px 0 32px;}
+.study-figure .eyebrow,.cards-figure .eyebrow {margin:0 0 16px;}
+.study-figure figcaption {font:12px/1.7 var(--font-mono);color:var(--muted);margin-top:16px;}

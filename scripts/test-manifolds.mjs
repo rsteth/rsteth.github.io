@@ -40,7 +40,7 @@ const pin=JSON.parse(readFileSync(resolve(base,'mechanics-pin.json')));assert.ma
 for(const [name,item] of Object.entries(pin.files))assert.equal(createHash('sha256').update(readFileSync(resolve(base,name))).digest('hex'),item.sha256);
 assert.equal(createHash('sha256').update(readFileSync(resolve(base,pin.licenseFile))).digest('hex'),pin.licenseSha256);
 const page=readFileSync(resolve(base,'index.html'),'utf8'),script=readFileSync(resolve(base,'page.mjs'),'utf8');
-for(const a of ['fourteen-numbers','grasp','landscape','skill','compression','contact','learning','sources'])assert.ok(page.includes('id="'+a+'"'));
+for(const a of ['fourteen-numbers','grasp','landscape','skill','compression','contact','learning'])assert.ok(page.includes('id="'+a+'"'));
 for(const phrase of ['How many dimensions does a movement need?','knowledge distillation','LoRA','remain available','six independent','locally'])assert.ok((page+script).toLowerCase().includes(phrase.toLowerCase()),phrase);
 assert.equal((page.match(/data-static-caption=/g)||[]).length,4);
 assert.ok(page.includes(`${F.scores.holdout.rmsDeg.toFixed(3)}° before projection`));
@@ -173,7 +173,7 @@ assert.match(script,/function inspect\(example\)\{if\(target===example\)/);asser
 // Decoder and toy LoRA comparison (last section). The robot row is real: every swept pose keeps the grasp. The LoRA row is a toy
 // whose arithmetic must still be right: the update is B times A, has rank 2, and one number in B or A reaches exactly one row or column.
 assert.ok(page.includes('id="lora-figure"')&&page.includes('src="./lora-static.svg"'));assert.match(script,/loraFigure\(\$\('#lora-figure'\),F,M\)/);
-assert.ok(page.indexOf('id="learning"')<page.indexOf('id="lora-figure"')&&page.indexOf('id="lora-figure"')<page.indexOf('id="sources"'));
+assert.ok(page.indexOf('id="learning"')<page.indexOf('id="lora-figure"')&&page.indexOf('id="lora-figure"')<page.indexOf('<details>'));
 {const samples=Lora.sweep(F,M);assert.equal(samples.length,33);assert.equal(samples[0].reach,-1);assert.equal(samples.at(-1).reach,1);
  for(const s of samples){assert.equal(s.q.length,14);assert.ok(M.relativeGraspError(s.q).positionResidualM<.001,'every swept pose keeps the grasp');}
  const moving=Array.from({length:14},(_,k)=>Math.max(...samples.map(s=>s.q[k]))-Math.min(...samples.map(s=>s.q[k]))).filter(range=>range>.01).length;assert.ok(moving>=10,'one control moves most of the fourteen joints');

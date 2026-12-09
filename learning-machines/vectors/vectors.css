@@ -1,10 +1,7 @@
 /* 04 / talking in vectors. Sits on the site's styles.css and learning-machines/learning.css. */
 .vectors-study .learning-page{max-width:1000px}
 .vectors-study header{margin-bottom:36px}
-.vectors-study section{scroll-margin-top:20px}
 .vectors-study .opening{margin:0 0 72px}
-.study-nav{display:grid;grid-template-columns:repeat(4,max-content);gap:0 32px;margin:32px 0 60px;font:12px var(--font-mono)}
-.study-nav a{min-height:44px;display:flex;align-items:center}
 .vectors-study footer p{margin:14px 0 0}
 
 /* Footnotes: a small mark in the text, and the notes listed after the last section. */
@@ -20,9 +17,6 @@
 .results th.num{font-size:12px;white-space:normal}
 
 /* Figures use the shared instrument panel: viewfinder corners and the faint dither. */
-.study-figure{margin:36px 0 32px}
-.study-figure .eyebrow{margin:0 0 16px}
-.study-figure figcaption{font:12px/1.7 var(--font-mono);color:var(--muted);margin-top:16px}
 
 /* fig. 01: two panels that stack on a phone. Terracotta is the sender's side and sage the receiver's; sage areas
    also carry a dither, so the pair does not rest on hue alone. Accent marks the message. */
@@ -106,7 +100,6 @@
 }
 @media(max-width:540px){
  .vectors-study .learning-page{padding-inline:18px}
- .study-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
  .results td,.results th{padding-right:8px}
  .twin text{font-size:16px}.twin .sym{font-size:18px}.twin .l2{transform:translateY(4px)}.twin .l3{transform:translateY(8px)}
  .flow{grid-template-columns:1fr;gap:8px}

@@ -94,5 +94,5 @@ document.querySelectorAll('[name=architecture]').forEach(input=>input.addEventLi
 $('next').addEventListener('click',()=>{step=Math.min(EVENTS.length,step+1);updateToy();});
 $('previous').addEventListener('click',()=>{step=Math.max(0,step-1);updateToy();});
 narrow.addEventListener('change',updateLayers);
-document.querySelectorAll('#experiment input,#experiment button,#experiment select').forEach(control=>control.disabled=false);
-updateGrowth();updateLayers();updateToy();$('experiment').hidden=false;
+document.querySelectorAll('main input,main button,main select').forEach(control=>control.disabled=false);
+updateGrowth();updateLayers();updateToy();

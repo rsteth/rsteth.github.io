@@ -23,7 +23,7 @@ assert.ok(html.includes('Pinned to commit <code>'+pin.commit.slice(0,7)+'</code>
 // Real token IDs only: every model piece is in the fixture and nothing is marked pending.
 for(const piece of Object.keys(M.PIECES)){assert.notEqual(M.idFor(piece),null,piece);assert.equal(M.decode([M.idFor(piece)]),piece);}
 assert.ok(!html.includes('ID pending'));
-for(const text of ['cl100k_base','tiktoken 0.14.0','unhappiness','00 / tokens','ID 791','ID 8415','ID 7731','ID 389','ID 279'])assert.ok(html.includes(text),text);
+for(const text of ['cl100k_base','tiktoken 0.14.0','unhappiness','01 / tokens','ID 791','ID 8415','ID 7731','ID 389','ID 279'])assert.ok(html.includes(text),text);
 
 // The static page is the pinned mechanics' default example, byte for byte.
 execFileSync(process.execPath,[fileURLToPath(new URL('./render-token-study.mjs',import.meta.url)),'--check']);

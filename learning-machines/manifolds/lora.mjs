@@ -105,7 +105,7 @@ export function staticSVG(F, M) {
 // Live figure: two sliders for the robot row's one control and for the two picked numbers in B and A.
 export function loraFigure(root, F, M) {
   const make = (tag, name, html = '') => { const el = document.createElement(tag); el.className = name; el.innerHTML = html; return el; };
-  const fallback = root.querySelector('.lora-static'), caption = root.querySelector('p.small');
+  const fallback = root.querySelector('.lora-static'), caption = root.querySelector('figcaption');
   const samples = sweep(F, M), factors = toyFactors(), {few, many} = counts();
   const span = [samples[0].reach, samples.at(-1).reach];
   let reach = .4;
