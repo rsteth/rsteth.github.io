@@ -18,7 +18,7 @@
 
 /* Figures use the shared instrument panel: viewfinder corners and the faint dither. */
 
-/* fig. 01: two panels that stack on a phone. Terracotta is the sender's side and sage the receiver's; sage areas
+/* fig. 01: two panels that stack on a narrower screen, each centred in the figure with its title. Terracotta is the sender's side and sage the receiver's; sage areas
    also carry a dither, so the pair does not rest on hue alone. Accent marks the message. */
 .twin{--alice:#b05a3a;--alice-tint:#e6c4b1;--bob:#5f7050;--bob-tint:#d3d8c5;--bob-dot:#a9b596;
  display:grid;grid-template-columns:1fr 1fr;gap:32px}
@@ -90,7 +90,7 @@
 .axis-title{font:11px var(--font-mono);color:var(--muted);margin:0 0 4px!important}
 
 @media(max-width:900px){
- .twin{grid-template-columns:1fr;gap:28px}.twin svg{max-width:520px}
+ .twin{grid-template-columns:1fr;gap:28px;justify-items:center}.twin>div{width:100%;max-width:520px}
  .chart>.wide text{font-size:13px}
 }
 @media(max-width:720px){
