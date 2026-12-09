@@ -110,7 +110,9 @@ export function cardHTML(m, index) {
 }
 
 /* ---------- Listening and working out ---------- */
-export function listenHTML(m, { live = true } = {}) {
+// Steps A and B of section 03. Both read the same trace, so one function works out both drawings:
+// `listen` is the arcs and their cover buttons, `work` the card of the last piece and its exact numbers.
+function listenParts(m, { live = true } = {}) {
   const { trace, state } = m;
   const heard = trace.legs.filter(leg => leg.kind === 'heard');
   const last = trace.rowIndex, x = index => 80 + index * 135, tx = x(last);
@@ -150,11 +152,9 @@ export function listenHTML(m, { live = true } = {}) {
     const wrote = Object.entries(leg.wrote).map(([key, value]) => `${label(key)} ${num(value, 4)}`).join(', ') || 'nothing';
     return `<tr><th scope="row">${esc(what)}</th><td>${leg.kind === 'heard' ? num(leg.share * 100, 2) + '%' : '—'}</td><td>${esc(wrote)}</td><td>[${leg.after.map(value => num(value, 3)).join(', ')}]</td></tr>`;
   }).join('');
-  return `<h3><span class="ex-step">A</span> Listen</h3><p>The last piece hears every earlier piece, some more than others: thicker arc, larger share. It copies what it hears onto its own card. It cannot hear pieces that come later.</p>`
-    + `<figure class="ex-arcs listen-figure"><svg viewBox="0 0 700 250" role="img" aria-label="How much ${esc(show(trace.piece))} hears from each earlier piece: ${esc(spoken)}">${arcs}${boxes}</svg><figcaption>Thicker arc = larger share of what is heard.</figcaption></figure>`
-    + `<div class="cover-row"><span class="switch-label">Cover a word to see what goes missing</span>${covers}</div>`
-    + `<h3><span class="ex-step">B</span> Work out</h3><p>Then the card is worked over on its own. Some notes can only be written when two things are on the card together: a cat and sitting make a low, cosy spot.</p>`
-    + `<div class="notes-card viewfinder"><p class="panel-label">THE CARD OF THE LAST PIECE · ${esc(show(trace.piece))}</p>`
+  const listen = `<figure class="ex-arcs listen-figure"><svg viewBox="0 0 700 250" role="img" aria-label="How much ${esc(show(trace.piece))} hears from each earlier piece: ${esc(spoken)}">${arcs}${boxes}</svg><figcaption>Thicker arc = larger share of what is heard.</figcaption></figure>`
+    + `<div class="cover-row"><span class="switch-label">Cover a word to see what goes missing</span>${covers}</div>`;
+  const work = `<div class="notes-card viewfinder"><p class="panel-label">THE CARD OF THE LAST PIECE · ${esc(show(trace.piece))}</p>`
     + `<div class="notes-row"><span class="notes-step">Starts with</span><span class="chips">${startChips}</span></div>`
     + `<div class="notes-row"><span class="notes-step">Hears</span><span class="chips">${heardChips}</span></div>`
     + `<div class="notes-row"><span class="notes-step">Works out</span><span class="chips">${workedChips}</span></div>`
@@ -162,7 +162,10 @@ export function listenHTML(m, { live = true } = {}) {
     + `<details class="ex-details explanation"><summary>Inspect the exact numbers</summary><p>Every row below is computed from the one above it. Shares are a softmax of hand-written match scores; a share times ${M.LISTEN_GAIN} is the amount copied.</p>`
     + `<table><caption>The card of ${esc(show(trace.piece))}, step by step</caption><thead><tr><th>Step</th><th>Share</th><th>Writes</th><th>Six stored numbers afterwards</th></tr></thead><tbody>${rows}</tbody></table>`
     + `<p class="ex-label">The finished card</p>${vectorHTML(trace.output, { scale: 2.4, caption: 'The finished card: six stored numbers' })}${notesHTML(trace.notes.output, { scale: 2.6 })}</details>`;
+  return { listen, work };
 }
+export const listenHTML = (m, options) => listenParts(m, options).listen;
+export const workHTML = (m, options) => listenParts(m, options).work;
 
 /* ---------- The path: a three-number view of the card's journey ---------- */
 const VB = { w: 720, h: 500, cx: 350, cy: 245, scale: 74, pitch: 24 * Math.PI / 180, centre: [0.55, 1.75, 0.5] };

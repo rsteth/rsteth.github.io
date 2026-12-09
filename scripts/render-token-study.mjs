@@ -11,6 +11,7 @@ const parts = {
   split: R.splitHTML(0, { live }),
   card: R.cardHTML(m, 1),
   listen: R.listenHTML(m, { live }),
+  work: R.workHTML(m, { live }),
   pathchips: R.pathChipsHTML(m, { live }),
   pathsvg: R.pathSVG(m),
   caption: R.captionFor('end', m),
