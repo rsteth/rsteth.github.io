@@ -210,7 +210,7 @@ for(const [W,H] of [[300,300],[507,436],[640,470]])for(let turn=0;turn<8;turn++)
 // Schematic sheets (top of the page): each map point lifts to one point on every sheet, each sheet stretches the map's grid sideways in its own way (without folding it) so
 // no surface coordinate repeats a map coordinate and its outline runs both outside and inside the map's, the sheets stay stacked above the map, and the painter stays finite and inside its canvas.
 assert.ok(page.includes('id="sheet-figure"')&&page.includes('src="./sheet-static.svg"'));assert.match(script,/sheetFigure\(/);
-assert.match(page,/One flat map for two curved surfaces/);assert.match(page,/takes six numbers, three per surface, and the map holds it in two/);assert.ok(page.indexOf('id="sheet-figure"')<page.indexOf('id="fourteen-numbers"'),'the concept figure comes before section 00');assert.ok(page.indexOf('id="sheet-figure"')<page.indexOf('Replace the two surfaces with the two arms'),'and before the introduction that builds on it');
+assert.match(page,/one flat map for two curved surfaces/);assert.match(page,/takes six numbers, three per surface, and the map holds it in two/);assert.ok(page.indexOf('id="sheet-figure"')<page.indexOf('id="fourteen-numbers"'),'the concept figure comes before section 00');assert.ok(page.indexOf('id="sheet-figure"')<page.indexOf('Replace the two surfaces with the two arms'),'and before the introduction that builds on it');
 assert.equal(Sheet.SHEETS.length,2);
 Sheet.SHEETS.forEach(({place},k)=>{
  // The sideways stretch never folds: its Jacobian keeps one sign across the whole map.
