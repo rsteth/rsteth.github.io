@@ -51,27 +51,7 @@
 @media(max-width:540px) {.learning-page {padding-inline:24px;}.learning-page header {margin:48px 0 56px;}.learning-page section {margin-bottom:64px;}.layers {grid-template-columns:repeat(8,minmax(0,1fr));}.toy-columns {grid-template-columns:1fr;min-height:0;gap:24px;}.step-controls {flex-wrap:wrap;}.step-controls output {order:-1;width:100%;}.readings div {font-size:13px;}}
 @media(prefers-reduced-motion:reduce) {.learning-page *, .learning-page *::before, .learning-page *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
 
-/* Article tokens. Every Learning Machines article takes its paper, text, lines, control colours and shared type
-   sizes from here, so one change here changes all four pages. Colours that carry data (a series, a role, a step
-   in a scale) stay beside the drawing that uses them. */
-.learning-study {
- --paper:#f6f3eb;--page-background:var(--paper);
- --ink:#302e28;--frame:var(--ink);
- --muted:#6b695f;          /* captions, notes, table heads */
- --off:#746f61;            /* text that is switched off: a note that reads 0, a covered word (4.5:1 on the paper) */
- --quiet:var(--off);       /* zeros in page 03's number boxes */
- --accent:#9c523d;
- --line:#d5d1c6;           /* rules between sections and rows, and the border of a panel inside a figure */
- --hair:#e6e1d4;           /* the faintest lines and empty bar tracks */
- --grid:#ddd8cb;           /* grid lines inside a chart or drawing */
- --faint:#b9b2a3;          /* separators, arrows, and a chart's base and reference lines */
- --edge:#c7c4b7;           /* the edge of a drawn card or box */
- --aside:#aaa596;          /* the bar beside a side note */
- --control-edge:#c5bfb2;--control-edge-hover:#9c968a;
- --attention:#c67f5d;--recurrent:#9caa87;--hybrid:#c2a66a;   /* full attention, recurrent, hybrid: one meaning each */
- --type-text:13px;         /* captions, table cells, controls */
- --type-label:12px;        /* control labels and table heads */
-}
+/* The articles' design tokens (paper, text, lines, controls, type sizes) are in design.css, which every article loads first. */
 /* Warm, pixel-dithered study artwork; semantic text stays at device resolution. */
 .learning-study .learning-page {max-width:1000px;}
 .learning-study section {padding-top:28px;border-top:1px solid var(--line);}

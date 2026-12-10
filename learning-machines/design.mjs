@@ -1,0 +1,25 @@
+// Generated: the Learning Machines articles' design tokens. Change them at their source, not here.
+// Plain values, references resolved, for drawings on a canvas and scripts that cannot read CSS variables.
+export const design = Object.freeze({
+  "paper": "#f6f3eb",
+  "page-background": "#f6f3eb",
+  "ink": "#302e28",
+  "frame": "#302e28",
+  "muted": "#6b695f",
+  "off": "#746f61",
+  "quiet": "#746f61",
+  "accent": "#9c523d",
+  "line": "#d5d1c6",
+  "hair": "#e6e1d4",
+  "grid": "#ddd8cb",
+  "faint": "#b9b2a3",
+  "edge": "#c7c4b7",
+  "aside": "#aaa596",
+  "control-edge": "#c5bfb2",
+  "control-edge-hover": "#9c968a",
+  "attention": "#c67f5d",
+  "recurrent": "#9caa87",
+  "hybrid": "#c2a66a",
+  "type-text": "13px",
+  "type-label": "12px",
+});

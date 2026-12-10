@@ -1,0 +1,26 @@
+/* Generated: the Learning Machines articles' design tokens. Change them at their source, not here.
+   Paper, text, lines, controls and shared type sizes for every article page; scripts that draw import the same
+   values from design.mjs. Colours that carry data (a series, a role, a step in a scale) stay beside the drawing that uses them. */
+.learning-study {
+ --paper:#f6f3eb;
+ --page-background:var(--paper);
+ --ink:#302e28;
+ --frame:var(--ink);
+ --muted:#6b695f;           /* captions, notes, table heads */
+ --off:#746f61;             /* text that is switched off: a note that reads 0, a covered word (4.5:1 on the paper) */
+ --quiet:var(--off);        /* zeros in page 03's number boxes */
+ --accent:#9c523d;
+ --line:#d5d1c6;            /* rules between sections and rows, and the border of a panel inside a figure */
+ --hair:#e6e1d4;            /* the faintest lines and empty bar tracks */
+ --grid:#ddd8cb;            /* grid lines inside a chart or drawing */
+ --faint:#b9b2a3;           /* separators, arrows, and a chart's base and reference lines */
+ --edge:#c7c4b7;            /* the edge of a drawn card or box */
+ --aside:#aaa596;           /* the bar beside a side note */
+ --control-edge:#c5bfb2;    /* the border of a button, drop-down or number box */
+ --control-edge-hover:#9c968a;
+ --attention:#c67f5d;       /* full attention: one meaning on every page */
+ --recurrent:#9caa87;       /* recurrent */
+ --hybrid:#c2a66a;          /* hybrid */
+ --type-text:13px;          /* captions, table cells, controls */
+ --type-label:12px;         /* control labels and table heads */
+}
