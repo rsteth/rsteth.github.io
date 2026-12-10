@@ -55,7 +55,7 @@
 
 /* The long-form examples are always visible and independent of the stepper. */
 .flow-top #flow-heading{font:28px/1.25 var(--font-heading);margin:8px 0 20px;}
-.worked-example{margin:24px 0 32px;}
+.worked-example{margin:0;}
 .worked-example img{display:block;width:100%;height:auto;image-rendering:pixelated;}
 .worked-example figcaption{font:12px/1.7 var(--font-mono);color:var(--muted);margin-top:16px;}
 @media(max-width:540px){.flow-top #flow-heading{font-size:25px;}.worked-example picture img{height:auto;}}
@@ -74,8 +74,9 @@
 /* Pieces */
 .panel-label {font:11px var(--font-mono);color:var(--muted);margin:0 0 8px;}
 /* it labels the strip under it, so it keeps the strip's full width, not the text column */
-.token-study .learning-page > section > p.panel-label {max-width:none;}
 .piece-panel .text-box {border:0;padding:0 0 8px;margin:0 0 8px;}
+/* fig. 01 is one panel: the text so far, then the word that splits, under a hairline */
+.split-panel {margin-top:28px;padding-top:28px;border-top:1px solid #d5d1c6;}
 .token-study .piece-row {display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:16px 0;padding:0;}
 .token-study .piece-row li {padding:0;min-width:0;border:0;}
 .piece-row .flow-piece {display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:12px 4px;background:transparent;border:1px solid #d5d1c6;box-sizing:border-box;min-height:44px;}
@@ -140,8 +141,6 @@
  .token-study .control-row select,.token-study .control-row input {width:100%;}.control-row label{width:100%;}
 }
 .token-study mark {background:#ecc9b2;color:var(--ink);padding:0 2px;}
-/* Text panels keep the viewfinder corners but drop the drawing grid. */
-.piece-panel.visual-panel,.token-controls.visual-panel {background-size:14px 1px,1px 14px,14px 1px,1px 14px,14px 1px,1px 14px,14px 1px,1px 14px,0 0,0 0;}
 
 /* v3 · interaction. Scrubber on the pipeline: done / current / ahead. */
 .pipeline {gap:10px;}
