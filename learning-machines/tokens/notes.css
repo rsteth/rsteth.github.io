@@ -1,10 +1,10 @@
 /* Token study (v3): one card of notes followed from text to the next piece.
    One colour per meaning, by which leg wrote it. */
-.token-study {--who:#c67f5d;--verb:#7f8b6e;--glue:#b39a5f;--faint:#b9b2a3;--worked:#302e28;--start:#8f8a7c;--ex-focus:#9c523d;--paper:#f6f3eb;--line:#d5d1c6;}
+.token-study {--who:#c67f5d;--verb:#7f8b6e;--glue:#b39a5f;--faint:#b9b2a3;--worked:#302e28;--start:#8f8a7c;--ex-focus:var(--accent);}
 .role-who {--role:var(--who);}.role-verb {--role:var(--verb);}.role-glue {--role:var(--glue);}.role-faint {--role:var(--faint);}
 .role-worked {--role:var(--worked);}.role-start,.role-end {--role:var(--start);}.role-other {--role:#c9c4b6;}
-.side-note {border-left:2px solid #aaa596;padding-left:16px;}
-.token-study h3 .ex-step {display:inline-block;font:12px var(--font-mono);padding:4px 8px;border:1px solid #c7c4b7;margin-right:8px;vertical-align:middle;}
+.side-note {border-left:2px solid var(--aside);padding-left:16px;}
+.token-study h3 .ex-step {display:inline-block;font:12px var(--font-mono);padding:4px 8px;border:1px solid var(--edge);margin-right:8px;vertical-align:middle;}
 /* Switchers */
 .switcher {display:flex;flex-wrap:wrap;gap:12px 28px;margin:20px 0 4px;}
 .switch-group {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
@@ -18,7 +18,7 @@
 .card-face {min-width:0;}
 .card-reads-label {margin-top:24px!important;}
 .note-reads {margin:0;font:12px/1.5 var(--font-mono);}
-.note-read {display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:12px;padding:4px 0;color:#8f8a7c;}
+.note-read {display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:12px;padding:4px 0;color:var(--off);}
 .note-read.is-on {color:var(--ink);}
 .note-read dd {display:flex;align-items:center;gap:12px;margin:0;}
 .note-track {flex:1;height:9px;background:#e8e4d9;display:block;}
@@ -31,7 +31,7 @@
 .listen-arc path {fill:none;stroke:var(--role);stroke-linecap:round;opacity:.9;}
 .listen-arc text {font:12px var(--font-mono);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round;}
 .listen-arc.is-covered path {stroke:#b9b2a3;stroke-dasharray:2 6;stroke-linecap:butt;}
-.listen-arc.is-covered text {fill:#8f8a7c;}
+.listen-arc.is-covered text {fill:var(--off);}
 .notes-card {padding:0;margin:0;}
 .notes-row {display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line);}
 .notes-step {font:11px/1.6 var(--font-mono);color:var(--muted);padding-top:8px;}
@@ -40,9 +40,9 @@
 .note-chip b {font:500 15px/1.3 var(--font-heading);}
 .note-chip small {font:10px/1.5 var(--font-mono);color:var(--muted);}
 .note-chip.is-dim {border-style:dashed;border-left-style:dashed;border-left-width:1px;}
-.note-chip.is-dim b {color:#8f8a7c;font-weight:400;}
+.note-chip.is-dim b {color:var(--off);font-weight:400;}
 .unit-lines {border-top:1px solid var(--line);padding-top:12px;margin-top:4px;}
-.unit-line {font:11px/1.8 var(--font-mono);color:#8f8a7c;margin:2px 0!important;overflow-wrap:anywhere;}
+.unit-line {font:11px/1.8 var(--font-mono);color:var(--off);margin:2px 0!important;overflow-wrap:anywhere;}
 .unit-line.is-on {color:var(--ink);}
 /* Path */
 .path-figure {margin:0;}
@@ -50,7 +50,7 @@
 .learning-page button.path-chip {font:16px var(--font-mono);min-height:44px;padding:8px 12px;background:var(--paper);border:1px solid var(--line);border-bottom:4px solid var(--role);border-radius:0;}
 .learning-page button.path-chip.role-end {border:1px dashed var(--ink);border-bottom-width:1px;font-weight:700;}
 .learning-page button.path-chip.role-worked {font-size:12px;margin-left:auto;}
-.learning-page button.path-chip.is-covered {color:#8f8a7c;border-bottom-style:dashed;border-bottom-width:1px;}
+.learning-page button.path-chip.is-covered {color:var(--off);border-bottom-style:dashed;border-bottom-width:1px;}
 .learning-page button.path-chip.is-hot {background:#e7e3d6;outline:2px solid var(--role);outline-offset:2px;}
 .learning-page button.path-chip:disabled {opacity:1;}
 /* pointing at a chip rings it in its colour; keyboard focus keeps the accent ring every control has */
