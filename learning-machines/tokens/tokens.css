@@ -3,7 +3,7 @@
 .token-study canvas {display:block;width:100%;height:auto;image-rendering:pixelated;margin:24px 0;}
 .token-controls {margin-bottom:48px;padding:20px;border:1px solid #d5d1c6;}
 .control-buttons {display:flex;gap:10px;flex-wrap:wrap;}
-.token-study select,.token-study input[type=number] {display:block;max-width:100%;min-height:44px;padding:8px;margin:10px 0 20px;font:13px var(--font-mono);color:var(--ink);background:#f6f3eb;border:1px solid #c5bfb2;box-sizing:border-box;}
+.token-study select,.token-study input[type=number] {display:block;max-width:100%;margin:10px 0 20px;}
 .token-study .text-box {padding:18px;border:1px solid #d5d1c6;font:clamp(15px,3vw,22px) var(--font-mono);overflow-wrap:anywhere;line-height:1.7;}
 .token-study .token-list {display:flex;flex-wrap:wrap;gap:14px;list-style:none;padding:0;font:16px var(--font-mono);}
 .token-list li {padding:12px;min-width:74px;border:1px solid #d5d1c6;}
@@ -116,7 +116,6 @@
 /* Controls sit beside the distribution they act on. */
 .token-study .token-controls.visual-panel {padding:24px;margin:28px 0;border:0;}
 .control-row {display:flex;flex-wrap:wrap;gap:8px 24px;}
-.control-row label {font:12px var(--font-mono);}
 .token-study .control-row select,.token-study .control-row input {margin:6px 0 16px;width:240px;}
 .learning-page button.primary {background:var(--ink);color:#f6f3eb;border-color:var(--ink);}
 .learning-page button.primary:disabled {background:#f6f3eb;color:var(--ink);}
@@ -168,8 +167,6 @@
 /* Word picker. */
 .word-picker {display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:28px 0 0;}
 .word-picker[hidden] {display:none;}
-.word-picker button {font:12px var(--font-mono);min-height:36px;padding:6px 12px;}
-.word-picker button[aria-pressed=true] {background:var(--ink);color:#f6f3eb;border-color:var(--ink);}
 .word-picker+.split-example {border-top:0;margin-top:8px;}
 .compact-row {max-width:none!important;grid-template-columns:repeat(auto-fit,minmax(84px,120px))!important;justify-content:center;}
 /* Sampling playground. */
