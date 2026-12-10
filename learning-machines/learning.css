@@ -37,7 +37,7 @@
 .layer {display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;background:#f3f1ed;font-family:var(--font-mono);font-size:12px;border:1px solid #d9d2cd;}
 .layer small {font-size:9px;}.layer.attention {background:var(--ink);color:white;border-color:var(--ink);}.layer.converted {background:var(--accent);color:white;border-color:var(--accent);}.layer.adapted {border-style:dashed;}
 .step-controls {display:flex;justify-content:space-between;gap:12px;align-items:center;margin:28px 0;}
-.learning-page button {font:13px var(--font-mono);color:var(--ink);background:white;border:1px solid #c5bcb6;border-radius:2px;padding:12px 12px;min-height:44px;cursor:pointer;}
+.learning-page button {font:13px var(--font-mono);color:var(--ink);background:white;border:1px solid #c5bcb6;border-radius:2px;padding:8px 12px;min-height:44px;cursor:pointer;}
 .learning-page button:disabled {opacity:.45;cursor:default;}
 .learning-page :focus-visible {outline:3px solid var(--accent);outline-offset:4px;}
 .toy-columns {display:grid;grid-template-columns:1fr 1fr;gap:32px;min-height:240px;border-block:1px solid #e8e4e0;padding:24px 0;font-size:14px;}
@@ -74,7 +74,7 @@
 .learning-study button,.learning-study select,.learning-study input[type=number] {font:13px var(--font-mono);color:var(--ink);background:#f6f3eb;border:1px solid #c5bfb2;border-radius:2px;min-height:44px;box-sizing:border-box;}
 .learning-study select,.learning-study input[type=number] {padding:8px;}
 .learning-study button[aria-pressed=true] {background:var(--ink);color:#f6f3eb;border-color:var(--ink);}
-.learning-study :is(button:not(.flow-piece,.path-chip,[aria-pressed=true]),select,input[type=number]):not(:disabled):hover {border-color:#9c968a;}
+.learning-study :is(button:not(.flow-piece,.path-chip,.primary,[aria-pressed=true]),select,input[type=number]):not(:disabled):hover {border-color:#9c968a;}
 .learning-study label,.learning-study .switch-label {font:12px var(--font-mono);color:var(--ink);letter-spacing:0;}
 .learning-study .toy-columns {border-color:#d5d1c6;}
 .learning-study .choice {padding:8px 12px;border:1px solid #d5d1c6;border-radius:4px;}
