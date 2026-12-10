@@ -37,7 +37,7 @@ export function projector(W, H, yaw) {
 
 // routes: [{path: [cell index, ...], dashed}], later ones drawn over earlier ones. inspect: a cell index to ring, or null.
 // Returns every vertex in canvas coordinates, for pointing at.
-export function paintTerrain(c, W, H, yaw, mesh, {routes = [], start = null, goal = null, inspect = null, labels = [], font = 'monospace'} = {}) {
+export function paintTerrain(c, W, H, yaw, mesh, {routes = [], start = null, goal = null, inspect = null, labels = [], font = '"Space Mono", monospace'} = {}) {
   const P = projector(W, H, yaw), points = mesh.vertices.map(vertex => P(vertex.point));
   const line = list => { c.beginPath(); list.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1])); };
   const seg = (a, b) => { line([a, b]); c.stroke(); };
@@ -134,7 +134,7 @@ export function terrainFigure({onGoal = () => {}, onInspect = () => {}} = {}) {
     W = canvas.clientWidth || 480; H = Math.round(Math.max(260, Math.min(420, W * .8))); canvas.style.height = H + 'px';
     if (canvas.width !== Math.round(W * ratio) || canvas.height !== Math.round(H * ratio)) { canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio); }
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
-    points = paintTerrain(c, W, H, yaw, scene.mesh, {...scene, inspect, font: getComputedStyle(canvas).fontFamily || 'monospace'});
+    points = paintTerrain(c, W, H, yaw, scene.mesh, {...scene, inspect, font: getComputedStyle(canvas).fontFamily || '"Space Mono", monospace'});
   }
   const under = (event, candidates, reach) => {
     const rect = canvas.getBoundingClientRect();

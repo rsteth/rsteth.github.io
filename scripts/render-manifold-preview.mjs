@@ -27,9 +27,9 @@ drawArm(fk.left);
 svg+='<g fill="#514e44" font-family="monospace" font-size="13"><text x="20" y="28">'+caption+'</text><text x="20" y="418">Synthetic 3D rig · fixed torso · rigid paws</text></g></svg>\n';
 return svg;}
 const save=(name,svg)=>writeFileSync(new URL('../learning-machines/manifolds/'+name+'.svg',import.meta.url),svg);
-save('preview',rig(F.canonical.q,'14 JOINTS / 6 GRASP CONSTRAINTS / 8 LOCALLY'));
-save('free-static',rig(RIG.initialQ,'14 INDEPENDENT JOINTS / BALL UNATTACHED'));
-save('grasp-static',rig(F.canonical.q,'6 RELATIVE-POSE CONSTRAINTS / 8 LOCALLY'));
+save('preview',rig(F.canonical.q,'14 joints / 6 grasp constraints / 8 locally'));
+save('free-static',rig(RIG.initialQ,'14 independent joints / ball unattached'));
+save('grasp-static',rig(F.canonical.q,'6 relative-pose constraints / 8 locally'));
 
 const shell=(title,desc,height=440)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 ${height}" role="img"><title>${title}</title><desc>${desc}</desc><rect width="640" height="${height}" fill="#edeadf"/>`;
 const text=(x,y,s,size=12)=>`<text x="${x}" y="${y}" font-family="monospace" font-size="${size}" fill="#514e44">${s}</text>`;
@@ -39,7 +39,7 @@ const g=F.landscape,min=Math.min(...g.cells.filter(c=>c.valid).map(c=>c.costs.to
 for(const cell of g.cells){const [x,y]=xy(cell.index),v=cell.valid?(cell.costs.torque-min)/(max-min):0;map+=`<rect x="${x-260/g.width}" y="${y-135/g.height}" width="${520/g.width+.1}" height="${270/g.height+.1}" fill="${cell.valid?`rgb(${228-72*v},${221-116*v},${194-117*v})`:'url(#hatch)'}"/>`;}
 for(const [route,isShortest] of [[g.exampleRoutes.shortest,true],[g.exampleRoutes.lowCost,false]])map+=routeSVG(route.path.map(xy),{shortest:isShortest});
 for(const [i,label] of [[g.start,'S'],[g.goal,'G']]){const [x,y]=xy(i);map+=`<circle cx="${x}" cy="${y}" r="10" fill="#fff9ef"/>`+text(x-4,y+4,label);}
-map+=text(20,28,'2D SLICE / BALL-LOAD TORQUE ESTIMATE')+text(55,53,`height z: ${g.axes.z[0].toFixed(2)}–${g.axes.z.at(-1).toFixed(2)} m`)+text(55,361,`forward y: ${g.axes.y[0].toFixed(2)}–${g.axes.y.at(-1).toFixed(2)} m`)+text(20,390,`${min.toFixed(3)}–${max.toFixed(3)} N·m · equal load split · quasistatic`)+text(20,415,'Dashed: shortest · solid: cost-aware · hatch: invalid')+'</svg>';save('landscape-static',map);
+map+=text(20,28,'2d slice / ball-load torque estimate')+text(55,53,`height z: ${g.axes.z[0].toFixed(2)}–${g.axes.z.at(-1).toFixed(2)} m`)+text(55,361,`forward y: ${g.axes.y[0].toFixed(2)}–${g.axes.y.at(-1).toFixed(2)} m`)+text(20,390,`${min.toFixed(3)}–${max.toFixed(3)} N·m · equal load split · quasistatic`)+text(20,415,'Dashed: shortest · solid: cost-aware · hatch: invalid')+'</svg>';save('landscape-static',map);
 // The live thread renderer, drawn into a context that records SVG instead of pixels.
 function svgContext(){
  let out='',d='',tf='';const n=v=>+v.toFixed(2),esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;'),alpha=()=>c.globalAlpha<1?` opacity="${c.globalAlpha}"`:'';
@@ -56,7 +56,7 @@ function svgContext(){
 }
 let skill=shell('Handoffs as threads on a fitted two-coordinate plane','Each synthetic handoff is one thread plotted on the two PCA coordinates fitted to the training trajectories. Height is joint-space distance from that fitted plane at the same scale. The threads lie almost flat; an outside-family sideward example sits far above the plane.');
 const threads=threadData(F,M),recorder=svgContext();paintThreads(recorder,640,340,threads,{yaw:VIEWS.quarter[0],el:VIEWS.quarter[1],scale:225,hot:null,current:null});
-skill+=text(20,28,'HANDOFFS AS THREADS / A LIMITED SKILL FAMILY')+`<g transform="translate(0 30)">${recorder.svg()}</g>`+text(20,390,`${F.demonstrations.train.length} training + ${F.demonstrations.holdout.length} held-out poses · ${(F.scores.train.explainedVariance*100).toFixed(3)}% training variance`)+text(20,415,`Height = distance from the fitted plane · outside-family RMS ${(F.outsideSkill.reconstructionRmsRad*180/Math.PI).toFixed(3)}°`)+'</svg>';save('skill-static',skill);
+skill+=text(20,28,'handoffs as threads / a limited skill family')+`<g transform="translate(0 30)">${recorder.svg()}</g>`+text(20,390,`${F.demonstrations.train.length} training + ${F.demonstrations.holdout.length} held-out poses · ${(F.scores.train.explainedVariance*100).toFixed(3)}% training variance`)+text(20,415,`Height = distance from the fitted plane · outside-family RMS ${(F.outsideSkill.reconstructionRmsRad*180/Math.PI).toFixed(3)}°`)+'</svg>';save('skill-static',skill);
 // The schematic sheets of the introduction, from the same painter as the live figure.
 const sheetRecorder=svgContext();paintSheet(sheetRecorder,640,620,START_YAW,TARGET);
 save('sheet-static',shell('One flat map for two curved surfaces','Schematic, not computed from the robot. Two shaded curved surfaces float one above the other over a flat grid, their shared map. A straight dashed line on the map appears on each surface as a different curved route. A ring marks the same point on all three, joined by a dashed line.',660)+text(20,28,'ONE FLAT MAP FOR TWO CURVED SURFACES / SCHEMATIC')+`<g transform="translate(0 30)">${sheetRecorder.svg()}</g></svg>`);

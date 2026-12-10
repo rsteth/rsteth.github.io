@@ -28,5 +28,5 @@ export function paintRobot(canvas,fk,ball,{ghost=null,trails=[]}={}){
   for(let axis=0;axis<3;axis++){c.beginPath();let pen=false;for(let k=0;k<=64;k++){const t=k*Math.PI/32,v=[0,0,0];v[(axis+1)%3]=.11*Math.cos(t);v[(axis+2)%3]=.11*Math.sin(t);const offset=transform(pose.rotation,v);if(depth(offset)<0){pen=false;continue;}c[pen?'lineTo':'moveTo'](...project(add(p,offset)));pen=true;}c.strokeStyle=axis===0?'#9c523d':'#8f805f';c.lineWidth=axis===0?2.5:1;c.stroke();}
   const spot=transform(pose.rotation,[.07,.07,.05]);if(depth(spot)>=0){const marker=project(add(p,spot));c.fillStyle='#9c523d';c.fillRect(marker[0]-3,marker[1]-3,6,6);}c.restore();}
  drawArm(fk.right);if(ball)sphere(ball);drawArm(fk.left);if(ghost)sphere(ghost,true);
- c.fillStyle='#6b695f';c.font='12px monospace';c.fillText('FIXED TORSO / 3D KINEMATICS',20,25);const origin=[-.60,.1,.02];[['x',[.16,0,0]],['y',[0,.16,0]],['z',[0,0,.16]]].forEach(([s,d])=>{line(origin,add(origin,d),'#8d8778');c.fillText(s,...project(add(origin,d)));});
+ c.fillStyle='#6b695f';c.font='12px "Space Mono", monospace';c.fillText('fixed torso / 3d kinematics',20,25);const origin=[-.60,.1,.02];[['x',[.16,0,0]],['y',[0,.16,0]],['z',[0,0,.16]]].forEach(([s,d])=>{line(origin,add(origin,d),'#8d8778');c.fillText(s,...project(add(origin,d)));});
 }

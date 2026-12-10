@@ -73,7 +73,7 @@ function tone(sheet, u, v) {
 
 // mark is how far along the route the reticle sits, from 0 (start) to 1 (end).
 // Returns the three drawn route lines in canvas coordinates, map first, for pointing at.
-export function paintSheet(c, W, H, yaw, target, {mark = 1, font = 'monospace'} = {}) {
+export function paintSheet(c, W, H, yaw, target, {mark = 1, font = '"Space Mono", monospace'} = {}) {
   const P = projector(W, H, yaw), path = route(target), point = along(target, mark);
   const line = points => { c.beginPath(); points.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1])); };
   const seg = (a, b) => { line([a, b]); c.stroke(); };
@@ -217,7 +217,7 @@ export function sheetFigure(root) {
     W = canvas.clientWidth || 640; H = Math.round(Math.max(380, Math.min(640, W * 1.3))); canvas.style.height = H + 'px';
     if (canvas.width !== Math.round(W * ratio) || canvas.height !== Math.round(H * ratio)) { canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio); }
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
-    lines = paintSheet(c, W, H, yaw, target, {mark, font: getComputedStyle(canvas).fontFamily || 'monospace'});
+    lines = paintSheet(c, W, H, yaw, target, {mark, font: getComputedStyle(canvas).fontFamily || '"Space Mono", monospace'});
     showNumbers(numbers, numbersAt(target, mark));
   }
   // Moves the reticle if the pointer is on a line, and reports whether it was.

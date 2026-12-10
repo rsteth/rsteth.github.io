@@ -30,7 +30,7 @@ function tone(u, v) {
   return 'rgb(' + SHADE.map((dark, i) => Math.round(dark + (LIGHT[i] - dark) * lit ** 1.6)).join(',') + ')';
 }
 
-export function paintNest(c, W, H, yaw, {font = 'monospace'} = {}) {
+export function paintNest(c, W, H, yaw, {font = '"Space Mono", monospace'} = {}) {
   const P = projector(W, H, yaw);
   const line = points => { c.beginPath(); points.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1])); };
   const seg = (a, b) => { line([a, b]); c.stroke(); };
@@ -95,7 +95,7 @@ export function nestFigure(root) {
     canvas.style.height = H + 'px';
     if (canvas.width !== Math.round(W * ratio) || canvas.height !== Math.round(H * ratio)) { canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio); }
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
-    paintNest(c, W, H, yaw, {font: getComputedStyle(canvas).fontFamily || 'monospace'});
+    paintNest(c, W, H, yaw, {font: getComputedStyle(canvas).fontFamily || '"Space Mono", monospace'});
   }
   canvas.addEventListener('pointerdown', event => { drag = {x: event.clientX, yaw}; canvas.setPointerCapture?.(event.pointerId); });
   canvas.addEventListener('pointermove', event => { if (drag) { yaw = drag.yaw + (event.clientX - drag.x) * .008; paint(); } });

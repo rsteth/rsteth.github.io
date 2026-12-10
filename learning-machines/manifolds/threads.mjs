@@ -39,7 +39,7 @@ export function projector(W,H,view,data){
  return p=>{const r=raw(p);return [ox+s*r[0],oy+s*r[1],r[2]];};
 }
 export function paintThreads(c,W,H,data,view,style={}){
- const {ink='#302e28',muted='#6b695f',font='monospace'}=style,{x0,x1,y0,y1}=data.bounds,P=projector(W,H,view,data),hits=[];
+ const {ink='#302e28',muted='#6b695f',font='"Space Mono", monospace'}=style,{x0,x1,y0,y1}=data.bounds,P=projector(W,H,view,data),hits=[];
  const seg=(a,b)=>{c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();};
  const dot=(p,r)=>{c.beginPath();c.arc(p[0],p[1],r,0,TAU);};
  const length=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -108,7 +108,7 @@ export function threadFigure(data,{onPick=()=>{}}={}){
   const ratio=devicePixelRatio||1;W=canvas.clientWidth||640;H=Math.round(Math.max(250,Math.min(440,W*.7)));canvas.style.height=H+'px';
   if(canvas.width!==Math.round(W*ratio)||canvas.height!==Math.round(H*ratio)){canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);}
   c.setTransform(ratio,0,0,ratio,0,0);view.scale=320;
-  hits=paintThreads(c,W,H,data,view,{font:getComputedStyle(canvas).fontFamily||'monospace'});
+  hits=paintThreads(c,W,H,data,view,{font:getComputedStyle(canvas).fontFamily||'"Space Mono", monospace'});
  }
  function say(){
   const pose=view.current?`\nCurrent pose: ${rmsDegrees(view.current[2]).toFixed(2)}° RMS per joint off the plane.`:'';

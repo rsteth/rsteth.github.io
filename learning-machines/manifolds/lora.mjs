@@ -60,7 +60,7 @@ export function lanesSVG(samples, reach, q) {
   }
   svg += `<line x1="${num(x(reach))}" y1="10" x2="${num(x(reach))}" y2="${lane(13) + 12}" stroke="${INK}" stroke-opacity=".55" stroke-dasharray="3 4"/>`;
   for (let k = 0; k < 14; k++) svg += `<circle cx="${num(x(reach))}" cy="${num(y(k, q[k]))}" r="3" fill="${k < 7 ? LEFT : RIGHT}" stroke="#edeadf" stroke-width="1"/>`;
-  const text = (tx, ty, s, anchor = 'start', fill = MUTED) => `<text x="${tx}" y="${ty}" font-family="monospace" font-size="11" fill="${fill}" text-anchor="${anchor}">${s}</text>`;
+  const text = (tx, ty, s, anchor = 'start', fill = MUTED) => `<text x="${tx}" y="${ty}" font-family="'Space Mono', monospace" font-size="11" fill="${fill}" text-anchor="${anchor}">${s}</text>`;
   svg += text(68, lane(3) + 4, 'left arm', 'end', LEFT) + text(68, lane(10) + 4, 'right arm', 'end', RIGHT);
   svg += `<line x1="${x(-1)}" y1="${lane(13) + 16}" x2="${x(1)}" y2="${lane(13) + 16}" stroke="${INK}" stroke-opacity=".35"/>`;
   svg += text(x(-1), lane(13) + 32, '−1') + text(x(1), lane(13) + 32, '1', 'end') + text(x(0), lane(13) + 32, 'Reach', 'middle');
@@ -78,8 +78,8 @@ export function factorsSVG(factors) {
   };
   const grid = (m, x0, y0, max) => m.map((row, i) => row.map((v, j) => `<rect x="${x0 + j * cell}" y="${y0 + i * cell}" width="${cell}" height="${cell}" fill="${fill(v, max)}" stroke="#c9c4b8" stroke-width=".7"/>`).join('')).join('');
   const frame = (x0, y0, w, h, dashed) => `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width="2"${dashed ? ' stroke-dasharray="4 3"' : ''}/>`;
-  const text = (x, y, s, size = 11, family = 'monospace', fill = MUTED, style = '') => `<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" fill="${fill}" text-anchor="middle"${style}>${s}</text>`;
-  const serif = 'Georgia,Times New Roman,serif', italic = ' font-style="italic"';
+  const text = (x, y, s, size = 11, family = "'Space Mono', monospace", fill = MUTED, style = '') => `<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" fill="${fill}" text-anchor="middle"${style}>${s}</text>`;
+  const serif = "'Latin Modern Roman','CMU Serif','STIX Two Text',Georgia,'Times New Roman',serif", italic = ' font-style="italic"';
   const bx = 24, ax = bx + RANK * cell + 38, ay = top + (ROWS - RANK) * cell / 2, wx = ax + COLS * cell + 46, tall = ROWS * cell;
   let svg = grid(B, bx, top, 1) + grid(A, ax, ay, 1) + grid(W, wx, top, limit);
   svg += text(bx + RANK * cell + 19, top + tall / 2 + 6, '×', 18, serif, INK) + text(ax + COLS * cell + 23, top + tall / 2 + 6, '=', 18, serif, INK);
@@ -96,10 +96,10 @@ export function factorsSVG(factors) {
 // The whole figure as one drawing, for readers without JavaScript.
 export function staticSVG(F, M) {
   const samples = sweep(F, M), reach = .4, q = poseAt(M, samples, reach), {few, many} = counts();
-  const text = (x, y, s) => `<text x="${x}" y="${y}" font-family="monospace" font-size="12" fill="#514e44">${s}</text>`;
+  const text = (x, y, s) => `<text x="${x}" y="${y}" font-family="'Space Mono', monospace" font-size="12" fill="#514e44">${s}</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 590" role="img"><title>Few numbers in, many numbers out</title><desc>Top: fourteen joint-angle traces from the pinned mechanics as the Reach control runs from minus one to one. Bottom: a toy LoRA update with made-up numbers, a tall matrix B times a wide matrix A giving the full update.</desc><rect width="640" height="590" fill="#edeadf"/>`
-    + text(20, 28, 'ONE NUMBER MOVES FOURTEEN JOINT ANGLES') + `<g transform="translate(60 40)">${lanesSVG(samples, reach, q)}</g>`
-    + text(20, 338, `TOY LORA UPDATE / ${few} NUMBERS SET ${many}`) + `<g transform="translate(60 350)">${factorsSVG(toyFactors())}</g></svg>`;
+    + text(20, 28, 'one number moves fourteen joint angles') + `<g transform="translate(60 40)">${lanesSVG(samples, reach, q)}</g>`
+    + text(20, 338, `toy lora update / ${few} numbers set ${many}`) + `<g transform="translate(60 350)">${factorsSVG(toyFactors())}</g></svg>`;
 }
 
 // Live figure: two sliders for the robot row's one control and for the two picked numbers in B and A.
