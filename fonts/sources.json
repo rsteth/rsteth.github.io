@@ -28,6 +28,28 @@
       "font_weight": "400",
       "sha256": "fb4a81a2d0a893e5c38c394a7e716a1cef0b24610a0af49c96f6d529bd66bf2b",
       "bytes": 16520
+    },
+    {
+      "family": "Latin Modern Roman",
+      "file": "lmroman10-regular.otf",
+      "font_style": "normal",
+      "source": "https://mirrors.ctan.org/fonts/lm/fonts/opentype/public/lm/lmroman10-regular.otf",
+      "license": "https://www.gust.org.pl/projects/e-foundry/licenses/GUST-FONT-LICENSE.txt",
+      "font_weight": "400",
+      "retrieved": "2026-12-09",
+      "sha256": "1aa18cfefa58132c52ce5de70db1fd1154201c19cd2b2cdaffba4906a33e6852",
+      "bytes": 111536
+    },
+    {
+      "family": "Latin Modern Roman",
+      "file": "lmroman10-italic.otf",
+      "font_style": "italic",
+      "source": "https://mirrors.ctan.org/fonts/lm/fonts/opentype/public/lm/lmroman10-italic.otf",
+      "license": "https://www.gust.org.pl/projects/e-foundry/licenses/GUST-FONT-LICENSE.txt",
+      "font_weight": "400",
+      "retrieved": "2026-12-09",
+      "sha256": "c1fce25075567bb8dbf2151658c3b442690041db17a2d49fc9e55905ea5b7169",
+      "bytes": 118828
     }
   ]
 }
