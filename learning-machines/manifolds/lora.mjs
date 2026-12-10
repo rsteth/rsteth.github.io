@@ -3,12 +3,13 @@
 // drawn as fourteen joint-angle traces while Reach runs from -1 to 1.
 // Bottom row: a toy LoRA update with made-up numbers, not taken from any model. A tall matrix B times a wide matrix A fills in every
 // cell of the update, so the entries of B and A are the few numbers and the update is the many.
+import {design} from '../design.mjs';   // the articles' shared colours
 import {vectorHTML, fixed} from './numbers.mjs';
 
 export const ROWS = 8, COLS = 10, RANK = 2;
 // The one number in each factor that a slider changes.
 export const PICK = Object.freeze({B: [2, 0], A: [1, 6]});
-const INK = '#302e28', MUTED = '#6b695f', LEFT = 'rgb(111,124,94)', RIGHT = 'rgb(177,108,79)';
+const INK = design.ink, MUTED = design.muted, LEFT = 'rgb(111,124,94)', RIGHT = 'rgb(177,108,79)';
 const round = n => Math.round(n * 100) / 100, num = n => +n.toFixed(2);
 
 // Made-up factors, fixed so the figure is the same on every load.

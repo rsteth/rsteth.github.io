@@ -1,5 +1,6 @@
 // Presentation only, and a schematic: the two surfaces (sheets, in this file) are drawn examples, not computed from the robot or the pinned fixtures.
 // Each sheet is a two-dimensional surface in three coordinates, [u, v, base + height(u, v)]. The map is the same (u, v) drawn flat beneath both.
+import {design} from '../design.mjs';   // the articles' shared colours
 import {formatSliderValue} from './format.mjs';
 import {fixed, showNumbers} from './numbers.mjs';
 
@@ -10,7 +11,7 @@ export const MAP_Z = -1.2;
 export const PITCH = .34, START_YAW = -.62;
 export const PIECES = 48;
 const CELLS = 14, TAU = Math.PI * 2;
-const INK = '#302e28', MUTED = '#6b695f', ROUTE = '#9c4635', SUN = [-.42, -.5, .76];
+const INK = design.ink, MUTED = design.muted, ROUTE = '#9c4635', SUN = [-.42, -.5, .76];
 
 // Two different shapes fed by the same map. Lower: one broad rise with a shallow trough beside it. Upper: a rolling fold.
 // Each also carries the map's grid stretched and bent sideways in its own way (place), so its outline runs outside the map's in

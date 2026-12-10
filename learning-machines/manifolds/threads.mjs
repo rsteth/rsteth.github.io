@@ -1,5 +1,6 @@
 // Presentation only. Every plotted value is computed from the pinned fixture with the pinned PCA mechanics.
 // Axes: PC1, PC2 and the Euclidean joint-space distance from the fitted two-component plane, all in radians at one scale.
+import {design} from '../design.mjs';   // the articles' shared colours
 export const VIEWS=Object.freeze({quarter:[-.5,.56],edge:[0,0],above:[0,Math.PI/2]});
 const RAMP=[[127,139,110],[174,149,96],[177,108,79]],TAU=Math.PI*2,RMS_DEG=180/Math.PI/Math.sqrt(14);
 export function threadColor(t){
@@ -39,7 +40,7 @@ export function projector(W,H,view,data){
  return p=>{const r=raw(p);return [ox+s*r[0],oy+s*r[1],r[2]];};
 }
 export function paintThreads(c,W,H,data,view,style={}){
- const {ink='#302e28',muted='#6b695f',font='"Space Mono", monospace'}=style,{x0,x1,y0,y1}=data.bounds,P=projector(W,H,view,data),hits=[];
+ const {ink=design.ink,muted=design.muted,font='"Space Mono", monospace'}=style,{x0,x1,y0,y1}=data.bounds,P=projector(W,H,view,data),hits=[];
  const seg=(a,b)=>{c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();};
  const dot=(p,r)=>{c.beginPath();c.arc(p[0],p[1],r,0,TAU);};
  const length=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);

@@ -2,9 +2,10 @@
 // It draws the nesting the article describes with far fewer dimensions than the real thing:
 // a box (three dimensions, standing for the fourteen joint angles), a sheet inside it (two, standing for the eight left by the grasp)
 // and a band on the sheet (drawn narrow, standing for the two a handoff uses).
+import {design} from '../design.mjs';   // the articles' shared colours
 export const PITCH = .34, START_YAW = -.55, TALL = 1.5, EDGE = .86, BAND = .15;
 const CELLS = 12, STEPS = 32, TAU = Math.PI * 2, REACH = Math.SQRT2;
-const INK = '#302e28', MUTED = '#6b695f', ROUTE = '#9c4635', SHADE = [146, 151, 128], LIGHT = [232, 229, 211], SUN = [-.42, -.5, .76];
+const INK = design.ink, MUTED = design.muted, ROUTE = '#9c4635', SHADE = [146, 151, 128], LIGHT = [232, 229, 211], SUN = [-.42, -.5, .76];
 
 // A gentle sheet that stays well inside the box and never hides part of itself at this pitch.
 export const height = (u, v) => .74 + .2 * Math.sin(1.6 * u + .4) * Math.cos(1.3 * v) + .1 * u;

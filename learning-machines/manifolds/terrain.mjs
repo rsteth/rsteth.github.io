@@ -1,9 +1,10 @@
 // Presentation only. Every height and shade is a cost sampled in the pinned landscape fixture: one value per valid pose in the slice.
 // The slice's two coordinates (ball forward distance and ball height) lie flat; the cost lifts the ground, so harder poses are higher and darker.
 // Samples with no valid pose have no ground at all: the surface simply stops there.
+import {design} from '../design.mjs';   // the articles' shared colours
 export const PITCH = .5, START_YAW = -.62, RISE = .7;
 const TAU = Math.PI * 2, REACH = Math.SQRT2;
-const INK = '#302e28', MUTED = '#6b695f', PALE = '#fff9ef';
+const INK = design.ink, MUTED = design.muted, PALE = '#fff9ef';
 // The same paper-to-terracotta ramp as the flat chart this figure grew out of.
 export const shade = level => `rgb(${Math.round(228 - 72 * level)},${Math.round(221 - 116 * level)},${Math.round(194 - 117 * level)})`;
 
