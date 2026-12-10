@@ -40,7 +40,7 @@
 .layer {display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;background:#f3f1ed;font-family:var(--font-mono);font-size:12px;border:1px solid #d9d2cd;}
 .layer small {font-size:9px;}.layer.attention {background:var(--ink);color:white;border-color:var(--ink);}.layer.converted {background:var(--accent);color:white;border-color:var(--accent);}.layer.adapted {border-style:dashed;}
 .step-controls {display:flex;justify-content:space-between;gap:12px;align-items:center;margin:28px 0;}
-.learning-page button {font:13px var(--font-mono);color:var(--ink);background:white;border:1px solid #c5bcb6;border-radius:2px;padding:8px 12px;min-height:44px;cursor:pointer;}
+.learning-page button {padding:8px 12px;cursor:pointer;}   /* the rest of a button's look is the control standard below */
 .learning-page button:disabled {opacity:.45;cursor:default;}
 .learning-page :focus-visible {outline:3px solid var(--accent);outline-offset:4px;}
 .toy-columns {display:grid;grid-template-columns:1fr 1fr;gap:32px;min-height:240px;border-block:1px solid #e8e4e0;padding:24px 0;font-size:14px;}
@@ -51,10 +51,28 @@
 @media(max-width:540px) {.learning-page {padding-inline:24px;}.learning-page header {margin:48px 0 56px;}.learning-page section {margin-bottom:64px;}.layers {grid-template-columns:repeat(8,minmax(0,1fr));}.toy-columns {grid-template-columns:1fr;min-height:0;gap:24px;}.step-controls {flex-wrap:wrap;}.step-controls output {order:-1;width:100%;}.readings div {font-size:13px;}}
 @media(prefers-reduced-motion:reduce) {.learning-page *, .learning-page *::before, .learning-page *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
 
+/* Article tokens. Every Learning Machines article takes its paper, text, lines, control colours and shared type
+   sizes from here, so one change here changes all four pages. Colours that carry data (a series, a role, a step
+   in a scale) stay beside the drawing that uses them. */
+.learning-study {
+ --paper:#f6f3eb;--page-background:var(--paper);
+ --ink:#302e28;--frame:var(--ink);
+ --muted:#6b695f;          /* captions, notes, table heads */
+ --off:#8f8a7c;            /* text that is switched off: a note that reads 0, a covered word */
+ --quiet:#a39d90;          /* zeros in page 03's number boxes */
+ --accent:#9c523d;
+ --line:#d5d1c6;           /* rules between sections and rows, and the border of a panel inside a figure */
+ --hair:#e6e1d4;           /* the faintest lines: a vector's cell walls */
+ --edge:#c7c4b7;           /* the edge of a drawn card or box */
+ --aside:#aaa596;          /* the bar beside a side note */
+ --control-edge:#c5bfb2;--control-edge-hover:#9c968a;
+ --attention:#c67f5d;--recurrent:#9caa87;--hybrid:#c2a66a;   /* full attention, recurrent, hybrid: one meaning each */
+ --type-text:13px;         /* captions, table cells, controls */
+ --type-label:12px;        /* control labels and table heads */
+}
 /* Warm, pixel-dithered study artwork; semantic text stays at device resolution. */
-.learning-study {--page-background:#f6f3eb;--ink:#302e28;--muted:#6b695f;--accent:#9c523d;}
 .learning-study .learning-page {max-width:1000px;}
-.learning-study section {padding-top:28px;border-top:1px solid #d5d1c6;}
+.learning-study section {padding-top:28px;border-top:1px solid var(--line);}
 .visual-panel {margin:32px 0 20px;}
 .visual-panel[hidden],.layers[hidden] {display:none;}
 .visual-panel canvas {display:block;width:100%;height:auto;image-rendering:pixelated;}
@@ -64,8 +82,8 @@
 .learning-study .readings div {display:block;border:0;padding:0;}
 .learning-study .readings dd {font:28px var(--font-heading);margin-top:8px;}
 .learning-study .readings dt {font:12px var(--font-mono);}
-.learning-study .key {width:10px;height:10px;border:0;background:#c67f5d;}
-.learning-study .key.hybrid {background:#c2a66a;}.learning-study .key.recurrent {background:#9caa87;}
+.learning-study .key {width:10px;height:10px;border:0;background:var(--attention);}
+.learning-study .key.hybrid {background:var(--hybrid);}.learning-study .key.recurrent {background:var(--recurrent);}
 .layer-ranges {display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font:12px var(--font-mono);color:var(--muted);}
 .layer-navigation {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px;}
 .layer-inspector {display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:24px;font:13px var(--font-mono);}
@@ -74,13 +92,13 @@
 /* Controls, one standard on every page: buttons, drop-downs and number boxes are 44px tall, 13px Space Mono on the paper, with
    a 1px border and 2px corners; a pressed button is dark; hover darkens the border; focus is the accent ring (below). Their
    labels are 12px Space Mono. Pieces drawn as buttons (the token pieces and path chips on 01) keep their own look. */
-.learning-study button,.learning-study select,.learning-study input[type=number] {font:13px var(--font-mono);color:var(--ink);background:#f6f3eb;border:1px solid #c5bfb2;border-radius:2px;min-height:44px;box-sizing:border-box;}
+.learning-study button,.learning-study select,.learning-study input[type=number] {font:var(--type-text) var(--font-mono);color:var(--ink);background:var(--paper);border:1px solid var(--control-edge);border-radius:2px;min-height:44px;box-sizing:border-box;}
 .learning-study select,.learning-study input[type=number] {padding:8px;}
-.learning-study button[aria-pressed=true] {background:var(--ink);color:#f6f3eb;border-color:var(--ink);}
-.learning-study :is(button:not(.flow-piece,.path-chip,.primary,[aria-pressed=true]),select,input[type=number]):not(:disabled):hover {border-color:#9c968a;}
-.learning-study label,.learning-study .switch-label {font:12px var(--font-mono);color:var(--ink);letter-spacing:0;}
-.learning-study .toy-columns {border-color:#d5d1c6;}
-.learning-study .choice {padding:8px 12px;border:1px solid #d5d1c6;border-radius:4px;}
+.learning-study button[aria-pressed=true] {background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.learning-study :is(button:not(.flow-piece,.path-chip,.primary,[aria-pressed=true]),select,input[type=number]):not(:disabled):hover {border-color:var(--control-edge-hover);}
+.learning-study label,.learning-study .switch-label {font:var(--type-label) var(--font-mono);color:var(--ink);letter-spacing:0;}
+.learning-study .toy-columns {border-color:var(--line);}
+.learning-study .choice {padding:8px 12px;border:1px solid var(--line);border-radius:4px;}
 .learning-study .choice:has(input:checked) {background:#e7e6d9;}
 @media(max-width:540px) {
  .learning-study .readings {gap:8px;}.learning-study .readings dd {font-size:19px;}.learning-study .readings dt {font-size:10px;}
@@ -97,7 +115,6 @@
    Panels draw no viewfinder corners: --vf stays transparent.
    terracotta = full attention · sage = recurrent / GDN · ochre = hybrid / converted.
    Token values use shape, not colour: filled dot = positive, ring = negative, tick = zero. */
-.learning-study {--hair:#e6e1d4;--frame:#302e28;--attention:#c67f5d;--recurrent:#9caa87;--hybrid:#c2a66a;}
 .viewfinder,.learning-study .visual-panel {--vf:transparent;--vf-len:14px;position:relative;
  background:
   linear-gradient(var(--vf),var(--vf)) 0 0/var(--vf-len) 1px no-repeat,linear-gradient(var(--vf),var(--vf)) 0 0/1px var(--vf-len) no-repeat,
@@ -105,7 +122,7 @@
   linear-gradient(var(--vf),var(--vf)) 0 100%/var(--vf-len) 1px no-repeat,linear-gradient(var(--vf),var(--vf)) 0 100%/1px var(--vf-len) no-repeat,
   linear-gradient(var(--vf),var(--vf)) 100% 100%/var(--vf-len) 1px no-repeat,linear-gradient(var(--vf),var(--vf)) 100% 100%/1px var(--vf-len) no-repeat;}
 .learning-study .visual-panel {padding:28px;margin:32px 0 20px;
- background-color:#f6f3eb;background-image:
+ background-color:var(--paper);background-image:
   linear-gradient(var(--vf),var(--vf)),linear-gradient(var(--vf),var(--vf)),linear-gradient(var(--vf),var(--vf)),linear-gradient(var(--vf),var(--vf)),
   linear-gradient(var(--vf),var(--vf)),linear-gradient(var(--vf),var(--vf)),linear-gradient(var(--vf),var(--vf)),linear-gradient(var(--vf),var(--vf)),
   linear-gradient(var(--hair) 1px,transparent 1px),linear-gradient(90deg,var(--hair) 1px,transparent 1px);
@@ -123,7 +140,7 @@
 /* 64-layer strip */
 .layer-ranges {display:block;}
 .layer-ranges span {position:absolute;transform:translate(-50%,0);font:10px var(--font-mono);color:var(--muted);white-space:nowrap;}
-.layer-ranges .inset-label {transform:translate(-50%,-100%);font-size:11px;color:var(--ink);background:#f6f3eb;padding:0 8px;}
+.layer-ranges .inset-label {transform:translate(-50%,-100%);font-size:11px;color:var(--ink);background:var(--paper);padding:0 8px;}
 /* Record vs state recall */
 .recall-card {padding:24px 24px;margin:28px 0 16px;}
 .recall-card .eyebrow {margin:0;}
@@ -151,7 +168,7 @@
 }
 .learning-study .visual-panel,.learning-study .pipeline,.piece-row .flow-piece,.ribbon-seg,.recall-card,.loop-panel {isolation:isolate;}
 .learning-study .visual-panel::after,.piece-row .flow-piece::after,.ribbon-seg::after,.recall-card::after,.loop-panel::after,.pg-dots::after {
- content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--dither-color,#302e28);opacity:var(--dither-opacity,.07);
+ content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--dither-color,var(--ink));opacity:var(--dither-opacity,.07);
  -webkit-mask:var(--dither,var(--bayer-2)) 0 0/8px 8px repeat;mask:var(--dither,var(--bayer-2)) 0 0/8px 8px repeat;}
 .recall-card,.loop-panel {position:relative;}
 @media(prefers-contrast:more){.learning-study .visual-panel::after,.piece-row .flow-piece::after,.recall-card::after,.loop-panel::after{display:none;}}
@@ -167,14 +184,14 @@
 /* Attention and memory: the cards from study 01, kept on the table. */
 .cards-figure {margin:8px 0 72px;}
 .cards-figure svg {display:block;width:100%;height:auto;overflow:visible;}
-.cards-figure rect {fill:#f6f3eb;stroke:#c7c4b7;}
+.cards-figure rect {fill:var(--paper);stroke:var(--edge);}
 .cards-figure .cards-last rect {stroke:var(--accent);stroke-width:2;}
 .cards-figure text {font:14px var(--font-mono);fill:var(--ink);}
 .cards-arcs path {fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.7;}
 @media(max-width:540px){.cards-figure text{font-size:20px;}.cards-figure {margin-bottom:56px;}}
 /* The row of section links (standards, rule 5): one bar that stays at the top of the screen while the page scrolls.
    On a wide screen it wraps onto a second line if it has to; on a narrow one it stays one line and scrolls sideways. */
-.study-nav {position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:0 24px;margin:32px 0 56px;padding:4px 0;background:var(--page-background);border-block:1px solid #d5d1c6;font:12px var(--font-mono);}
+.study-nav {position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:0 24px;margin:32px 0 56px;padding:4px 0;background:var(--page-background);border-block:1px solid var(--line);font:12px var(--font-mono);}
 .learning-page .study-nav a {min-height:36px;display:flex;align-items:center;white-space:nowrap;color:var(--muted);text-decoration:none;}
 .learning-page .study-nav a:hover,.learning-page .study-nav a:focus-visible {color:var(--ink);}
 /* A page's own script may mark the link of the section being read. */
@@ -192,15 +209,15 @@
 .study-figure .eyebrow,.cards-figure .eyebrow {margin:0 0 16px;}
 /* Tables, on the model of 04's results tables: one font, Space Mono; headings small, muted and regular. Each kind of table
    keeps its own rules and spacing. */
-.learning-study table {border-collapse:collapse;font:13px/1.5 var(--font-mono);font-variant-numeric:tabular-nums;color:var(--ink);}
-.learning-study th {font:400 12px/1.5 var(--font-mono);color:var(--muted);text-align:left;}
-.learning-study caption {font:13px/1.5 var(--font-mono);color:var(--muted);text-align:left;}
+.learning-study table {border-collapse:collapse;font:var(--type-text)/1.5 var(--font-mono);font-variant-numeric:tabular-nums;color:var(--ink);}
+.learning-study th {font:400 var(--type-label)/1.5 var(--font-mono);color:var(--muted);text-align:left;}
+.learning-study caption {font:var(--type-text)/1.5 var(--font-mono);color:var(--muted);text-align:left;}
 /* Lists keep the 4px steps: 16px above and below unless a list's own rule says otherwise (this rule weighs nothing). */
 :where(.learning-page ul,.learning-page ol) {margin-block:16px;}
 /* Code in the text is Space Mono at the size around it. */
 .learning-study code {font-family:var(--font-mono);font-size:inherit;}
 /* One caption style on every page, for a figure's own caption and for any inside it. */
-.learning-study figcaption {font:13px/1.7 var(--font-mono);color:var(--muted);text-align:left;margin-top:16px;}
+.learning-study figcaption {font:var(--type-text)/1.7 var(--font-mono);color:var(--muted);text-align:left;margin-top:16px;}
 
 /* Reading column. The text an article is written in sits in a column of comfortable line length, centred in the page's
    column. The header, figures, controls and panels keep the full width. */
@@ -215,7 +232,7 @@
 /* On a wide screen the section links leave the top of the page and stand in the left margin, in view while the page scrolls. */
 @media(min-width:1440px) {
  .study-nav {float:left;width:184px;margin:8px 0 0 -204px;padding:0;flex-direction:column;flex-wrap:nowrap;gap:0;top:40px;background:none;border:0;}
- .learning-page .study-nav a {min-height:0;padding:8px 0 8px 12px;white-space:normal;line-height:1.45;border-left:1px solid #d5d1c6;}
+ .learning-page .study-nav a {min-height:0;padding:8px 0 8px 12px;white-space:normal;line-height:1.45;border-left:1px solid var(--line);}
  .learning-page .study-nav a[aria-current] {background:none;border-left:2px solid var(--accent);padding-left:12px;}
  .learning-page .opening:has(+ .study-nav) {margin-bottom:56px;}
  .learning-page section {scroll-margin-top:24px;}.learning-page h2 {scroll-margin-top:72px;}
