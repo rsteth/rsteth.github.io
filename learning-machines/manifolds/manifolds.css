@@ -6,8 +6,8 @@
 @media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr);gap:6px;margin:10px 0}.thread-views{gap:8px}.thread-views span{display:none}.thread-views button{padding:8px 10px;font-size:12px}}@media(max-width:540px){.thread-readout{font-size:11px;min-height:5.4em}}
 .sheet-static{display:block;width:100%;max-width:640px;height:auto;margin:0 auto}.sheet-static[hidden]{display:none}.sheet-canvas{max-width:640px}#sheet-figure .controls{margin-top:14px}
 .numbers{display:flex;flex-direction:column;align-items:flex-start;gap:22px;min-width:0;overflow-x:auto}
-.number-box{border-collapse:collapse;font:12px var(--font-mono);font-variant-numeric:tabular-nums}
-.number-box caption{caption-side:top;text-align:left;font:11px/1.5 var(--font-mono);color:var(--muted);padding-bottom:6px;white-space:nowrap}
+
+.number-box caption{caption-side:top;padding-bottom:8px}
 .number-box td{border:1px solid #c9c4b8;background:#f6f3eb;padding:5px 9px;text-align:right;min-width:3.4em}
 .number-box thead td{border:0;background:none;min-width:0}
 .number-box th{font-weight:400;color:var(--muted);text-align:right;padding:2px 9px;white-space:nowrap}
@@ -18,7 +18,7 @@
 .pose-row .scene{margin:0 auto;width:100%}
 .duo+.numbers{margin:10px 0 18px}
 @media(max-width:900px){.sheet-layout,.pose-row{grid-template-columns:minmax(0,1fr)}.sheet-numbers{display:flex;flex-direction:row;flex-wrap:wrap;gap:14px 28px;margin-top:10px}}
-@media(max-width:540px){.number-box{font-size:10px}.number-box caption{font-size:10px}.number-box td{padding:4px 3px;min-width:0}.number-box th{padding:2px 4px}.number-box th[scope=row]{padding-left:0}.sheet-numbers .number-box{font-size:11px}.sheet-numbers .number-box td{padding:4px 8px;min-width:3.4em}}
+@media(max-width:540px){.joint-vector{overflow-x:auto}.number-box td{padding:4px 3px;min-width:0}.number-box th{padding:2px 4px}.number-box th[scope=row]{padding-left:0}.sheet-numbers .number-box td{padding:4px 8px;min-width:3.4em}}
 .readout:empty{display:none}
 .terrain-figure{max-width:520px}
 .map-legend{grid-column:1/-1;margin:0}

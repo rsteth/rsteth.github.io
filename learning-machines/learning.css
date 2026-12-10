@@ -180,6 +180,11 @@
 /* Figures (standards, rules 10 to 12): a label above, `fig. NN / title`, and a caption below. */
 .study-figure {margin:36px 0 32px;}
 .study-figure .eyebrow,.cards-figure .eyebrow {margin:0 0 16px;}
+/* Tables, on the model of 04's results tables: one font, Space Mono; headings small, muted and regular. Each kind of table
+   keeps its own rules and spacing. */
+.learning-study table {border-collapse:collapse;font:13px/1.5 var(--font-mono);font-variant-numeric:tabular-nums;color:var(--ink);}
+.learning-study th {font:400 12px/1.5 var(--font-mono);color:var(--muted);text-align:left;}
+.learning-study caption {font:13px/1.5 var(--font-mono);color:var(--muted);text-align:left;}
 /* One caption style on every page, for a figure's own caption and for any inside it. */
 .learning-study figcaption {font:13px/1.7 var(--font-mono);color:var(--muted);text-align:left;margin-top:16px;}
 

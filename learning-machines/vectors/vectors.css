@@ -9,12 +9,12 @@
 .notes{margin:0 0 56px;padding:16px 0 0 20px;border-top:1px solid #d5d1c6;font-size:13px;line-height:1.7;color:var(--muted)}
 .notes li{padding-left:4px}
 
-/* Results tables: mono heads and numbers, hairline rules. */
-.results{width:100%;border-collapse:collapse;margin:32px 0;font-size:14px;line-height:1.5}
-.results th{font:400 12px/1.5 var(--font-mono);color:var(--muted);text-align:left;vertical-align:bottom;padding:0 16px 12px 0;border-bottom:1px solid var(--ink)}
+/* Results tables: the shared table type (learning.css), a dark rule under the headings and hairlines between rows. */
+.results{width:100%;margin:32px 0}
+.results th{vertical-align:bottom;padding:0 16px 12px 0;border-bottom:1px solid var(--ink)}
 .results td{padding:12px 16px 12px 0;border-bottom:1px solid #d5d1c6;vertical-align:baseline}
-.results .num{text-align:right;font-family:var(--font-mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:0;padding-left:8px}
-.results th.num{font-size:12px;white-space:normal}
+.results .num{text-align:right;white-space:nowrap;padding-right:0;padding-left:8px}
+.results th.num{white-space:normal}
 
 /* Figures use the shared instrument panel: viewfinder corners and the faint dither. */
 
