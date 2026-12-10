@@ -154,7 +154,7 @@ function listenParts(m, { live = true } = {}) {
   }).join('');
   const listen = `<figure class="ex-arcs listen-figure"><svg viewBox="0 0 700 250" role="img" aria-label="How much ${esc(show(trace.piece))} hears from each earlier piece: ${esc(spoken)}">${arcs}${boxes}</svg><figcaption>Thicker arc = larger share of what is heard.</figcaption></figure>`
     + `<div class="cover-row"><span class="switch-label">Cover a word to see what goes missing</span>${covers}</div>`;
-  const work = `<div class="notes-card viewfinder"><p class="panel-label">THE CARD OF THE LAST PIECE · ${esc(show(trace.piece))}</p>`
+  const work = `<div class="notes-card viewfinder"><p class="panel-label">the card of the last piece · ${esc(show(trace.piece))}</p>`
     + `<div class="notes-row"><span class="notes-step">Starts with</span><span class="chips">${startChips}</span></div>`
     + `<div class="notes-row"><span class="notes-step">Hears</span><span class="chips">${heardChips}</span></div>`
     + `<div class="notes-row"><span class="notes-step">Works out</span><span class="chips">${workedChips}</span></div>`

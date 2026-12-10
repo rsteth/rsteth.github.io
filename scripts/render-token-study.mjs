@@ -6,7 +6,7 @@ import * as R from '../learning-machines/tokens/render.mjs';
 const url = new URL('../learning-machines/tokens/index.html', import.meta.url);
 const m = R.model(), live = false, { state } = m;
 const parts = {
-  pieces: `<p class="panel-label">TEXT SO FAR</p><p class="text-box">${R.esc(state.text)}</p>`
+  pieces: `<p class="panel-label">text so far</p><p class="text-box">${R.esc(state.text)}</p>`
     + R.piecesHTML(state.pieces, state.ids, { selected: 1, act: 'piece', live }) + R.switcherHTML(m, { live }) + R.pendingNote(state.pieces, state.ids),
   split: R.splitHTML(0, { live }),
   card: R.cardHTML(m, 1),

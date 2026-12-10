@@ -27,7 +27,7 @@ function renderPath() { $('r-path-svg').innerHTML = R.pathSVG(m, ui.yaw); paintH
 function render() {
   const focused = document.activeElement?.dataset?.fid;
   const { state } = m, selection = latest()?.selection ?? null;
-  $('r-pieces').innerHTML = `<p class="panel-label">TEXT SO FAR</p><p class="text-box">${R.esc(state.text)}</p>`
+  $('r-pieces').innerHTML = `<p class="panel-label">text so far</p><p class="text-box">${R.esc(state.text)}</p>`
     + R.piecesHTML(state.pieces, state.ids, { selected: ui.piece, act: 'piece' }) + R.switcherHTML(m) + R.pendingNote(state.pieces, state.ids);
   $('r-split').innerHTML = R.splitHTML(ui.word);
   $('r-card').innerHTML = `<div class="card-picker"><span class="switch-label">Whose card</span>${state.pieces.map((piece, index) =>

@@ -72,7 +72,7 @@
 .pipeline-text b {font-weight:400;color:var(--ink);}
 .learning-study section[id^=stage-] {scroll-margin-top:64px;}
 /* Pieces */
-.panel-label {font:11px var(--font-mono);color:var(--muted);margin:0 0 8px;letter-spacing:.04em;}
+.panel-label {font:11px var(--font-mono);color:var(--muted);margin:0 0 8px;}
 /* it labels the strip under it, so it keeps the strip's full width, not the text column */
 .token-study .learning-page > section > p.panel-label {max-width:none;}
 .piece-panel .text-box {border:0;padding:0 0 8px;margin:0 0 8px;}
