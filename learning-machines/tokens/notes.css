@@ -1,6 +1,6 @@
 /* Token study (v3): one card of notes followed from text to the next piece.
    One colour per meaning, by which leg wrote it. */
-.token-study {--who:#c67f5d;--verb:#7f8b6e;--glue:#b39a5f;--faint:#b9b2a3;--worked:#302e28;--start:#8f8a7c;--ex-focus:var(--accent);}
+.token-study {--who:#c67f5d;--verb:#7f8b6e;--glue:#b39a5f;--worked:#302e28;--start:#8f8a7c;--ex-focus:var(--accent);}
 .role-who {--role:var(--who);}.role-verb {--role:var(--verb);}.role-glue {--role:var(--glue);}.role-faint {--role:var(--faint);}
 .role-worked {--role:var(--worked);}.role-start,.role-end {--role:var(--start);}.role-other {--role:#c9c4b6;}
 .side-note {border-left:2px solid var(--aside);padding-left:16px;}
@@ -21,7 +21,7 @@
 .note-read {display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:12px;padding:4px 0;color:var(--off);}
 .note-read.is-on {color:var(--ink);}
 .note-read dd {display:flex;align-items:center;gap:12px;margin:0;}
-.note-track {flex:1;height:9px;background:#e8e4d9;display:block;}
+.note-track {flex:1;height:9px;background:var(--hair);display:block;}
 .note-track>span {display:block;height:100%;background:var(--ink);transition:width .3s;}
 .note-read.is-leak .note-track>span {background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px);}
 .note-read b {font-weight:400;min-width:34px;text-align:right;}
@@ -57,11 +57,11 @@
 .learning-page button.path-chip:focus-visible {outline:3px solid var(--accent);outline-offset:4px;}
 .path-then {color:var(--muted);font-size:20px;margin:0 2px;}
 .path-svg {display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab;overflow:visible;}
-.path-grid {stroke:#ddd8cb;stroke-width:1;}
+.path-grid {stroke:var(--grid);stroke-width:1;}
 .path-ray {stroke:#b9b2a3;stroke-width:1;stroke-dasharray:1 5;stroke-linecap:round;}
 .path-ray.is-top {stroke:var(--ink);}
-.path-shadow {fill:none;stroke:#c9c4b6;stroke-width:2;stroke-linejoin:round;}
-.path-drop {stroke:#c9c4b6;stroke-width:1;stroke-dasharray:2 4;}
+.path-shadow {fill:none;stroke:var(--edge);stroke-width:2;stroke-linejoin:round;}
+.path-drop {stroke:var(--edge);stroke-width:1;stroke-dasharray:2 4;}
 .path-ghost {stroke:#9c968a;stroke-width:1.5;stroke-dasharray:3 5;}
 .path-ghost-end {fill:#9c968a;}
 .path-leg {stroke:var(--role);stroke-width:6;stroke-linecap:round;transition:opacity .2s,stroke-width .2s;}
@@ -91,7 +91,7 @@
 .score-row.is-top {color:var(--ink);}
 .score-row.is-top dt {font-weight:700;}
 .score-row dd {display:flex;align-items:center;gap:12px;margin:0;}
-.score-track {flex:1;display:flex;height:20px;background:#ece8dc;}
+.score-track {flex:1;display:flex;height:20px;background:var(--hair);}
 .score-seg {display:block;height:100%;background:var(--role);transition:width .3s;box-shadow:inset -1px 0 0 var(--paper);}
 .score-row b {font-weight:400;min-width:34px;text-align:right;}
 .score-legend {margin:-8px 0 28px;}

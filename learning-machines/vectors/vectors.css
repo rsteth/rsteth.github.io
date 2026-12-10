@@ -78,8 +78,8 @@
 .chart>svg.narrow{display:none}
 .chart>svg text{font:10px var(--font-mono);fill:var(--muted)}
 .chart>svg .lab{fill:var(--ink)}
-.chart .grid{stroke:#ddd8cb;stroke-width:1}
-.chart .grid.base,.chart .ref{stroke:#b9b4a8;stroke-width:1}
+.chart .grid{stroke:var(--grid);stroke-width:1}
+.chart .grid.base,.chart .ref{stroke:var(--faint);stroke-width:1}
 .chart .wl{stroke:var(--ink);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .chart .w{fill:var(--ink)}.chart .v{fill:var(--accent)}.chart .n{fill:none;stroke:var(--muted);stroke-width:1.5}
 .chart>svg .w,.chart>svg .v{stroke:var(--paper);stroke-width:2}

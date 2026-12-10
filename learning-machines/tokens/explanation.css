@@ -20,7 +20,7 @@
 .ex-id-card strong,.ex-id-card span {display:block;font-size:14px;}
 .ex-id-card span {font-size:11px;margin-top:12px;}
 .ex-link {text-align:center;font:11px/1.6 var(--font-mono);color:var(--muted);}.ex-link span{font-size:25px;}
-.ex-operation {border:1px solid #ccc7bb;padding:24px;margin:24px 0;background:transparent;}
+.ex-operation {border:1px solid var(--edge);padding:24px;margin:24px 0;background:transparent;}
 .ex-table-row {display:grid;grid-template-columns:140px minmax(0,1fr);align-items:center;gap:16px;margin:12px 0;padding:4px;}
 .ex-table-row .ex-row-label {font:12px/1.6 var(--font-mono);margin:0;}
 .ex-table-row button.ex-row-label {background:transparent;border:1px solid var(--line);padding:12px 8px;text-align:left;min-height:44px;color:var(--ink);}
@@ -33,13 +33,13 @@
 .ex-source {display:grid;grid-template-columns:140px minmax(40px,1fr) 110px;align-items:center;gap:16px;font:12px/1.5 var(--font-mono);padding:12px 0;}
 .ex-source small {display:block;font-size:10px;color:var(--muted);}
 .ex-source-self {border-left:2px solid var(--ex-focus);padding-left:12px;}
-.ex-weight-track {height:9px;background:#e8e4d9;display:block;}.ex-weight-track>span{display:block;height:100%;background:#8a8e80;min-width:0;}
+.ex-weight-track {height:9px;background:var(--hair);display:block;}.ex-weight-track>span{display:block;height:100%;background:#8a8e80;min-width:0;}
 .ex-weight {text-align:right;font-size:11px;}.ex-masked{color:var(--muted);}
 .ex-gather-arrow {text-align:center;font:11px/1.8 var(--font-mono);color:var(--muted);}.ex-gather-arrow span{display:block;font-size:24px;}
 .ex-equation {margin-top:20px;}.ex-equation-row {display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:16px;padding:8px 0;}
 .ex-equation-row .ex-equation-label {font:11px/1.6 var(--font-mono);margin:0;}
-.ex-equation-row:last-child {border-top:1px solid #ccc7bb;margin-top:8px;padding-top:16px;}
-.ex-details {margin:24px 0;border-block:1px solid #ccc7bb;padding:16px 0;font-size:13px;line-height:1.75;}
+.ex-equation-row:last-child {border-top:1px solid var(--edge);margin-top:8px;padding-top:16px;}
+.ex-details {margin:24px 0;border-block:1px solid var(--edge);padding:16px 0;font-size:13px;line-height:1.75;}
 .ex-details summary {cursor:pointer;min-height:44px;font:13px/1.6 var(--font-mono);padding:12px 0;}
 .ex-details table {width:100%;table-layout:fixed;}
 .ex-details caption {margin:12px 0;}

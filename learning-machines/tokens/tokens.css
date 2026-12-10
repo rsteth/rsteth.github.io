@@ -149,7 +149,7 @@
 .phase-label:empty {display:none;}
 .flow-ready section.ahead {opacity:.5;transition:opacity .25s;}
 .flow-ready section.ahead:hover,.flow-ready section.ahead:focus-within {opacity:1;}
-.ribbon.pending .ribbon-seg {background:transparent;box-shadow:inset 0 0 0 1px #c9c4b6;}
+.ribbon.pending .ribbon-seg {background:transparent;box-shadow:inset 0 0 0 1px var(--edge);}
 .ribbon.pending .ribbon-seg::after {opacity:.15;}
 /* Ribbon and tiles: dithered fills replace the dot pattern. */
 .ribbon-seg {position:relative;background:var(--bg);--dither:var(--bayer-8);--dither-color:var(--c);--dither-opacity:1;}
