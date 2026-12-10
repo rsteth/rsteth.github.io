@@ -161,7 +161,6 @@
 .cards-figure .cards-last rect {stroke:var(--accent);stroke-width:2;}
 .cards-figure text {font:14px var(--font-mono);fill:var(--ink);}
 .cards-arcs path {fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.7;}
-.cards-figure figcaption {font:13px/1.7 var(--font-mono);color:var(--muted);margin-top:14px;}
 @media(max-width:540px){.cards-figure text{font-size:20px;}.cards-figure {margin-bottom:56px;}}
 /* The row of section links (standards, rule 5): one bar that stays at the top of the screen while the page scrolls.
    On a wide screen it wraps onto a second line if it has to; on a narrow one it stays one line and scrolls sideways. */
@@ -181,7 +180,8 @@
 /* Figures (standards, rules 10 to 12): a label above, `fig. NN / title`, and a caption below. */
 .study-figure {margin:36px 0 32px;}
 .study-figure .eyebrow,.cards-figure .eyebrow {margin:0 0 16px;}
-.study-figure figcaption {font:13px/1.7 var(--font-mono);color:var(--muted);margin-top:16px;}
+/* One caption style on every page, for a figure's own caption and for any inside it. */
+.learning-study figcaption {font:13px/1.7 var(--font-mono);color:var(--muted);text-align:left;margin-top:16px;}
 
 /* Reading column. The text an article is written in sits in a column of comfortable line length, centred in the page's
    column. The header, figures, controls and panels keep the full width. */

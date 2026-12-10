@@ -99,7 +99,6 @@
 .ex-arc-piece .ex-arc-id {font-size:10px;fill:#6b695f;}
 .ex-arc-target rect {stroke:var(--ex-focus);stroke-width:2;}
 .ex-arc-future rect {stroke-dasharray:3 3;}.ex-arc-future text {fill:#aaa596;}
-.ex-arcs figcaption {font:11px var(--font-mono);color:#6b695f;text-align:center;margin-top:8px;}
 @media(max-width:540px){.ex-dot{width:calc(5px + 16px * var(--m));height:calc(5px + 16px * var(--m));margin:calc((21px - (5px + 16px * var(--m))) / 2) 0;}.ex-cell b{font-size:9px;}.ex-arc text,.ex-arc-masked text{font-size:16px;}.ex-arc-piece text{font-size:19px;}.ex-arc-piece .ex-arc-id{font-size:13px;}}
 .ex-arc text {paint-order:stroke;stroke:#f6f3eb;stroke-width:5px;stroke-linejoin:round;}
 .explanation .ex-key {background:none;}

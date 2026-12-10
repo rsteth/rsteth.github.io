@@ -57,7 +57,6 @@
 .flow-top #flow-heading{font:28px/1.25 var(--font-heading);margin:8px 0 20px;}
 .worked-example{margin:0;}
 .worked-example img{display:block;width:100%;height:auto;image-rendering:pixelated;}
-.worked-example figcaption{font:12px/1.7 var(--font-mono);color:var(--muted);margin-top:16px;}
 @media(max-width:540px){.flow-top #flow-heading{font-size:25px;}.worked-example picture img{height:auto;}}
 
 /* v2 · one scroll story. A sticky pipeline marks where you are; sections share one followed piece. */
@@ -95,12 +94,10 @@
 .split-word {font:22px var(--font-mono);margin:0;text-align:center;}
 .split-arrow {text-align:center;color:#b9b2a3;margin:4px 0;}
 .compact-row {max-width:360px;margin:0 auto!important;grid-template-columns:repeat(3,1fr)!important;}
-.split-example figcaption {text-align:center;font:11px var(--font-mono);color:var(--muted);margin-top:10px;}
 /* Live examples replace the fixed ones once the page is interactive. */
 .live-example {display:none;}
 .flow-ready .live-example:not([hidden]) {display:block;}
 .flow-ready #worked-embedding,.flow-ready #worked-layers {display:none;}
-.live-example figcaption {font:12px/1.7 var(--font-mono);color:var(--muted);margin-top:16px;}
 /* Scores: one ribbon = 100%; the sampler's draw lands on it. */
 .ribbon {position:relative;display:flex;height:64px;margin:8px 0 36px;font:11px var(--font-mono);}
 .ribbon-seg {display:flex;flex-direction:column;justify-content:center;padding:0 8px;min-width:0;overflow:hidden;border-right:2px solid #f6f3eb;box-sizing:border-box;
