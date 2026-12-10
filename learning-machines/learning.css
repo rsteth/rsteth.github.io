@@ -84,10 +84,11 @@
 @media(max-width:540px) {.layer-ranges {grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);font-size:11px;}.growth-ticks span {font-size:8px;}.visual-note {font-size:11px;text-align:left;}}
 
 /* Instrument system (v2): hairline-grid panels, viewfinder corners, one meaning per colour.
+   Panels draw no viewfinder corners: --vf stays transparent.
    terracotta = full attention · sage = recurrent / GDN · ochre = hybrid / converted.
    Token values use shape, not colour: filled dot = positive, ring = negative, tick = zero. */
 .learning-study {--hair:#e6e1d4;--frame:#302e28;--attention:#c67f5d;--recurrent:#9caa87;--hybrid:#c2a66a;}
-.viewfinder,.learning-study .visual-panel {--vf:var(--frame);--vf-len:14px;position:relative;
+.viewfinder,.learning-study .visual-panel {--vf:transparent;--vf-len:14px;position:relative;
  background:
   linear-gradient(var(--vf),var(--vf)) 0 0/var(--vf-len) 1px no-repeat,linear-gradient(var(--vf),var(--vf)) 0 0/1px var(--vf-len) no-repeat,
   linear-gradient(var(--vf),var(--vf)) 100% 0/var(--vf-len) 1px no-repeat,linear-gradient(var(--vf),var(--vf)) 100% 0/1px var(--vf-len) no-repeat,
@@ -148,7 +149,7 @@
 .tile-readout {font:12px var(--font-mono);color:var(--ink);min-height:1.7em;margin:10px 0 0;}
 .tile-readout:empty::before {content:'Hover a tile to see what it stands for.';color:var(--muted);}
 #growth-canvas {cursor:crosshair;}
-/* No graph paper: panels keep the viewfinder corners and the faint dither only. */
+/* No graph paper: panels keep the faint dither only. */
 .learning-study .visual-panel {background-size:var(--vf-len) 1px,1px var(--vf-len),var(--vf-len) 1px,1px var(--vf-len),var(--vf-len) 1px,1px var(--vf-len),var(--vf-len) 1px,1px var(--vf-len),0 0,0 0;}
 .learning-study .visual-panel canvas {outline:0;}
 
