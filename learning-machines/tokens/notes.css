@@ -104,6 +104,7 @@
  .learning-page button.path-chip {font-size:14px;padding:8px 8px;}.learning-page button.path-chip.role-worked {margin-left:0;}
  .score-row {grid-template-columns:86px minmax(0,1fr);gap:8px;font-size:11px;}
  .card-lookup .ex-id-card,.card-lookup .ex-link {margin-top:0;}
+ .card-lookup .card-face {grid-column:1/-1;}   /* the card's face takes the full width under the id card and its arrow */
  .listen-arc text {font-size:20px;}
  .path-candidate text {font-size:21px;}.path-candidate.is-top text {font-size:25px;}.path-label {font-size:19px;}
  .path-caption {font-size:12px;min-height:60px;}

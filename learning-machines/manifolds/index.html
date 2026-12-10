@@ -31,7 +31,7 @@
   <div class="opening">
   <figure class="visual-panel exhibit study-figure" id="sheet-figure" aria-labelledby="sheet-figure-title">
     <div class="exhibit-head">
-      <p class="eyebrow" id="sheet-figure-title">fig. 01 / One flat map for two curved surfaces</p>
+      <p class="eyebrow" id="sheet-figure-title">fig. 01 / one flat map for two curved surfaces</p>
     </div>
     <div class="sheet-layout">
       <img class="sheet-static" src="./sheet-static.svg" alt="Two shaded curved surfaces, one above the other, floating over a flat grid, their shared map. A straight dashed line on the map appears on each surface as a different curved route; each surface carries the map&#x27;s grid stretched its own way, and a ring marks the same tinted grid cell on the map and on both surfaces, joined by a dashed line." width="640" height="660">
@@ -61,7 +61,7 @@ A manifold is a surface, or its equivalent in more dimensions: it can curve thro
     <p>In a working robot, IK usually sits low in the stack. A planner or a learned policy decides where the hands should go, and a fast controller solves for the joint angles many times a second, correcting as sensors report where the hands really are.</p>
     <figure class="visual-panel exhibit study-figure" id="panel-0" aria-labelledby="panel-0-title">
       <div class="exhibit-head">
-        <p class="eyebrow" id="panel-0-title">fig. 02 / Fourteen independent joint angles</p>
+        <p class="eyebrow" id="panel-0-title">fig. 02 / fourteen independent joint angles</p>
         <button type="button" data-reset="0" disabled>Reset panel</button>
       </div>
       <div class="scene"><img class="static-rig" src="./free-static.svg" alt="Fourteen independently controlled joints, two free arms and an unattached volleyball." width="640" height="440"><canvas width="640" height="440" hidden role="img" aria-label="Live three-dimensional robot, paw orientations and marked volleyball"></canvas></div>
@@ -88,7 +88,7 @@ FK (forward kinematics) maps fourteen joint angles to two hand poses. The ball i
     <p>So the valid poses of our fourteen-joint robot lie on an eight-dimensional <em>constraint manifold</em>, locally and away from singularities.</p>
     <figure class="visual-panel exhibit study-figure" id="nest-figure" aria-labelledby="nest-figure-title">
       <div class="exhibit-head">
-        <p class="eyebrow" id="nest-figure-title">fig. 03 / Smaller spaces inside the larger one</p>
+        <p class="eyebrow" id="nest-figure-title">fig. 03 / smaller spaces inside the larger one</p>
       </div>
       <img class="sheet-static nest-static" src="./nest-static.svg" alt="A wireframe box with a curved sheet floating inside it and a narrow band running across the sheet. A key reads: every pose of the arms, 14 numbers; poses that keep the grasp, 8; poses a handoff uses, 2." width="640" height="500">
       <figcaption>
@@ -99,7 +99,7 @@ A sketch of the nesting, drawn with far fewer dimensions than the real thing. Th
     <p>In fig. 04, those eight numbers go into an IK solver, written <em>g</em>, which returns the fourteen joint angles.</p>
     <figure class="visual-panel exhibit study-figure" id="panel-1" aria-labelledby="panel-1-title">
       <div class="exhibit-head">
-        <p class="eyebrow" id="panel-1-title">fig. 04 / Eight controls, one rigid grasp</p>
+        <p class="eyebrow" id="panel-1-title">fig. 04 / eight controls, one rigid grasp</p>
         <button type="button" data-reset="1" disabled>Reset panel</button>
       </div>
       <div class="scene"><img class="static-rig" src="./grasp-static.svg" alt="A solved canonical rigid grasp: six relative-pose constraints leave eight dimensions locally." width="640" height="440"><canvas width="640" height="440" hidden role="img" aria-label="Live three-dimensional robot, paw orientations and marked volleyball"></canvas></div>
@@ -124,7 +124,7 @@ A rigid grasp fixes three relative translation and three relative rotation coord
     <p>The robot can then look for a route from its current pose to a goal that stays valid while avoiding expensive or dangerous regions.</p>
     <figure class="visual-panel exhibit study-figure" id="panel-2" aria-labelledby="panel-2-title">
       <div class="exhibit-head">
-        <p class="eyebrow" id="panel-2-title">fig. 05 / A field over a two-dimensional slice</p>
+        <p class="eyebrow" id="panel-2-title">fig. 05 / a field over a two-dimensional slice</p>
         <button type="button" data-reset="2" disabled>Reset panel</button>
       </div>
       <div class="scene"><img class="static-rig" src="./landscape-static.svg" alt="Actual sampled fixed-load torque field over ball forward distance and height. Hatched invalid cells; dashed shortest and solid cost-aware valid routes." width="640" height="440"><canvas width="640" height="440" hidden role="img" aria-label="Live three-dimensional robot, paw orientations and marked volleyball"></canvas></div>
@@ -156,7 +156,7 @@ Each valid pose in this slice has a cost, drawn as ground: the harder a pose is 
     <p>The two numbers encode a point in a <em>learned or designed action space</em>. The decoder expands it into a full fourteen-joint pose; a constraint solver can correct the result to maintain the rigid grasp. Fig. 06 has both kinds: a designed <em>f</em>, which hands Reach and Present to the solver <em>g</em> and is exact, and a fitted <em>f</em>, which is approximate.</p>
     <figure class="visual-panel exhibit study-figure" id="panel-3" aria-labelledby="panel-3-title">
       <div class="exhibit-head">
-        <p class="eyebrow" id="panel-3-title">fig. 06 / Two ways to encode a handoff</p>
+        <p class="eyebrow" id="panel-3-title">fig. 06 / two ways to encode a handoff</p>
         <button type="button" data-reset="3" disabled>Reset panel</button>
       </div>
       <div class="scene"><img class="static-rig" src="./skill-static.svg" alt="Synthetic handoffs drawn as threads lying almost flat on the fitted two-component PCA plane, with an outside-family sideward pose far above it; held-out and outside-family reconstruction errors are stated below." width="640" height="440"><canvas width="640" height="440" hidden role="img" aria-label="Live three-dimensional robot, paw orientations and marked volleyball"></canvas></div>
@@ -235,7 +235,7 @@ Reach and Present are designed task coordinates. Principal component analysis (P
     <p><strong>L</strong>ow-<strong>R</strong>ank <strong>A</strong>daptation, or LoRA, is a related example. It approximates a model's <em>weight updates</em> with low-rank matrices rather than fine-tuning every weight independently. In the terms of figs. 04 and 06, the small matrices are the few numbers, and multiplying them together expands them into the full update. That makes LoRA more like the fitted <em>f</em> than like <em>g</em>. Nothing derives it from the problem; it is a bet that the update a task needs is one the small matrices can produce. It also doesn't literally discover a robot-like manifold inside the network's activations.</p>
     <figure class="visual-panel exhibit study-figure" id="lora-figure" aria-labelledby="lora-figure-title">
       <div class="exhibit-head">
-        <p class="eyebrow" id="lora-figure-title">fig. 07 / Few numbers in, many numbers out</p>
+        <p class="eyebrow" id="lora-figure-title">fig. 07 / few numbers in, many numbers out</p>
       </div>
       <img class="sheet-static lora-static" src="./lora-static.svg" alt="Top: fourteen joint-angle traces, seven for each arm, all changing as one control, Reach, runs from minus one to one. Bottom: a toy LoRA update drawn as grids of shaded cells, a tall 8 by 2 matrix B times a wide 2 by 10 matrix A giving the full 8 by 10 update, so 36 numbers set 80." width="640" height="590">
       <figcaption>
