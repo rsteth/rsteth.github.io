@@ -2,7 +2,7 @@
 .vectors-study .learning-page{max-width:1000px}
 .vectors-study header{margin-bottom:36px}
 .vectors-study .opening{margin:0 0 72px}
-.vectors-study footer p{margin:14px 0 0}
+.vectors-study footer p{margin:16px 0 0}
 
 /* Footnotes: a small mark in the text, and the notes listed after the last section. */
 .vectors-study sup{font:11px var(--font-mono);line-height:0;margin-left:1px}
@@ -99,7 +99,7 @@
  .chart>.wide .wl{stroke-width:2.6}
 }
 @media(max-width:540px){
- .vectors-study .learning-page{padding-inline:18px}
+ .vectors-study .learning-page{padding-inline:20px}
  .results td,.results th{padding-right:8px}
  .twin text{font-size:16px}.twin .sym{font-size:18px}.twin .l2{transform:translateY(4px)}.twin .l3{transform:translateY(8px)}
  .flow{grid-template-columns:1fr;gap:8px}
