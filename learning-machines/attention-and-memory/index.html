@@ -28,7 +28,7 @@
     <p>How does a model remember where it’s been, and decide where it’s going?</p>
   </header>
   <div class="opening">
-  <figure class="cards-figure">
+  <figure class="visual-panel cards-figure">
     <p class="eyebrow">fig. 01 / one more piece, one more card</p>
     <svg viewBox="0 0 680 160" role="img" aria-label="Seven pieces in a row: The, cat, sat, on, the, mat and a full stop. An arc runs from each of the first six into the last one."><g class="cards-arcs"><path d="M58 104Q340 -88 622 104"/><path d="M152 104Q387 -56 622 104"/><path d="M246 104Q434 -24 622 104"/><path d="M340 104Q481 8 622 104"/><path d="M434 104Q528 40 622 104"/><path d="M528 104Q575 72 622 104"/></g><g class="cards-kept"><rect x="18" y="110" width="80" height="40"/><text x="58" y="135" text-anchor="middle">The</text></g><g class="cards-kept"><rect x="112" y="110" width="80" height="40"/><text x="152" y="135" text-anchor="middle">·cat</text></g><g class="cards-kept"><rect x="206" y="110" width="80" height="40"/><text x="246" y="135" text-anchor="middle">·sat</text></g><g class="cards-kept"><rect x="300" y="110" width="80" height="40"/><text x="340" y="135" text-anchor="middle">·on</text></g><g class="cards-kept"><rect x="394" y="110" width="80" height="40"/><text x="434" y="135" text-anchor="middle">·the</text></g><g class="cards-kept"><rect x="488" y="110" width="80" height="40"/><text x="528" y="135" text-anchor="middle">·mat</text></g><g class="cards-last"><rect x="582" y="110" width="80" height="40"/><text x="622" y="135" text-anchor="middle">.</text></g></svg>
     <figcaption>
@@ -48,11 +48,11 @@ Seven pieces so far. To produce the next one, the last piece listens to the six 
     <h2 id="growth-heading">More to read. More to keep?</h2>
     <p>During cached decoding, full-attention layers retain keys and values for earlier tokens. Recurrent layers update a bounded state.</p>
     <p>In lesson one’s terms, a key is how well a card matches a listener, and a value is what the card offers. Keeping both for every piece is keeping every card on the table. A recurrent layer folds each piece into one running summary and puts the card away.</p>
-    <figure class="study-figure">
+    <figure class="visual-panel study-figure">
       <p class="eyebrow">fig. 02 / more to read, more to keep</p>
       <label for="context">Context length <output id="tokens" for="context">16,384 tokens</output></label><input disabled id="context" type="range" min="1024" max="262144" step="1024" value="16384" aria-describedby="growth-note">
       <div class="range-ends small"><span>1,024 tokens</span><span>262,144 tokens</span></div>
-      <div id="growth-art" class="visual-panel" hidden>
+      <div id="growth-art" class="figure-art" hidden>
         <div class="growth-scene">
           <canvas id="growth-canvas" width="466" height="188" aria-hidden="true"></canvas>
           <div class="growth-labels" aria-hidden="true"><span>Full attention</span><span>Qwen hybrid</span><span>All recurrent</span></div>
@@ -79,13 +79,13 @@ The units are abstract, not GPU memory: each layer starts at one unit at 1,024 t
     <p class="eyebrow">02 / inside the stack</p>
     <h2 id="layers-heading">64 layers. Two arrangements.</h2>
     <p>Qwen3.8-27B repeats three GatedDeltaNet (GDN) layers, then one full-attention layer. A community experiment replaces those attention layers with GDN.</p>
-    <figure class="study-figure">
+    <figure class="visual-panel study-figure">
       <p class="eyebrow">fig. 03 / 64 layers, two arrangements</p>
       <fieldset>
         <legend class="small">Architecture to inspect</legend>
         <label class="choice"><input disabled type="radio" name="architecture" value="original" checked> Original Qwen hybrid</label><label class="choice"><input disabled type="radio" name="architecture" value="converted"> Community all-GDN</label>
       </fieldset>
-      <div id="layer-art" class="visual-panel" hidden>
+      <div id="layer-art" class="figure-art" hidden>
         <div class="layer-scene">
           <canvas id="layer-canvas" width="466" height="270" aria-hidden="true"></canvas>
           <div id="layer-ranges" class="layer-ranges" aria-hidden="true"></div>
@@ -122,10 +122,10 @@ A = full attention · G = original GDN · C = converted to GDN · D = original G
     <p class="eyebrow">03 / keeping details</p>
     <h2 id="toy-heading">Every card, or one summary?</h2>
     <p>Read a short story one piece at a time, with the pieces from lesson one. The record keeps every card. The summary has two slots, who and where, and each new piece writes over the slot it fills.</p>
-    <figure class="study-figure">
+    <figure class="visual-panel study-figure">
       <p class="eyebrow">fig. 04 / every card, or one summary</p>
       <div class="step-controls"><button disabled id="previous" type="button"><svg class="arrow arrow-w" viewBox="0 0 24 11" aria-hidden="true" focusable="false"><path d="M24 5.5H1.2M6 1 1.2 5.5 6 10"/></svg> previous</button><output id="step-status" aria-live="polite">0 / 6 updates</output><button disabled id="next" type="button">next <svg class="arrow arrow-e" viewBox="0 0 24 11" aria-hidden="true" focusable="false"><path d="M0 5.5h22.8M18 1l4.8 4.5L18 10"/></svg></button></div>
-      <div id="toy-art" class="visual-panel" hidden><canvas id="toy-canvas" width="466" height="210" aria-hidden="true"></canvas></div>
+      <div id="toy-art" class="figure-art" hidden><canvas id="toy-canvas" width="466" height="210" aria-hidden="true"></canvas></div>
       <div class="toy-columns">
         <div>
           <h3>Keep every card</h3>

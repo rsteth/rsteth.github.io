@@ -29,7 +29,7 @@
     <p>The smaller spaces hiding inside complicated machines.</p>
   </header>
   <div class="opening">
-  <figure class="exhibit study-figure" id="sheet-figure" aria-labelledby="sheet-figure-title">
+  <figure class="visual-panel exhibit study-figure" id="sheet-figure" aria-labelledby="sheet-figure-title">
     <div class="exhibit-head">
       <p class="eyebrow" id="sheet-figure-title">fig. 01 / One flat map for two curved surfaces</p>
     </div>
@@ -59,7 +59,7 @@ A manifold is a surface, or its equivalent in more dimensions: it can curve thro
     <p>In robotics, <strong>forward kinematics</strong> takes joint angles and calculates where the hands end up. <strong>Inverse kinematics</strong>, or IK, works backward: give the robot a desired hand pose and solve for joint angles that achieve it.</p>
     <p>Inverse kinematics may have more than one solution. Your elbow can move while your hand stays approximately in place; a robot can have that same redundancy.</p>
     <p>In a working robot, IK usually sits low in the stack. A planner or a learned policy decides where the hands should go, and a fast controller solves for the joint angles many times a second, correcting as sensors report where the hands really are.</p>
-    <figure class="exhibit study-figure" id="panel-0" aria-labelledby="panel-0-title">
+    <figure class="visual-panel exhibit study-figure" id="panel-0" aria-labelledby="panel-0-title">
       <div class="exhibit-head">
         <p class="eyebrow" id="panel-0-title">fig. 02 / Fourteen independent joint angles</p>
         <button type="button" data-reset="0" disabled>Reset panel</button>
@@ -86,7 +86,7 @@ FK (forward kinematics) maps fourteen joint angles to two hand poses. The ball i
     <p>The hands can no longer move independently. They must preserve a fixed relative position <strong>and orientation</strong>. In this idealized example, that introduces six independent constraints: three positional and three rotational.</p>
     <p class="equation">14 joint dimensions − 6 grasp constraints = 8 remaining dimensions</p>
     <p>So the valid poses of our fourteen-joint robot lie on an eight-dimensional <em>constraint manifold</em>, locally and away from singularities.</p>
-    <figure class="exhibit study-figure" id="nest-figure" aria-labelledby="nest-figure-title">
+    <figure class="visual-panel exhibit study-figure" id="nest-figure" aria-labelledby="nest-figure-title">
       <div class="exhibit-head">
         <p class="eyebrow" id="nest-figure-title">fig. 03 / Smaller spaces inside the larger one</p>
       </div>
@@ -97,7 +97,7 @@ A sketch of the nesting, drawn with far fewer dimensions than the real thing. Th
     </figure>
     <p>Six of those remaining degrees of freedom can describe the ball's position and orientation; the other two describe ways the arms can change posture without moving the ball. This description is local: the whole space may not have one simple eight-number coordinate system.</p>
     <p>In fig. 04, those eight numbers go into an IK solver, written <em>g</em>, which returns the fourteen joint angles.</p>
-    <figure class="exhibit study-figure" id="panel-1" aria-labelledby="panel-1-title">
+    <figure class="visual-panel exhibit study-figure" id="panel-1" aria-labelledby="panel-1-title">
       <div class="exhibit-head">
         <p class="eyebrow" id="panel-1-title">fig. 04 / Eight controls, one rigid grasp</p>
         <button type="button" data-reset="1" disabled>Reset panel</button>
@@ -122,7 +122,7 @@ A rigid grasp fixes three relative translation and three relative rotation coord
     <p>Mathematically, this is a <em>scalar field</em>: one number attached to each point of a space. We can attach fields to the eight-dimensional grasp manifold too.</p>
     <p>One field could measure joint effort, another proximity to joint limits, and another how close the arms are to colliding.</p>
     <p>The robot can then look for a route from its current pose to a goal that stays valid while avoiding expensive or dangerous regions.</p>
-    <figure class="exhibit study-figure" id="panel-2" aria-labelledby="panel-2-title">
+    <figure class="visual-panel exhibit study-figure" id="panel-2" aria-labelledby="panel-2-title">
       <div class="exhibit-head">
         <p class="eyebrow" id="panel-2-title">fig. 05 / A field over a two-dimensional slice</p>
         <button type="button" data-reset="2" disabled>Reset panel</button>
@@ -154,7 +154,7 @@ Each valid pose in this slice has a cost, drawn as ground: the harder a pose is 
     <p>The joint angles all change together when those two values change. We can write a compact decoder as:</p>
     <p class="equation">z ∈ ℝ², q ≈ f(z) ∈ ℝ¹⁴</p>
     <p>The two numbers encode a point in a <em>learned or designed action space</em>. The decoder expands it into a full fourteen-joint pose; a constraint solver can correct the result to maintain the rigid grasp. Fig. 06 has both kinds: a designed <em>f</em>, which hands Reach and Present to the solver <em>g</em> and is exact, and a fitted <em>f</em>, which is approximate.</p>
-    <figure class="exhibit study-figure" id="panel-3" aria-labelledby="panel-3-title">
+    <figure class="visual-panel exhibit study-figure" id="panel-3" aria-labelledby="panel-3-title">
       <div class="exhibit-head">
         <p class="eyebrow" id="panel-3-title">fig. 06 / Two ways to encode a handoff</p>
         <button type="button" data-reset="3" disabled>Reset panel</button>
@@ -233,7 +233,7 @@ Reach and Present are designed task coordinates. Principal component analysis (P
     <h2 id="learning">High dimensionality doesn't require high-dimensional solutions.</h2>
     <p>A neural network may work with representations containing thousands of numbers, while a particular task depends on variations along only a handful of effective directions. A compact representation can make the patterns easier to learn, reuse or control.</p>
     <p><strong>L</strong>ow-<strong>R</strong>ank <strong>A</strong>daptation, or LoRA, is a related example. It approximates a model's <em>weight updates</em> with low-rank matrices rather than fine-tuning every weight independently. In the terms of figs. 04 and 06, the small matrices are the few numbers, and multiplying them together expands them into the full update. That makes LoRA more like the fitted <em>f</em> than like <em>g</em>. Nothing derives it from the problem; it is a bet that the update a task needs is one the small matrices can produce. It also doesn't literally discover a robot-like manifold inside the network's activations.</p>
-    <figure class="exhibit study-figure" id="lora-figure" aria-labelledby="lora-figure-title">
+    <figure class="visual-panel exhibit study-figure" id="lora-figure" aria-labelledby="lora-figure-title">
       <div class="exhibit-head">
         <p class="eyebrow" id="lora-figure-title">fig. 07 / Few numbers in, many numbers out</p>
       </div>
