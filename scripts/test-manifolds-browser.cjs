@@ -8,8 +8,47 @@ for(const width of [320,375,768,1440]){const page=await browser.newPage({viewpor
  await page.locator('#grasp-2').evaluate(el=>{el.value=1.25;el.dispatchEvent(new Event('input',{bubbles:true}));});assert.match(await page.locator('[data-status="1"]').innerText(),/Grasp held/);
  const fieldBefore=await page.locator('[data-status="2"]').innerText();await page.locator('#cost-field').selectOption('jointLimit');assert.notEqual(await page.locator('[data-status="2"]').innerText(),fieldBefore);await page.locator('#goal-y').focus();await page.keyboard.press('ArrowLeft');
  {const before=await page.locator('#goal-y').inputValue()+','+await page.locator('#goal-z').inputValue(),box=await page.locator('#panel-2 canvas.terrain-figure').boundingBox();await page.mouse.click(box.x+box.width*.38,box.y+box.height*.62);assert.notEqual(await page.locator('#goal-y').inputValue()+','+await page.locator('#goal-z').inputValue(),before,'clicking the ground moves the goal');}
- await page.locator('#skill-mode').selectOption('pca');assert.match(await page.locator('[data-status="3"]').innerText(),/after projection onto the grasp/);await page.getByRole('button',{name:'Inspect held-out demonstration'}).click();assert.match(await page.locator('[data-status="3"]').innerText(),/HELD-OUT/);await page.getByRole('button',{name:'Outside the skill dataset',exact:true}).click();assert.match(await page.locator('[data-status="3"]').innerText(),/OUTSIDE THE SKILL/);
- {const outside=page.getByRole('button',{name:'Outside the skill dataset',exact:true}),shown=await page.locator('[data-vector="3"]').innerText();assert.equal(await outside.getAttribute('aria-pressed'),'true');await outside.click();assert.equal(await outside.getAttribute('aria-pressed'),'false');assert.doesNotMatch(await page.locator('[data-status="3"]').innerText(),/OUTSIDE THE SKILL/);assert.notEqual(await page.locator('[data-vector="3"]').innerText(),shown,'pressing the button again leaves the outside pose');}
+ }
+ // The detail has the same magnification at every viewport width and for both poses.
+ const familiar=page.getByRole('button',{name:'Reconstruct a familiar movement',exact:true});
+ const outside=page.getByRole('button',{name:'Try an unfamiliar movement',exact:true});
+ const gap=page.locator('#panel-3 .ball-comparison'),status=page.locator('[data-status="3"]');
+ async function checkDetail(){
+   assert.ok(await gap.isVisible());
+   const scene=await page.locator('#panel-3 .scene canvas').boundingBox();
+   // Measure the ball itself, excluding the outline included in Playwright's boundingBox.
+   const diameter=await gap.locator('svg > circle').first().evaluate(el=>el.getBoundingClientRect().width);
+   const magnification=(diameter/.22)/(scene.width/480*200);
+   assert.ok(Math.abs(magnification-3)<.01,'comparison scale at '+width);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'comparison overflow at '+width);
+ }
+ await page.locator('#skill-mode').selectOption('pca');
+ assert.match(await status.innerText(),/after projection onto the grasp/);
+ assert.equal(await gap.isVisible(),false);
+ await familiar.click();
+ await checkDetail();
+ assert.equal(await familiar.getAttribute('aria-pressed'),'true');
+ assert.match(await gap.innerText(),/2\.1 mm/);
+ assert.match(await status.innerText(),/2\.1 mm apart.*Held-out handoff/);
+ await outside.click();
+ await checkDetail();
+ assert.equal(await familiar.getAttribute('aria-pressed'),'false');
+ assert.equal(await outside.getAttribute('aria-pressed'),'true');
+ assert.match(await gap.innerText(),/10\.6 cm/);
+ assert.match(await status.innerText(),/10\.6 cm apart.*Sideways reach/);
+ const shown=await page.locator('[data-vector="3"]').innerText();
+ await outside.click();
+ assert.equal(await outside.getAttribute('aria-pressed'),'false');
+ assert.equal(await gap.isVisible(),false);
+ assert.doesNotMatch(await status.innerText(),/Ball centres/);
+ assert.notEqual(await page.locator('[data-vector="3"]').innerText(),shown);
+ await familiar.click();
+ await page.locator('#skill-1').press('ArrowRight');
+ assert.equal(await gap.isVisible(),false);
+ await outside.click();
+ await page.locator('[data-reset="3"]').click();
+ assert.equal(await gap.isVisible(),false);
+ if(width===1440){
  for(let i=0;i<4;i++)await page.locator('#panel-'+i).screenshot({path:`${dir}/panel-${i}-desktop.png`});
  // All controls remain operable after per-panel reset, with separate state.
  for(let i=0;i<4;i++)await page.locator('[data-reset="'+i+'"]').click();assert.equal(await page.locator('#skill-mode').inputValue(),'task');}

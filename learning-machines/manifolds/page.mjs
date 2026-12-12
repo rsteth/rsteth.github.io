@@ -60,8 +60,39 @@ function setupLandscape(){const p=panels[2],grid=F.landscape,{top,side}=sideBySi
  p.status.textContent=`${fields[field][0]} at the goal: ${cell.valid?fmt(cell.costs[field],3)+' '+unit:'no valid pose, so the last valid robot is shown'}. Across the slice it runs from ${fmt(mesh.min,3)} to ${fmt(mesh.max,3)}.\n`+(optimal.ok?`Shortest route: ${fmt(shortest.distanceM,3)} m, cost ${fmt(routeCost(shortest.path),3)}. Cheapest route: ${fmt(optimal.distanceM,3)} m, cost ${fmt(optimal.cost,3)}.${sameRoute(shortest,optimal)?' Both planners found the same route.':''}`:`No route to this goal: ${optimal.reason}.`);}
  function reset(){field='torque';selector.value=field;goal=grid.goal;y.set(goal%grid.width);z.set(Math.floor(goal/grid.width));figure.reset();update();}
  $('[data-reset]',p.root).onclick=reset;reset();}
+// The drawing is a side view with the line between centres drawn horizontally. Use the
+// full 3D separation, independent of foreshortening in the robot's camera.
+function ballComparison(scene) {
+  const detail = document.createElement('div');
+  detail.className = 'ball-comparison';
+  detail.hidden = true;
+  detail.setAttribute('aria-hidden', 'true'); // The live status reports the same measurement.
+  scene.append(detail);
+  return (original, rebuilt) => {
+    detail.hidden = !original || !rebuilt;
+    if (detail.hidden) return '';
+    const metres = Math.hypot(...original.position.map((v, i) => v - rebuilt.position[i]));
+    const distance = metres < .01 ? fmt(metres * 1000, 1) + ' mm' : fmt(metres * 100, 1) + ' cm';
+    // At 3 times the robot's 200 drawing units per metre both examples fit.
+    // The original stays in place as the dashed reconstruction moves away.
+    const zoom = 3, scale = 200 * zoom, radius = M.RIG.ballRadius * scale;
+    detail.innerHTML = `<span class="detail-title">Ball centres<span>${zoom}×</span></span>
+      <strong>${distance} <small>apart</small></strong>
+      <svg viewBox="0 0 204 144" aria-hidden="true">
+        <circle cx="71" cy="72" r="${radius}" fill="var(--hybrid)" fill-opacity=".36" stroke="currentColor" stroke-width="1.3"/>
+        <circle cx="71" cy="72" r="2.8" fill="currentColor"/>
+        <g transform="translate(${metres * scale} 0)" fill="none" stroke="var(--accent)" stroke-width="2">
+          <circle cx="71" cy="72" r="${radius}" stroke-dasharray="6 5"/>
+          <circle cx="71" cy="72" r="5"/>
+        </g>
+      </svg>
+      <span class="original">Original</span><span class="rebuilt">Rebuilt</span>`;
+    return 'Ball centres ' + distance + ' apart after correcting the grip. ';
+  };
+}
 function setupSkill(){const p=panels[3],{top,side}=sideBySide(p),t=toolbar(top);let mode='task',values=[0,0],target=null;const pca=F.pca;
- // Both controllers are the decoder f of the text just above the panel. The designed one hands Reach and Present to the solver and is exact;
+ const compare=ballComparison(p.canvas.parentElement);
+ // The designed decoder hands Reach and Present to the solver and is exact;
  // the fitted one is approximate.
  p.fewer=()=>mode==='task'?{symbol:'q',fn:'f',heads:['Reach','Present'],values:values.map(v=>fixed(v,3))}:{symbol:'q',relation:'≈',fn:'f',heads:['PC1','PC2'],values:values.map(v=>fixed(v,3))};const scores=F.scores;const ranges=[0,1].map(i=>{const all=F.demonstrations.train.map(s=>M.encodePCA(s.q,pca)[i]);return [Math.min(...all),Math.max(...all)];});
  const selector=select(t,'skill-mode','Controller',[['task','Hand-designed task coordinates'],['pca','Fitted PCA coordinates']],v=>{mode=v;target=null;values=[0,0];configure();update();});
@@ -72,13 +103,47 @@ function setupSkill(){const p=panels[3],{top,side}=sideBySide(p),t=toolbar(top);
  let before=null;
  function inspect(example){if(target===example){mode=before?.mode??'task';values=[...(before?.values??[0,0])];target=null;before=null;selector.value=mode;p.q=[...F.canonical.q];configure();update();return;}
   if(!target)before={mode,values:[...values]};mode='pca';selector.value=mode;target=example;values=M.encodePCA(example.q,pca);configure();update();}
- const demo=button(t,'Inspect held-out demonstration',()=>inspect(F.demonstrations.holdout[0]));
- const out=button(t,'Outside the skill dataset',()=>inspect(F.outsideSkill));
+ const examples=document.createElement('div');
+ examples.className='handoff-examples';t.append(examples);
+ const demo=button(examples,'Reconstruct a familiar movement',()=>inspect(F.demonstrations.holdout[0]));
+ const out=button(examples,'Try an unfamiliar movement',()=>inspect(F.outsideSkill));
  const trails=[];for(const group of [...new Set(F.demonstrations.train.map(s=>s.trajectory))].slice(0,5))trails.push(F.demonstrations.train.filter(s=>s.trajectory===group).map(s=>s.ballPose.position));
  function configure(){holder.replaceChildren();controls=[0,1].map(i=>{const range=mode==='task'?[-1,1]:[Math.min(ranges[i][0],values[i]),Math.max(ranges[i][1],values[i])];const control=slider(holder,'skill-'+i,mode==='task'?['Reach','Present'][i]:['PC1','PC2'][i],range[0],range[1],.001,values[i],v=>{values[i]=v;target=null;update();});const bounds=document.createElement('p');bounds.className='small skill-range';bounds.textContent=mode==='task'?`Designed range: ${fmt(range[0],3)} to ${fmt(range[1],3)}.`:`Score range: ${fmt(range[0],3)} to ${fmt(range[1],3)}. Training range: ${fmt(ranges[i][0],3)} to ${fmt(ranges[i][1],3)}.`;control.input.parentElement.append(bounds);return control;});}
  const rms=(q,a)=>Math.sqrt(q.reduce((s,v,i)=>s+(v-a[i])**2,0)/14)/rad;
- function update(){let report='';if(mode==='task'){const args=M.encodeTaskCoordinates(...values),result=M.solveGrasp({...args,initialQ:p.q});if(result.ok){p.q=result.q;p.ball=args.ballPose;draw(p,{trails});report='Reach and Present are hand-designed. The fourteen joints are solved with IK, not learned from data.';}else{draw(p,{ghost:args.ballPose,trails});report='Task target not accepted: '+result.reason+'. Last valid pose retained.';}}else {const raw=M.decodePCA(values,pca),projection=M.projectDecodedConfiguration(raw),rebuilt=projection.ok?projection.ballPose:M.ballPoseFromConfiguration(raw);if(target){p.q=[...target.q];p.ball=target.ballPose;draw(p,{trails,ghost:rebuilt});}else if(projection.ok){p.q=projection.q;p.ball=projection.ballPose;draw(p,{trails});}else {draw(p,{trails,ghost:rebuilt});}report=`Fitted to ${F.demonstrations.train.length} synthetic poses: two components explain ${fmt(scores.holdout.explainedVariance*100,3)}% of their variance. Held-out poses come back within ${fmt(scores.holdout.rmsDeg,3)}° RMS per joint, ${fmt(scores.holdoutProjected.rmsDeg,3)}° after projection onto the grasp.`;if(!projection.ok&&!target)report+='\nProjection failed: last valid pose retained; dashed ball is the invalid decoded target.';if(target)report+=`\n${target===F.outsideSkill?'outside the skill dataset':'held-out demonstration'}: the robot shows the original pose. Its two fitted coordinates rebuild it to within ${fmt(rms(raw,target.q),3)}° RMS per joint${projection.ok?`, ${fmt(rms(projection.q,target.q),3)}° after projection`:''}; the dashed ball is where the rebuilt pose holds the ball. Press the button again to go back.`;}
- p.status.textContent=report;figure.setPose(p.q,mode==='task');demo.setAttribute('aria-pressed',String(target===F.demonstrations.holdout[0]));out.setAttribute('aria-pressed',String(target===F.outsideSkill));}
+ function update(){
+  let report='', comparison=null;
+  if(mode==='task'){
+   const args=M.encodeTaskCoordinates(...values),result=M.solveGrasp({...args,initialQ:p.q});
+   if(result.ok){
+    p.q=result.q;p.ball=args.ballPose;draw(p,{trails});
+    report='Reach and Present are hand-designed. The fourteen joints are solved with IK, not learned from data.';
+   }else{
+    draw(p,{ghost:args.ballPose,trails});
+    report='Task target not accepted: '+result.reason+'. Last valid pose retained.';
+   }
+  }else{
+   const raw=M.decodePCA(values,pca),projection=M.projectDecodedConfiguration(raw);
+   if(target){
+    p.q=[...target.q];p.ball=target.ballPose;
+    comparison=projection.ok?projection.ballPose:null;
+    draw(p,{trails,ghost:comparison});
+   }else if(projection.ok){
+    p.q=projection.q;p.ball=projection.ballPose;draw(p,{trails});
+   }else{
+    draw(p,{trails,ghost:M.ballPoseFromConfiguration(raw)});
+   }
+   report=`Fitted to ${F.demonstrations.train.length} synthetic poses. Two components explain ${fmt(scores.holdout.explainedVariance*100,3)}% of their variance. Held-out poses come back within ${fmt(scores.holdout.rmsDeg,3)}° RMS per joint, ${fmt(scores.holdoutProjected.rmsDeg,3)}° after projection onto the grasp.`;
+   if(!projection.ok)report+=target?'\nThe grip could not be restored. Only the original pose is shown.':'\nProjection failed. The last valid pose is retained and the dashed ball is the invalid decoded target.';
+   if(target&&projection.ok){
+    const kind=target===F.outsideSkill?'Sideways reach':'Held-out handoff';
+    report=`${kind}. The robot shows the original pose and the dashed ball shows the reconstruction. Press the same button again to go back.\n${report}\nThis pose has ${fmt(rms(raw,target.q),3)}° RMS error per joint before the grip correction and ${fmt(rms(projection.q,target.q),3)}° after it.`;
+   }
+  }
+  p.status.textContent=compare(target?.ballPose,comparison)+report;
+  figure.setPose(p.q,mode==='task');
+  demo.setAttribute('aria-pressed',String(target===F.demonstrations.holdout[0]));
+  out.setAttribute('aria-pressed',String(target===F.outsideSkill));
+ }
  function reset(){mode='task';selector.value=mode;target=null;before=null;values=[0,0];p.q=[...F.canonical.q];configure();figure.reset();update();}
  $('[data-reset]',p.root).onclick=reset;reset();}
 [setupFree,setupGrasp,setupLandscape,setupSkill].forEach((setup,i)=>{const p=panels[i];try{setup();p.canvas.hidden=false;$('.static-rig',p.root).hidden=true;$('.static-caption',p.root).hidden=true;$('[data-reset]',p.root).disabled=false;}catch(error){p.root.classList?.add('failed');p.canvas.hidden=true;$('.static-rig',p.root).hidden=false;const caption=$('.static-caption',p.root);if(caption)caption.hidden=false;p.root.querySelectorAll('input,button,select').forEach(control=>control.disabled=true);p.status.textContent='Interactive panel unavailable. The static diagram and explanation remain readable.';console.error(error);}});
