@@ -30,13 +30,24 @@ function jointControls(p,prefix,onChange){const groups=['Left arm · 7 joints','
 function setupFree(){const p=panels[0];besideScene(p);p.q=[...M.RIG.initialQ];
  p.boxed=true;
  const update=()=>{draw(p);p.status.textContent='';};const controls=jointControls(p,'joint',update);const reset=()=>{p.q=[...M.RIG.initialQ];controls.forEach((s,i)=>s.set(deg(p.q[i])));update();};$('[data-reset]',p.root).onclick=reset;reset();}
+// One invisible sizing copy reserves the longest feedback in the same font
+// and column as the live message. No pose or resize handler measures the DOM.
+function reserveText(node, longest) {
+  node.dataset.reserve = longest;
+  const live = document.createElement('span');
+  node.replaceChildren(live);
+  return live;
+}
 function setupGrasp(){const p=panels[1],t=toolbar(p.controls);let locked=true;let values=[0,.43,1.2,0,0,0,0,0];const free=document.createElement('div');free.className='controls';free.hidden=true;p.controls.after(free);besideScene(p);const proxy={...p,controls:free};
  // While the grasp holds, eight numbers produce the fourteen: six for the ball's pose and one elbow preference per arm.
  // Written as q = g(…): the fourteen joint angles are produced from these eight by the grasp solver.
  p.fewer=()=>locked?{symbol:'q',fn:'g',heads:['x','y','z','roll','pitch','yaw','L elbow','R elbow'],values:values.map((v,i)=>fixed(v,i<3?3:0))}:null;
+ const discontinuity='discontinuous joint change; reset to the canonical example before trying a smaller movement';
+ const rejected=reason=>`Target not accepted: ${reason}. The last valid pose is kept, and the dashed ball marks the requested target.`;
+ p.status=reserveText(p.status,rejected(discontinuity));
  const freeControls=jointControls(proxy,'released',()=>{p.q=[...proxy.q];draw(p);p.status.textContent='Released: independent joint control. The ball stays where it was; no rigid grasp is enforced.';});
  const mode=button(t,'Release grasp',()=>{locked=!locked;mode.textContent=locked?'Release grasp':'Reset to canonical grasp';free.hidden=locked;unreachable.disabled=!locked;controls.forEach(s=>s.input.disabled=!locked);if(locked)reset();else {proxy.q=[...p.q];freeControls.forEach((s,i)=>s.set(deg(p.q[i])));draw(p);p.status.textContent='Released: fourteen independent joints below. Ball no longer attached. Reset to canonical grasp loads a known valid example; it does not simulate a grasping transition.';}});
- const update=()=>{if(!locked)return;const target=M.poseFromCoordinates(...values.slice(0,3),...values.slice(3,6).map(x=>x*rad));const result=M.solveGrasp({ballPose:target,leftPosture:values[6]*rad,rightPosture:values[7]*rad,initialQ:p.q});if(result.ok&&!result.discontinuous){p.q=result.q;p.ball=target;p.status.textContent='Grasp held. These eight numbers set all fourteen joint angles.';draw(p);}else {p.status.textContent=`Target not accepted: ${result.discontinuous?'discontinuous joint change; reset to the canonical example before trying a smaller movement':result.reason}. The last valid pose is kept, and the dashed ball marks the requested target.`;draw(p,{ghost:target});}};
+ const update=()=>{if(!locked)return;const target=M.poseFromCoordinates(...values.slice(0,3),...values.slice(3,6).map(x=>x*rad));const result=M.solveGrasp({ballPose:target,leftPosture:values[6]*rad,rightPosture:values[7]*rad,initialQ:p.q});if(result.ok&&!result.discontinuous){p.q=result.q;p.ball=target;p.status.textContent='Grasp held. These eight numbers set all fourteen joint angles.';draw(p);}else {p.status.textContent=rejected(result.discontinuous?discontinuity:result.reason);draw(p,{ghost:target});}};
  const specs=[['Ball x',-.3,.3,.005,' m'],['Ball forward y',.2,.85,.005,' m'],['Ball height z',.85,1.55,.005,' m'],['Ball roll',-35,35,1,'°'],['Ball pitch',-35,35,1,'°'],['Ball yaw',-35,35,1,'°'],['Left elbow preference',-30,30,1,'°'],['Right elbow preference',-30,30,1,'°']];const controls=specs.map(([name,min,max,step,unit],i)=>slider(p.controls,'grasp-'+i,name,min,max,step,values[i],v=>{values[i]=v;update();},unit));
  const unreachable=button(t,'Try unreachable target',()=>{if(!locked)return;values[1]=.85;controls[1].set(.85);update();});
  function reset(){locked=true;free.hidden=true;unreachable.disabled=false;mode.textContent='Release grasp';values=[0,.43,1.2,0,0,0,0,0];p.q=[...F.canonical.q];p.ball=structuredClone(M.RIG.canonicalBallPose);controls.forEach((s,i)=>{s.set(values[i]);s.input.disabled=false;});update();}
@@ -50,6 +61,10 @@ function setupLandscape(){const p=panels[2],grid=F.landscape,{top,side}=sideBySi
  const y=slider(p.controls,'goal-y','Goal forward-grid column',0,grid.width-1,1,start%grid.width,v=>{goal=Math.floor(goal/grid.width)*grid.width+v;update();});const z=slider(p.controls,'goal-z','Goal height-grid row',0,grid.height-1,1,Math.floor(start/grid.width),v=>{goal=v*grid.width+goal%grid.width;update();});
  const legend=document.createElement('p');legend.className='map-legend';legend.textContent='S = start · G = goal · dashed = shortest route · solid = cheapest route. Point at a route to see the robot at that step; click the ground to move the goal.';
  const explain=document.createElement('details');explain.className='field-notes';explain.innerHTML='<summary>How the costs and routes are calculated</summary><p class="small">The slice varies the ball’s forward distance and height; its sideways position, its orientation and both elbow preferences are fixed. Torque is quasistatic JᵀF with the ball’s weight split equally between the hands, and leaves out arm weight, contact moments and dynamics. The limit index is the largest normalized distance of any joint from the centre of its range. The clearance penalty is 1/(1 + clearance/0.05 m), using capsule stand-ins for the arms and torso. A route moves between neighbouring samples in four directions. The shortest route counts only metres; the cheapest counts metres × (1 + 4 × mean field / largest valid field).</p>';p.controls.append(legend,explain);
+ const invalidGoal='no valid pose, so the last valid robot is shown';
+ const goalText=(name,value,min,max)=>`${name} at the goal: ${value}. Across the slice it runs from ${min} to ${max}.\n`;
+ const routeText=(shortM,shortCost,cheapM,cheapCost,same)=>`Shortest route: ${shortM} m, cost ${shortCost}. Cheapest route: ${cheapM} m, cost ${cheapCost}.${same?' Both planners found the same route.':''}`;
+ p.status=reserveText(p.status,goalText(fields.torque[0],invalidGoal,'0.000','00.000')+routeText('0.000','0.000','0.000','0.000',true));
  function routeCost(path){const max=Math.max(...grid.cells.filter(c=>c.valid).map(c=>c.costs[field]));return path.slice(1).reduce((s,v,i)=>{const a=grid.cells[path[i]],b=grid.cells[v];return s+Math.hypot(...a.ballPose.position.map((n,j)=>n-b.ballPose.position[j]))*(1+4*(a.costs[field]+b.costs[field])/(2*max));},0);}
  // The robot stands at the goal, or at the step of a route being pointed at.
  function show(){const cell=grid.cells[inspect??goal];if(cell.valid){p.q=cell.q;p.ball=cell.ballPose;draw(p);}else draw(p,{ghost:cell.ballPose});}
@@ -57,9 +72,10 @@ function setupLandscape(){const p=panels[2],grid=F.landscape,{top,side}=sideBySi
  const shortest=M.planGridPath(grid,start,goal,{field,shortest:true}),optimal=M.planGridPath(grid,start,goal,{field,weight:4});
  figure.set({mesh,start,goal,routes:[[shortest,true],[optimal,false]].filter(([route])=>route.ok).map(([route,dashed])=>({path:route.path,dashed})),labels:[`ball forward ${fmt(grid.axes.y[0])} to ${fmt(grid.axes.y.at(-1))} m`,`ball height ${fmt(grid.axes.z[0])} to ${fmt(grid.axes.z.at(-1))} m`]});
  inspect=null;show();const cell=grid.cells[goal];
- p.status.textContent=`${fields[field][0]} at the goal: ${cell.valid?fmt(cell.costs[field],3)+' '+unit:'no valid pose, so the last valid robot is shown'}. Across the slice it runs from ${fmt(mesh.min,3)} to ${fmt(mesh.max,3)}.\n`+(optimal.ok?`Shortest route: ${fmt(shortest.distanceM,3)} m, cost ${fmt(routeCost(shortest.path),3)}. Cheapest route: ${fmt(optimal.distanceM,3)} m, cost ${fmt(optimal.cost,3)}.${sameRoute(shortest,optimal)?' Both planners found the same route.':''}`:`No route to this goal: ${optimal.reason}.`);}
+ p.status.textContent=goalText(fields[field][0],cell.valid?fmt(cell.costs[field],3)+' '+unit:invalidGoal,fmt(mesh.min,3),fmt(mesh.max,3))+(optimal.ok?routeText(fmt(shortest.distanceM,3),fmt(routeCost(shortest.path),3),fmt(optimal.distanceM,3),fmt(optimal.cost,3),sameRoute(shortest,optimal)):`No route to this goal: ${optimal.reason}.`);}
  function reset(){field='torque';selector.value=field;goal=grid.goal;y.set(goal%grid.width);z.set(Math.floor(goal/grid.width));figure.reset();update();}
  $('[data-reset]',p.root).onclick=reset;reset();}
+const separationText=distance=>'Ball centres ' + distance + ' apart after correcting the grip. ';
 // The drawing is a side view with the line between centres drawn horizontally. Use the
 // full 3D separation, independent of foreshortening in the robot's camera.
 function ballComparison(scene) {
@@ -87,7 +103,7 @@ function ballComparison(scene) {
         </g>
       </svg>
       <span class="original">Original</span><span class="rebuilt">Rebuilt</span>`;
-    return 'Ball centres ' + distance + ' apart after correcting the grip. ';
+    return separationText(distance);
   };
 }
 function setupSkill(){const p=panels[3],{top,side}=sideBySide(p),t=toolbar(top);let mode='task',values=[0,0],target=null;const pca=F.pca;
@@ -110,6 +126,10 @@ function setupSkill(){const p=panels[3],{top,side}=sideBySide(p),t=toolbar(top);
  const trails=[];for(const group of [...new Set(F.demonstrations.train.map(s=>s.trajectory))].slice(0,5))trails.push(F.demonstrations.train.filter(s=>s.trajectory===group).map(s=>s.ballPose.position));
  function configure(){holder.replaceChildren();controls=[0,1].map(i=>{const range=mode==='task'?[-1,1]:[Math.min(ranges[i][0],values[i]),Math.max(ranges[i][1],values[i])];const control=slider(holder,'skill-'+i,mode==='task'?['Reach','Present'][i]:['PC1','PC2'][i],range[0],range[1],.001,values[i],v=>{values[i]=v;target=null;update();});const bounds=document.createElement('p');bounds.className='small skill-range';bounds.textContent=mode==='task'?`Designed range: ${fmt(range[0],3)} to ${fmt(range[1],3)}.`:`Score range: ${fmt(range[0],3)} to ${fmt(range[1],3)}. Training range: ${fmt(ranges[i][0],3)} to ${fmt(ranges[i][1],3)}.`;control.input.parentElement.append(bounds);return control;});}
  const rms=(q,a)=>Math.sqrt(q.reduce((s,v,i)=>s+(v-a[i])**2,0)/14)/rad;
+ const fitted=`PCA fitted to ${F.demonstrations.train.length} synthetic poses. Two components explain ${fmt(scores.holdout.explainedVariance*100,3)}% of their variance. Held-out poses come back within ${fmt(scores.holdout.rmsDeg,3)}° RMS per joint, ${fmt(scores.holdoutProjected.rmsDeg,3)}° after projection onto the grasp.`;
+ const exampleText=(kind,before,after)=>`${kind}. The robot shows the original pose and the dashed ball shows the reconstruction. Press the same button again to go back.\nThis pose has ${before}° RMS error per joint before the grip correction and ${after}° after it.`;
+ const summary=message=>message?message+'\n'+fitted:fitted;
+ p.status=reserveText(p.status,summary(separationText('00.0 mm')+exampleText('Held-out handoff','0.000','0.000')));
  function update(){
   let report='', comparison=null;
   if(mode==='task'){
@@ -132,14 +152,13 @@ function setupSkill(){const p=panels[3],{top,side}=sideBySide(p),t=toolbar(top);
    }else{
     draw(p,{trails,ghost:M.ballPoseFromConfiguration(raw)});
    }
-   report=`Fitted to ${F.demonstrations.train.length} synthetic poses. Two components explain ${fmt(scores.holdout.explainedVariance*100,3)}% of their variance. Held-out poses come back within ${fmt(scores.holdout.rmsDeg,3)}° RMS per joint, ${fmt(scores.holdoutProjected.rmsDeg,3)}° after projection onto the grasp.`;
-   if(!projection.ok)report+=target?'\nThe grip could not be restored. Only the original pose is shown.':'\nProjection failed. The last valid pose is retained and the dashed ball is the invalid decoded target.';
+   if(!projection.ok)report=target?'The grip could not be restored. Only the original pose is shown.':'Projection failed. The last valid pose is retained and the dashed ball is the invalid decoded target.';
    if(target&&projection.ok){
     const kind=target===F.outsideSkill?'Sideways reach':'Held-out handoff';
-    report=`${kind}. The robot shows the original pose and the dashed ball shows the reconstruction. Press the same button again to go back.\n${report}\nThis pose has ${fmt(rms(raw,target.q),3)}° RMS error per joint before the grip correction and ${fmt(rms(projection.q,target.q),3)}° after it.`;
+    report=exampleText(kind,fmt(rms(raw,target.q),3),fmt(rms(projection.q,target.q),3));
    }
   }
-  p.status.textContent=compare(target?.ballPose,comparison)+report;
+  p.status.textContent=summary(compare(target?.ballPose,comparison)+report);
   figure.setPose(p.q,mode==='task');
   demo.setAttribute('aria-pressed',String(target===F.demonstrations.holdout[0]));
   out.setAttribute('aria-pressed',String(target===F.outsideSkill));

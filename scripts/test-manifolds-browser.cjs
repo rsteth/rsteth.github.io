@@ -1,5 +1,58 @@
 // Optional local Chromium acceptance smoke test. Requires Playwright and Chromium.
 const {chromium}=require('playwright');
+// Measure document coordinates because scroll anchoring can mask a jump on screen.
+// Releasing the grasp deliberately reveals another bank of controls. Check each
+// bank independently, including its first change after the switch.
+function poseLayoutShifts() {
+  const shifts = [];
+  function bounds(root) {
+    const next = root.nextElementSibling || root.parentElement.nextElementSibling;
+    const parts = root.querySelectorAll('.scene canvas, .lora-drawing, .thread-stage, input[type=range], figcaption');
+    return [root, ...parts, next].filter(el => el?.getClientRects().length).map(el => {
+      const r = el.getBoundingClientRect();
+      return [r.left + scrollX, r.top + scrollY, r.width, r.height];
+    });
+  }
+  for (const panel of document.querySelectorAll('#sheet-figure, #lora-figure, .exhibit[id^="panel-"]')) {
+    const reset = panel.querySelector('[data-reset]');
+    function check(action, change) {
+      const before = bounds(panel);
+      change();
+      const after = bounds(panel);
+      const index = before.findIndex((box, i) => box.some((v, j) => v !== after[i]?.[j]));
+      if (index !== -1 || before.length !== after.length) {
+        shifts.push({panel: panel.id, action, index, before:before[index], after:after[index]});
+      }
+    }
+    function sweep() {
+      for (const slider of panel.querySelectorAll('input[type=range]:enabled')) {
+        if (!slider.getClientRects().length) continue;
+        for (const value of [slider.min, 0, slider.max, slider.value]) {
+          check(slider.id + ' = ' + value, () => {
+            slider.value = value;
+            slider.dispatchEvent(new Event('input', {bubbles:true}));
+          });
+        }
+      }
+    }
+    sweep();
+    reset?.click();
+    if (panel.id === 'panel-1') {
+      panel.querySelector('.toolbar button').click();
+      sweep();
+      reset.click();
+    }
+    if (panel.id === 'panel-3') {
+      for (const button of panel.querySelectorAll('.handoff-examples button')) {
+        check(button.textContent, () => button.click());
+      }
+      sweep();
+      check('reset', () => reset.click());
+    }
+  }
+  return shifts;
+}
+
 const assert=require('node:assert/strict');const fs=require('node:fs');
 (async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});const dir=process.env.MANIFOLDS_SCREENSHOTS||'/tmp/manifolds-qa';fs.mkdirSync(dir,{recursive:true});const base=process.env.MANIFOLDS_URL||'http://127.0.0.1:8765/learning-machines/manifolds/';const errors=[];
 for(const width of [320,375,768,1440]){const page=await browser.newPage({viewport:{width,height:900}});page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});await page.goto(base);await page.waitForSelector('#skill-1');await page.waitForTimeout(100);assert.equal(await page.locator('.scene canvas:visible').count(),4);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+width);assert.ok(await page.locator('#panel-2 canvas.terrain-figure').isVisible());assert.ok(await page.locator('#sheet-figure canvas').isVisible());await page.screenshot({path:`${dir}/full-${width}.png`,fullPage:true});if(width===1440){
@@ -53,6 +106,8 @@ for(const width of [320,375,768,1440]){const page=await browser.newPage({viewpor
  // All controls remain operable after per-panel reset, with separate state.
  for(let i=0;i<4;i++)await page.locator('[data-reset="'+i+'"]').click();assert.equal(await page.locator('#skill-mode').inputValue(),'task');}
  if(width===375){for(let i=0;i<4;i++)await page.locator('#panel-'+i).screenshot({path:`${dir}/panel-${i}-mobile.png`});}
+ await page.evaluate(() => document.fonts.ready.then(() => true));
+ assert.deepEqual(await page.evaluate(poseLayoutShifts), [], 'a pose shifted the page at '+width+'px');
  await page.close();}
 const reduced=await browser.newPage({reducedMotion:'reduce',viewport:{width:375,height:900}});await reduced.goto(base);await reduced.waitForSelector('#skill-1');assert.ok(await reduced.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches));assert.equal(await reduced.locator('.scene canvas:visible').count(),4);await reduced.screenshot({path:`${dir}/reduced-motion.png`,fullPage:true});await reduced.close();
-const nojs=await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:900}});await nojs.goto(base);assert.equal(await nojs.locator('.static-rig:visible').count(),4);assert.equal(await nojs.locator('.static-caption:visible').count(),4);assert.ok((await nojs.locator('[data-static-caption="2"]').innerText()).includes('forward y'));assert.ok(await nojs.locator('.static-caption').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=13));assert.ok(await nojs.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await nojs.screenshot({path:`dir/nojs.png`.replace('dir',dir),fullPage:true});await nojs.close();await browser.close();assert.deepEqual(errors,[]);console.log('PASS: Chromium widths 320/375/768/1440, no overflow, 14 FK sliders, eight grasp controls/unreachable/release/reset, map fields/goals, PCA/holdout/outside family, keyboard, independent resets, no-JS fallbacks; captures '+dir);})().catch(e=>{console.error(e);process.exitCode=1;});
+const nojs=await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:900}});await nojs.goto(base);assert.equal(await nojs.locator('.static-rig:visible').count(),4);assert.equal(await nojs.locator('.static-caption:visible').count(),4);assert.ok((await nojs.locator('[data-static-caption="2"]').innerText()).includes('forward y'));assert.ok(await nojs.locator('.static-caption').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=13));assert.ok(await nojs.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await nojs.screenshot({path:`dir/nojs.png`.replace('dir',dir),fullPage:true});await nojs.close();await browser.close();assert.deepEqual(errors,[]);console.log('PASS: Chromium widths 320/375/768/1440, no overflow or pose-dependent layout shifts, 14 FK sliders, eight grasp controls/unreachable/release/reset, map fields/goals, PCA/holdout/outside family, keyboard, independent resets, no-JS fallbacks; captures '+dir);})().catch(e=>{console.error(e);process.exitCode=1;});
