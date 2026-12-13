@@ -39,7 +39,7 @@ Seven pieces so far. To produce the next one, the last piece listens to the six 
   </div>
   <nav class="study-nav" aria-label="Sections"><a href="#growth-heading">01 / a growing context</a><a href="#layers-heading">02 / inside the stack</a><a href="#toy-heading">03 / keeping details</a></nav>
   <div class="opening">
-    <p>In <a href="../tokens/">lesson one</a>, the last piece listened to the card of every earlier piece. That only works if those cards are still there.</p>
+    <p>Suppose a cat sits on the mat and later on the bed. If I ask where it sat last, you need only the latest place. If I ask where it sat first, that same answer won’t do. You can try both questions in fig. 04. In <a href="../tokens/">lesson one</a>, the last piece could listen to every earlier card because we’d kept them all. What happens if we keep a summary instead?</p>
   <noscript>
     <p>Enable JavaScript to explore the controls. The explanations and sources below remain readable without it.</p>
   </noscript>
@@ -47,8 +47,8 @@ Seven pieces so far. To produce the next one, the last piece listens to the six 
   <section aria-labelledby="growth-heading">
     <p class="eyebrow">01 / a growing context</p>
     <h2 id="growth-heading">More to read. More to keep?</h2>
-    <p>During cached decoding, full-attention layers retain keys and values for earlier tokens. Recurrent layers update a bounded state.</p>
-    <p>In lesson one’s terms, a key is how well a card matches a listener, and a value is what the card offers. Keeping both for every piece is keeping every card on the table. A recurrent layer folds each piece into one running summary and puts the card away.</p>
+    <p>A full-attention layer keeps a card for each earlier piece. Each card has a key the listener compares with its own query, and a value it can draw on.</p>
+    <p>A recurrent layer updates a running summary instead. The story gets longer. The contents change, but the space they take up stays the same. In fig. 02, we give each layer the same amount of room at 1,024 tokens to show how the two kinds of memory grow, not how much GPU memory they use.</p>
     <figure class="visual-panel study-figure">
       <p class="eyebrow">fig. 02 / more to read, more to keep</p>
       <label for="context">Context length <output id="tokens" for="context">16,384 tokens</output></label><input disabled id="context" type="range" min="1024" max="262144" step="1024" value="16384" aria-describedby="growth-note">
@@ -155,7 +155,7 @@ A = full attention · G = original GDN · C = converted to GDN · D = original G
 Deterministic teaching illustration. This summary is deliberately lossy.
 </figcaption>
     </figure>
-    <p>A summary has limited room, like the six numbers that held eight notes in lesson one. Fold enough pieces into it and something gets written over.</p>
+    <p>Ask where the cat sat last and both give you the bed. Change one word, <em>last</em> to <em>first</em>, and only the record can tell you. How much do you need to keep? It depends what you’ll be asked. We chose what this summary forgets; a real recurrent layer learns how to update its state. Here the update happens as each new token arrives. In <a href="../loops-and-chains/">Loops and Chains</a>, we’ll see a different kind of recurrence: the model runs the same layer again before it writes its next token.</p>
   </section>
   <details>
     <summary>Sources, assumptions &amp; limits</summary>
