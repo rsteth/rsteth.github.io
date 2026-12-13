@@ -21,7 +21,6 @@
   <link rel="stylesheet" href="../../learning-machines/learning.css">
   <link rel="stylesheet" href="vectors.css">
   <link rel="stylesheet" href="atlas.css">
-  <link rel="stylesheet" href="atlas-geometry.css">
 </head>
 <body class="learning-study vectors-study">
 <main class="container learning-page">
@@ -309,59 +308,6 @@ Change which layers receive the program. Every other layer gets the same fixed a
 </figcaption>
 </figure>
     <p>The layers surprised us, we predicted the middle ones would matter most but it was actually the top third: the plain library-fitted Anji used only there, with a blank average cache in the rest, scored 145 with no training at all. The middle scored 92, and the bottom 45, which made Qwen's predictions worse than no message did. Our best guess is that the translated low layers are mostly noise that the rest of the network then has to work around. We found this on the same 280 tasks, and the library data we used for choosing gave no hint of it, so it needs fresh tasks before we’d rely on it. Others have found that a subset of layers can be enough. <a href="https://arxiv.org/abs/2510.03346">One group</a> reports that sharing the cache from as few as 30% of the layers, between two instances of one model, came close to giving one model all the input.</p>
-    <p>If two programs sit close together inside one model, are they still neighbours after we translate them?</p>
-<figure class="visual-panel study-figure atlas-geometry" id="atlas-geometry" aria-labelledby="atlas-geometry-title">
-  <p class="eyebrow" id="atlas-geometry-title">fig. 05 / what survives translation?</p>
-  <div class="ag-instrument">
-    <p class="ag-status" aria-live="polite">The geometry needs a verified local capture. The retrieval results above do not depend on this figure.</p>
-    <div class="ag-ready" hidden>
-      <div class="ag-controls">
-        <label>Qwen depth <input data-ag="depth" type="range" min="0" max="27" value="19"></label>
-        <output data-ag="depth-label"></output>
-        <label>Program <select data-ag="program"></select></label>
-        <label>Points <select data-ag="color"><option value="neighbors">Neighbors</option><option value="outcome">Retrieval outcome</option></select></label>
-        <label class="ag-space-control">View <select data-ag="space"><option value="0">SmolLM2</option><option value="1">Anji</option><option value="2">Native Qwen</option></select></label>
-      </div>
-      <div class="ag-controls ag-camera" aria-label="Shared camera controls">
-        <button type="button" data-ag="left" aria-label="Rotate left">←</button>
-        <button type="button" data-ag="up" aria-label="Rotate up">↑</button>
-        <button type="button" data-ag="down" aria-label="Rotate down">↓</button>
-        <button type="button" data-ag="right" aria-label="Rotate right">→</button>
-        <button type="button" data-ag="out" aria-label="Zoom out">−</button>
-        <button type="button" data-ag="in" aria-label="Zoom in">+</button>
-        <button type="button" data-ag="flat" aria-pressed="false">2D</button>
-        <button type="button" data-ag="reset">Reset view</button>
-      </div>
-      <p class="ag-setting" data-ag="setting"></p>
-      <div class="ag-panes">
-        <section class="ag-pane" data-space="0">
-          <h3>SmolLM2</h3><p>What the sender kept</p>
-          <svg class="ag-deck" viewBox="0 0 200 77" aria-hidden="true" focusable="false"></svg>
-          <canvas aria-hidden="true"></canvas><p data-ag="fidelity-0"></p>
-        </section>
-        <section class="ag-pane" data-space="1">
-          <h3>Anji</h3><p>What the translation predicts</p>
-          <svg class="ag-deck" viewBox="0 0 200 77" aria-hidden="true" focusable="false"></svg>
-          <canvas aria-hidden="true"></canvas><p data-ag="fidelity-1"></p>
-        </section>
-        <section class="ag-pane" data-space="2">
-          <h3>Native Qwen</h3><p>What Qwen keeps when it reads the code</p>
-          <svg class="ag-deck" viewBox="0 0 200 77" aria-hidden="true" focusable="false"></svg>
-          <canvas aria-hidden="true"></canvas><p data-ag="fidelity-2"></p>
-        </section>
-      </div>
-      <div class="ag-evidence">
-        <div class="ag-counts" data-ag="counts" aria-live="polite"></div>
-        <p data-ag="baseline"></p>
-        <div class="ag-lists" data-ag="lists"></div>
-        <p><a href="#atlas-bands" data-ag="ranking">See this task’s ranking in fig. 04</a></p>
-      </div>
-    </div>
-  </div>
-  <figcaption>
-Each point is one program. We drew three dimensions of a much larger space. The neighbour counts use all the dimensions. Native Qwen shows what Qwen keeps when it reads the program itself, before it scores the task.
-</figcaption>
-</figure>
     <p>Soft tokens at the input didn’t work, and a control explains at least part of that. Qwen’s own input embeddings, averaged down to eight vectors and not translated at all, got only 59. Averaging is the problem again. Methods like Soft Thinking, which comes up in section 5, place one vector per position and don’t average across positions. We didn’t try that here.</p>
   </section>
   <section aria-labelledby="one-model-feeding-itself">
@@ -474,7 +420,7 @@ Each point is one program. We drew three dimensions of a much larger space. The 
     <p>The 280 fresh tasks share none with the first 48 or with the 96 programs used to refit Anji. They have now been scored in four experiments; nothing was fitted or chosen on them, and each experiment first had to reproduce the earlier scores exactly. For the interference, timing, looser-translation and two-candidate experiments the design and predictions were written down before the test data was scored.</p>
     <p>Added afterwards, and so weaker evidence: the check that separated calibration text from penalty, the summary-plus-cache comparisons, the top-layers finding, the comparisons between the trained Anji and the summaries and Qwen’s own squeezed cache, and the two longer adapter runs.</p>
     <p>Timings are medians per program from one run with nothing else on the machine, and exclude any network or serialization. The trained Anji ran for a few hundred steps on one seed. The trained prompts ran for 400 steps on one seed and hold about 37,000 trained numbers, or 137,000 in the version with a redrawing network. The redrawn packet was still improving on our development maps when it stopped, so we gave it 1,600 steps, a figure fixed before that run started, and then gave the plain blend the same. “Held out” means held out from our fitting, not necessarily unseen in the models’ original training. Figures quoted from other projects are their authors’ own.</p>
-    <p>Figures 02 and 04 replay the saved pilot and layer-band results. The stacks and playback are schematic. Only the pilot’s measured mean sender times set the English and vector playback durations. Figure 05 is a separate capture and projection, not an additional retrieval benchmark. An unverified capture is not drawn.</p>
+    <p>Figures 02 and 04 replay the saved pilot and layer-band results. The stacks and playback are schematic. Only the pilot’s measured mean sender times set the English and vector playback durations.</p>
     <p>The code, reports and per-case results are in <a href="https://github.com/rsteth/learning-machines/tree/d866918a8ffe4d26445b70c30955c98d6ed3ac5f/experiments/vectors">experiments/vectors</a> in the Learning Machines repository.</p>
     </div>
   </details>

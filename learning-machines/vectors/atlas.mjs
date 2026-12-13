@@ -1,7 +1,6 @@
 const bandsSpec = {all:[0,27],lower:[0,8],middle:[9,18],upper:[19,27]};
 const modes = {english:'English',vector:'Vectors',hybrid:'Both'};
 const NS = 'http://www.w3.org/2000/svg';
-const bus = new EventTarget();
 const $ = (p,s) => p.querySelector(s);
 const text = (p,s,value) => { $(p,s).textContent = value; };
 const opts = (sel, things) => sel.replaceChildren(...things.map(([id,name])=>new Option(name,id)));
@@ -194,32 +193,15 @@ function bands(root,data,mapping) {
    row(task.order.all[0],$(p,'[data-baseline]'),false);
    row(task.order[band][Number(shuffled)],$(p,'[data-current]'),shuffled);
  }
- function emit(){bus.dispatchEvent(new CustomEvent('atlas-selection',{detail:{id:task.id,band,shuffled,source:'bands'}}));}
- function setTask(id){const found=data.tasks.find(t=>t.id===Number(id));if(!found)return;task=found;paintTask();emit();}
- p.querySelectorAll('[data-band]').forEach(e=>e.onclick=()=>{band=e.dataset.band;bandUI();emit();});
+ function setTask(id){const found=data.tasks.find(t=>t.id===Number(id));if(!found)return;task=found;paintTask();}
+ p.querySelectorAll('[data-band]').forEach(e=>e.onclick=()=>{band=e.dataset.band;bandUI();});
  p.querySelectorAll('[data-jump]').forEach(e=>e.onclick=()=>setTask(e.dataset.jump));
- cases.onchange=()=>setTask(cases.value); sh.onchange=()=>{shuffled=sh.checked;bandUI();emit();};
- bus.addEventListener('atlas-selection',e=>{if(e.detail.source==='bands')return;const found=data.tasks.find(t=>t.id===Number(e.detail.id));if(found){task=found;paintTask();}});
+ cases.onchange=()=>setTask(cases.value); sh.onchange=()=>{shuffled=sh.checked;bandUI();};
  bandUI();
- return ()=>emit();
 }
-const pilotRoot=document.querySelector('#atlas-handoff'), bandRoot=document.querySelector('#atlas-bands'), geo=document.querySelector('#atlas-geometry');
+const pilotRoot=document.querySelector('#atlas-handoff'), bandRoot=document.querySelector('#atlas-bands');
 const pilotData=fetchJSON('atlas-pilot.json');
 pilotData.then(data=>{if(pilotRoot)pilot(pilotRoot,data);}).catch(e=>{if(pilotRoot)fail(pilotRoot,e);});
-Promise.all([pilotData,fetchJSON('atlas-bands.json')]).then(async ([hand,record])=>{
- const emit=bandRoot?bands(bandRoot,record,hand.senderLayers):null;
- if(geo){
-   let sentAtLeastOnce=false; let selection=null;
-   bus.addEventListener('atlas-selection',e=>{if(!sentAtLeastOnce)selection=e.detail;});
-   const ob=new IntersectionObserver(async ([v])=>{
-      if(!v.isIntersecting)return;ob.disconnect();
-      try{
-        const {initGeometry}=await import('./atlas-geometry.mjs');
-        await initGeometry(geo,bus,record);sentAtLeastOnce=true;
-        if(selection)bus.dispatchEvent(new CustomEvent('atlas-selection',{detail:selection}));
-        else emit?.();
-      }catch(e){fail(geo,e);}
-   },{rootMargin:'240px'});
-   ob.observe(geo);
- }
+Promise.all([pilotData,fetchJSON('atlas-bands.json')]).then(([hand,record])=>{
+ if(bandRoot) bands(bandRoot,record,hand.senderLayers);
 }).catch(e=>{if(bandRoot)fail(bandRoot,e);});
