@@ -71,17 +71,24 @@
 .say .loop{color:var(--loop)}.say .tok{color:var(--tok)}
 
 /* fig. 02: three ways to get more steps. */
-.ways{display:block;width:100%;max-width:640px;height:auto;margin:0 auto}
-.ways text{font:12px var(--font-mono);fill:var(--muted)}
-.ways .slab polygon{stroke-width:1}
-.ways .slab .l{fill-opacity:.55}.ways .slab .r{fill-opacity:.8}.ways .slab .t{fill-opacity:.28;stroke-width:1.2}
-.ways .stack polygon{fill:var(--ink);stroke:var(--ink)}
-.ways .loop polygon{fill:var(--loop);stroke:var(--loop)}
-.ways .tok polygon{fill:var(--tok);stroke:var(--tok)}
-.ways .loop-arrow{fill:none;stroke:var(--loop);stroke-width:2.5}
-.ways .loop-text{fill:var(--loop)}
-.ways .tok-box{fill:var(--tok-tint);stroke:var(--tok)}
-.ways .tok-text{font-size:13px;fill:var(--tok)}
+.ways-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 auto;max-width:840px}
+.ways-lane{--lane-ink:var(--ink);--lane-tint:var(--paper);display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:8px;text-align:center}
+.ways-looped{--lane-ink:var(--loop);--lane-tint:var(--loop-tint)}
+.ways-written{--lane-ink:var(--tok);--lane-tint:var(--tok-tint)}
+.ways-lane h3{font:500 18px/1.2 var(--font-heading);color:var(--lane-ink);margin:0}
+.ways-lane p{font:var(--type-label)/1.4 var(--font-mono);margin:0}
+.ways-input,.ways-answer{color:var(--muted)}
+.ways-lane code{color:var(--lane-ink)}
+.ways-mechanism{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;min-height:112px;width:100%;font:var(--type-label) var(--font-mono);color:var(--lane-ink);background:var(--lane-tint);border-radius:4px}
+.ways-stack-mark{display:grid;gap:2px;width:80px}
+.ways-stack-mark i,.ways-token-path i{display:block;border:1px solid var(--lane-ink);height:4px;border-radius:2px}
+.ways-loop-mark{width:min(100%,192px);height:auto;overflow:visible}
+.ways-loop-mark path,.ways-loop-mark rect{fill:none;stroke:currentColor;stroke-width:1.5px}
+.ways-loop-mark text{fill:currentColor;font:var(--type-label) var(--font-mono)}
+.ways-token-path{display:flex;align-items:center;gap:4px}
+.ways-token-path span{display:grid;gap:4px}
+.ways-token-path code{padding:4px 8px;border:1px solid var(--lane-ink);border-radius:4px}
+@media(max-width:640px){.ways-lanes{grid-template-columns:1fr;max-width:360px}.ways-mechanism{min-height:104px}}
 
 /* fig. 03: accuracy against chain length. A squarer drawing replaces the wide one on a phone. */
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
@@ -113,15 +120,28 @@
 .heat-scroll{overflow-x:auto}
 .heat-frame{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;row-gap:8px;margin-inline:auto}
 .heat-frame-loops{--heat-ticks:24px;min-width:300px;max-width:664px}
-.heat-frame-probe{--heat-ticks:64px;min-width:272px;max-width:544px}
+.heat-frame-probe{--heat-ticks:64px;min-width:280px;max-width:544px}
 .heat-axis{font:var(--type-label) var(--font-mono);color:var(--muted)}
 .heat-axis-x{grid-column:2;text-align:center;padding-inline-start:var(--heat-ticks)}
 .heat-axis-y{writing-mode:vertical-rl;rotate:180deg;align-self:center;justify-self:center;margin-bottom:16px;white-space:nowrap}
 
-.loops-grid{grid-template-columns:var(--heat-ticks) repeat(20,minmax(10px,1fr))}
-.loops-grid span.trained{box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--ink) calc((1 - var(--v)) * 100%),var(--paper))}   /* ink on a light cell, paper on a dark one */
+.loops-grid{position:relative;grid-template-columns:var(--heat-ticks) repeat(20,minmax(10px,1fr))}
 .loops-grid span[data-k]{cursor:crosshair}
-.probe-grid{grid-template-columns:var(--heat-ticks) repeat(10,minmax(16px,1fr))}
+.loops-grid .threshold{position:relative}
+.loops-grid .threshold::before{content:"";position:absolute;inset:0 -2px -2px 0;border-top:2px solid var(--paper);border-left:2px solid var(--paper);pointer-events:none}
+.loops-grid .trained-window{position:absolute;grid-area:6/2/14/14;inset:-2px;border:1px dashed var(--muted);pointer-events:none}
+.heat .example,.heat .probe-example{z-index:1;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px var(--paper)}
+.probe-grid{grid-template-columns:var(--heat-ticks) repeat(9,minmax(16px,1fr)) 4px minmax(16px,1fr)}
+.probe-grid .answer{grid-column:12}.probe-grid .h.answer{font-size:9px}
+.probe-grid .probe-row-key{color:var(--ink);font-weight:700}
+.heat-key{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 16px;margin:0 auto 12px;color:var(--muted);font:var(--type-label)/1.35 var(--font-mono)}
+.heat-key>span,.heat-scale{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.heat-key strong{color:var(--ink)}
+.heat-key i{width:12px;height:12px;display:inline-block;flex:none}
+.heat-key .key-threshold{border-top:2px solid var(--paper);border-left:2px solid var(--paper);background:var(--loop)}
+.heat-key .key-trained{border:1px dashed var(--muted)}
+.heat-key .key-example{border:1px solid var(--ink);box-shadow:inset 0 0 0 2px var(--paper);background:var(--loop)}
+.heat-scale i{width:48px;border:1px solid var(--line);background:linear-gradient(90deg,var(--paper),var(--loop))}
 .heat-say{font:var(--type-text)/1.6 var(--font-mono);min-height:1.6em;margin:8px 0 0;text-align:center}
 
 /* Section 3's readout and section 7's four cards. */
