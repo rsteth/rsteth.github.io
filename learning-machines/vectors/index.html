@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="../../learning-machines/design.css">
   <link rel="stylesheet" href="../../learning-machines/learning.css">
   <link rel="stylesheet" href="vectors.css">
+  <link rel="stylesheet" href="atlas.css">
+  <link rel="stylesheet" href="atlas-geometry.css">
 </head>
 <body class="learning-study vectors-study">
 <main class="container learning-page">
@@ -125,29 +127,12 @@ A message is a bottleneck: the sender squeezes what it holds into something narr
     <p>As a transformer reads, it keeps a key-value cache: a record of each earlier position that later positions look back at. <a href="https://stethem.com/learning-machines/attention-and-memory/">Article two</a> looks at what a model keeps there and how it grows. In principle a second model could be handed that cache and carry on as if it had read the text itself, however in practice two different models lay their numbers out differently, so the cache must be translated. Whether or not at the limit (given all the information available in the universe) models would converge on a single representation is an interesting question I would like to answer one day.</p>
     <p>Translation has been done with training. <a href="https://arxiv.org/abs/2510.03215">Cache-to-Cache</a>, by Tianyu Fu and colleagues, trains a projection between two models’ caches and learns which layers of the receiver to feed. <a href="https://github.com/Ayan-Bandyopadhyay/neuralese-swarms">Ayan Bandyopadhyay’s Neuralese Swarms</a> trains a translator and sends 64 cache slots per document. Its reported results depend on the task: close to English on parts of a code-retrieval benchmark, well behind English on Wikipedia retrieval and on writing code.</p>
     <p>We wanted to see how far this gets without training. SmolLM2 was our sender and Qwen our receiver. Between them we fitted a plain linear map, one per receiver layer, on 96 calibration passages that we generated from two templates, one of prose and one of code. That set of maps is Anji, the bridge.<sup><a href="#note-anji" aria-label="Note 1">1</a></sup> We squeezed each document into eight cache slots.</p>
-<figure class="visual-panel study-figure" aria-labelledby="flow-cap">
-<p class="eyebrow">fig. 02 / three ways to hand off a program</p>
-<div class="flow">
-<div class="node">
-<span>sender</span><strong>SmolLM2</strong><small>reads one candidate</small>
-</div>
-<div class="channels">
-<div class="words">
-<b>English</b><span>write a short summary</span>
-</div>
-<div class="vectors">
-<b>Vectors</b><span>translate the attention cache</span>
-</div>
-<div class="both">
-<b>Hybrid</b><span>send the summary and the cache</span>
-</div>
-</div>
-<div class="node">
-<span>receiver</span><strong>Qwen</strong><small>ranks the candidates</small>
-</div>
-</div>
-<figcaption id="flow-cap">
-The task and the eight candidates stay fixed. Only the message that gives Qwen its context changes.
+<figure id="atlas-handoff" class="visual-panel study-figure atlas" aria-labelledby="atlas-handoff-title">
+<p class="eyebrow" id="atlas-handoff-title">fig. 02 / three ways to hand off a program</p>
+<div class="atlas-fallback"><p>In the 48-task pilot, the English summary ranked the correct program first 27 times, the translated cache 8 times, and both together 12 times. On task 126 the correct program ranked first with either message alone and seventh with both.</p><p><a href="https://github.com/google-research/google-research/blob/431d68437ec3689c6e0b9b01c1b0c58e50acd57d/mbpp/sanitized-mbpp.json">Sanitized MBPP, Google Research</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Identifiers were normalized and docstrings removed.</p></div>
+<div class="atlas-interactive" hidden></div>
+<figcaption>
+Pick a candidate and switch the message it sends. The eight candidates stay in the same order. Play follows the recorded summary or the translated cache into Qwen.
 </figcaption>
 </figure>
     <p>For the task, Qwen gets a short description of a programming problem from the <a href="https://arxiv.org/abs/2108.07732">Mostly Basic Python Problems benchmark</a> and has to say which of eight candidate programs matches it. SmolLM2 reads each program and passes along a one-sentence English summary, the translated cache, or both. We renamed variables and functions to make matching on names less useful. Qwen ranks the candidates by how well each message predicts the task description.</p>
@@ -314,7 +299,69 @@ Right is more accurate and up is faster, hover over a mark for its numbers. The 
     </table>
     <p>Anji travels. Fitted on library code, having never seen a benchmark program, it found the right one 104 times in 280. That’s three times what guessing gives, and that fell to 28 when each candidate was dealt another candidate’s message. More calibration text helped. It didn’t quite catch the version fitted on the benchmark’s own programs, though 104 and 117 are too close to call on 280 tasks. Both sets are Python, so this only tests travel between kinds of code within one language.</p>
     <p>Training on what the receiver does with the message helped a lot. We took the library-fitted Anji and ran 300 steps of gradient descent through frozen Qwen, asking only that each function’s one-line description become more likely. The map keeps its shape, so the sender does no extra work. It got 146. That is ahead of SmolLM2’s 20-token summary (121), behind its 40-token one (168), and level with Qwen’s own cache squeezed into the same eight slots (152). A smaller, different model, translated, now does about as well as the receiver’s own states do through that squeeze. Neural-pairing reports the same order of operations paying off: its link starts from a ridge fit and then trains, and from a random start it learns the same game several times more slowly.</p>
+    <p>We expected the middle layers to matter most. Where would you send the message?</p>
+<figure id="atlas-bands" class="visual-panel study-figure atlas" aria-labelledby="atlas-bands-title">
+<p class="eyebrow" id="atlas-bands-title">fig. 04 / where should the message enter Qwen?</p>
+<div class="atlas-fallback"><p>On the same 280 tasks, the bridge got 104 right across all layers, 45 in the lower band, 92 in the middle and 145 in the upper band. Shuffling messages reduced those scores to 28, 30, 26 and 17. These are exploratory results, not an independent confirmation.</p></div>
+<div class="atlas-interactive" hidden></div>
+<figcaption>
+Change which layers receive the program. Every other layer gets the same fixed average cache. The marks compare each task with the original all-layer run.
+</figcaption>
+</figure>
     <p>The layers surprised us, we predicted the middle ones would matter most but it was actually the top third: the plain library-fitted Anji used only there, with a blank average cache in the rest, scored 145 with no training at all. The middle scored 92, and the bottom 45, which made Qwen's predictions worse than no message did. Our best guess is that the translated low layers are mostly noise that the rest of the network then has to work around. We found this on the same 280 tasks, and the library data we used for choosing gave no hint of it, so it needs fresh tasks before we’d rely on it. Others have found that a subset of layers can be enough. <a href="https://arxiv.org/abs/2510.03346">One group</a> reports that sharing the cache from as few as 30% of the layers, between two instances of one model, came close to giving one model all the input.</p>
+    <p>If two programs sit close together inside one model, are they still neighbours after we translate them?</p>
+<figure class="visual-panel study-figure atlas-geometry" id="atlas-geometry" aria-labelledby="atlas-geometry-title">
+  <p class="eyebrow" id="atlas-geometry-title">fig. 05 / what survives translation?</p>
+  <div class="ag-instrument">
+    <p class="ag-status" aria-live="polite">The geometry needs a verified local capture. The retrieval results above do not depend on this figure.</p>
+    <div class="ag-ready" hidden>
+      <div class="ag-controls">
+        <label>Qwen depth <input data-ag="depth" type="range" min="0" max="27" value="19"></label>
+        <output data-ag="depth-label"></output>
+        <label>Program <select data-ag="program"></select></label>
+        <label>Points <select data-ag="color"><option value="neighbors">Neighbors</option><option value="outcome">Retrieval outcome</option></select></label>
+        <label class="ag-space-control">View <select data-ag="space"><option value="0">SmolLM2</option><option value="1">Anji</option><option value="2">Native Qwen</option></select></label>
+      </div>
+      <div class="ag-controls ag-camera" aria-label="Shared camera controls">
+        <button type="button" data-ag="left" aria-label="Rotate left">←</button>
+        <button type="button" data-ag="up" aria-label="Rotate up">↑</button>
+        <button type="button" data-ag="down" aria-label="Rotate down">↓</button>
+        <button type="button" data-ag="right" aria-label="Rotate right">→</button>
+        <button type="button" data-ag="out" aria-label="Zoom out">−</button>
+        <button type="button" data-ag="in" aria-label="Zoom in">+</button>
+        <button type="button" data-ag="flat" aria-pressed="false">2D</button>
+        <button type="button" data-ag="reset">Reset view</button>
+      </div>
+      <p class="ag-setting" data-ag="setting"></p>
+      <div class="ag-panes">
+        <section class="ag-pane" data-space="0">
+          <h3>SmolLM2</h3><p>What the sender kept</p>
+          <svg class="ag-deck" viewBox="0 0 200 77" aria-hidden="true" focusable="false"></svg>
+          <canvas aria-hidden="true"></canvas><p data-ag="fidelity-0"></p>
+        </section>
+        <section class="ag-pane" data-space="1">
+          <h3>Anji</h3><p>What the translation predicts</p>
+          <svg class="ag-deck" viewBox="0 0 200 77" aria-hidden="true" focusable="false"></svg>
+          <canvas aria-hidden="true"></canvas><p data-ag="fidelity-1"></p>
+        </section>
+        <section class="ag-pane" data-space="2">
+          <h3>Native Qwen</h3><p>What Qwen keeps when it reads the code</p>
+          <svg class="ag-deck" viewBox="0 0 200 77" aria-hidden="true" focusable="false"></svg>
+          <canvas aria-hidden="true"></canvas><p data-ag="fidelity-2"></p>
+        </section>
+      </div>
+      <div class="ag-evidence">
+        <div class="ag-counts" data-ag="counts" aria-live="polite"></div>
+        <p data-ag="baseline"></p>
+        <div class="ag-lists" data-ag="lists"></div>
+        <p><a href="#atlas-bands" data-ag="ranking">See this task’s ranking in fig. 04</a></p>
+      </div>
+    </div>
+  </div>
+  <figcaption>
+Each point is one program. We drew three dimensions of a much larger space. The neighbour counts use all the dimensions. Native Qwen shows what Qwen keeps when it reads the program itself, before it scores the task.
+</figcaption>
+</figure>
     <p>Soft tokens at the input didn’t work, and a control explains at least part of that. Qwen’s own input embeddings, averaged down to eight vectors and not translated at all, got only 59. Averaging is the problem again. Methods like Soft Thinking, which comes up in section 5, place one vector per position and don’t average across positions. We didn’t try that here.</p>
   </section>
   <section aria-labelledby="one-model-feeding-itself">
@@ -396,6 +443,7 @@ Right is more accurate and up is faster, hover over a mark for its numbers. The 
     <p class="eyebrow">08 / thanks</p>
     <h2 id="acknowledgements">Acknowledgements</h2>
     <p>I would like to thank my two collaborators, GPT Astra 6.2 and Claude Fable 5.2.</p>
+    <p>The layer views take inspiration from <a href="https://sashasaw.github.io/qwen-atlas/">Sasha Saw’s Qwen Atlas</a>. The models, measurements and drawings here are our own.</p>
     <p>The papers and projects this article refers to, in the order they appear:</p>
     <ul class="notes">
       <li>Lilian Weng. <a href="https://lilianweng.github.io/posts/2018-08-12-vae/">From Autoencoder to Beta-VAE</a>, 2018.</li>
@@ -426,6 +474,7 @@ Right is more accurate and up is faster, hover over a mark for its numbers. The 
     <p>The 280 fresh tasks share none with the first 48 or with the 96 programs used to refit Anji. They have now been scored in four experiments; nothing was fitted or chosen on them, and each experiment first had to reproduce the earlier scores exactly. For the interference, timing, looser-translation and two-candidate experiments the design and predictions were written down before the test data was scored.</p>
     <p>Added afterwards, and so weaker evidence: the check that separated calibration text from penalty, the summary-plus-cache comparisons, the top-layers finding, the comparisons between the trained Anji and the summaries and Qwen’s own squeezed cache, and the two longer adapter runs.</p>
     <p>Timings are medians per program from one run with nothing else on the machine, and exclude any network or serialization. The trained Anji ran for a few hundred steps on one seed. The trained prompts ran for 400 steps on one seed and hold about 37,000 trained numbers, or 137,000 in the version with a redrawing network. The redrawn packet was still improving on our development maps when it stopped, so we gave it 1,600 steps, a figure fixed before that run started, and then gave the plain blend the same. “Held out” means held out from our fitting, not necessarily unseen in the models’ original training. Figures quoted from other projects are their authors’ own.</p>
+    <p>Figures 02 and 04 replay the saved pilot and layer-band results. The stacks and playback are schematic. Only the pilot’s measured mean sender times set the English and vector playback durations. Figure 05 is a separate capture and projection, not an additional retrieval benchmark. An unverified capture is not drawn.</p>
     <p>The code, reports and per-case results are in <a href="https://github.com/rsteth/learning-machines/tree/d866918a8ffe4d26445b70c30955c98d6ed3ac5f/experiments/vectors">experiments/vectors</a> in the Learning Machines repository.</p>
     </div>
   </details>
@@ -436,5 +485,6 @@ Right is more accurate and up is faster, hover over a mark for its numbers. The 
   </footer>
 </main>
 <script type="module" src="../../learning-machines/sections.mjs"></script>
+<script type="module" src="./atlas.mjs"></script>
 </body>
 </html>
