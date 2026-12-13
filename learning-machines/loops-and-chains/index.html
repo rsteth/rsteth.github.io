@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Thinking in place, or thinking out loud? · Learning Machines</title>
+  <meta name="description" content="Tiny trained models, running in the browser, follow a chain of facts in two ways: by looping one layer over its own hidden state, or by writing each step down as a token.">
+  <meta property="og:title" content="Thinking in place, or thinking out loud?">
+  <meta property="og:description" content="Tiny trained models, running in the browser, follow a chain of facts in two ways: by looping one layer over its own hidden state, or by writing each step down as a token.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://stethem.com/learning-machines/loops-and-chains/">
+  <meta property="og:image" content="https://stethem.com/learning-machines/loops-and-chains/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="On the left, one layer drawn as a flat slab with an arrow looping back into it. On the right, the same slab above each of four written tokens, b, j, q and 4.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://stethem.com/learning-machines/loops-and-chains/">
+  <link rel="icon" href="../../favicon.png">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../learning-machines/design.css">
+  <link rel="stylesheet" href="../../learning-machines/learning.css">
+  <link rel="stylesheet" href="loops-and-chains.css">
+</head>
+<body class="learning-study loops-study">
+<main class="container learning-page">
+  <a class="back" href="../"><svg class="arrow arrow-w arrow-before" viewBox="0 0 24 11" aria-hidden="true" focusable="false"><path d="M24 5.5H1.2M6 1 1.2 5.5 6 10"/></svg>learning machines</a>
+  <header>
+    <p class="eyebrow">05 / loops and chains</p>
+    <h1>Thinking in place, or thinking out loud?</h1>
+    <p>A transformer gets a fixed number of layers per token. When a problem needs more steps than that, it has two ways out: write tokens and read them back, or run its layers again on its own hidden state. We trained tiny models that do each, and you can run them below.</p>
+  </header>
+  <div class="opening">
+<figure class="visual-panel study-figure machine" id="machine" aria-labelledby="machine-title">
+<p class="eyebrow" id="machine-title">fig. 01 / the two machines</p>
+<div class="machine-bar">
+<div class="modes" role="group" aria-label="How the model thinks">
+<button type="button" id="mode-loop" aria-pressed="true">Think in place · loops</button>
+<button type="button" id="mode-tok" aria-pressed="false">Think out loud · tokens</button>
+</div>
+<label class="length" for="chain-length">chain length <input type="range" id="chain-length" min="1" max="12" value="5"> <output id="chain-length-out" for="chain-length">5</output></label>
+<button type="button" id="new-puzzle">New puzzle</button>
+</div>
+<div class="machine-grid">
+<div class="machine-board">
+<p class="lab">What the model reads: 14 facts, shuffled, one token each, then the question</p>
+<div class="chips" id="chips"></div>
+<p class="lab">What the facts mean, drawn as chains (the model never sees this layout)</p>
+<svg id="chains" role="img" aria-label="The puzzle’s chains of letters ending in digits"></svg>
+</div>
+<div class="machine-run">
+<div id="loop-run">
+<p class="lab">One layer, applied again and again to its own output</p>
+<div class="steps">
+<button type="button" id="loop-less" aria-label="One fewer loop">−</button>
+<span class="count"><span id="loop-count">0</span> loops</span>
+<button type="button" id="loop-more" aria-label="One more loop">+</button>
+<button type="button" id="loop-play">Play</button>
+</div>
+<div class="rows" id="loop-rows"></div>
+<p class="lab note">“Holding” is a linear probe reading the question token’s hidden vector; “would answer” is what the model says if you stop it there.</p>
+</div>
+<div id="tok-run" hidden>
+<p class="lab">The same size of model, writing one letter per step and reading it back</p>
+<div class="steps">
+<button type="button" id="tok-step">Write next token</button>
+<button type="button" id="tok-play">Write all</button>
+<button type="button" id="tok-clear">Clear</button>
+</div>
+<div class="pad" id="pad"></div>
+<p class="lab note">Tap a written letter to swap it for a letter from another chain, then keep writing. Does the model follow its own scratchpad?</p>
+</div>
+<p class="say" id="say" aria-live="polite">The live models need JavaScript; the charts below do not.</p>
+</div>
+</div>
+<figcaption>
+These are the real trained models (about 220,000 parameters each), running in your browser.
+</figcaption>
+</figure>
+  </div>
+  <nav class="study-nav" aria-label="Sections"><a href="#a-puzzle-where-every-step-is-one-lookup">01 / the puzzle</a><a href="#one-layer-is-one-lookup-and-a-taller-stack-runs-out">02 / one layer</a><a href="#chain-of-thought-every-token-is-a-fresh-trip">03 / out loud</a><a href="#loops-run-the-same-layer-again">04 / in place</a><a href="#the-loop-walks-the-chain-one-step-per-pass">05 / reading the loop</a><a href="#can-you-trust-what-the-model-writes-down">06 / trusting the trace</a><a href="#four-ways-to-carry-a-thought-forward">07 / in between</a><a href="#what-real-models-do">08 / real models</a></nav>
+  <div class="opening">
+    <p>Every token that passes through a transformer gets the same budget: one trip up the stack of layers. In each layer, attention can fetch one thing from elsewhere in the context. So a 12-layer model can do, roughly, twelve dependent fetches before it must commit to its next token. Some questions need more than that. <em>Who is the mother of the director of the film that won in 1994?</em> is three lookups chained end to end, and each one needs the answer to the last.</p>
+    <p>There are three ways to buy more steps. Build a taller stack, which is fixed once training ends. Write the intermediate answers down as tokens, so the next token starts a fresh trip with the last answer in plain view: that is <strong>chain of thought</strong>. Or feed the stack’s output back into the same stack and go round again: a <strong>looped</strong> or recurrent-depth transformer.</p>
+    <p>This piece builds the smallest possible version of each and looks inside.</p>
+<figure class="visual-panel study-figure" aria-labelledby="ways-title">
+<p class="eyebrow" id="ways-title">fig. 02 / three ways to get more steps</p>
+<svg class="ways" viewBox="0 0 560 300" role="img" aria-label="Three ways to get more steps: a tall stack of eight layers; one layer with an arrow looping back into it, marked r loops; and one small layer above each of four written tokens, b, j, q and 4.">
+<g class="slab stack"><polygon class="l" points="17.8,224 70,254 70,266 17.8,236"/><polygon class="r" points="70,254 122.2,224 122.2,236 70,266"/><polygon class="t" points="70,194 122.2,224 70,254 17.8,224"/></g>
+<g class="slab stack"><polygon class="l" points="17.8,202 70,232 70,244 17.8,214"/><polygon class="r" points="70,232 122.2,202 122.2,214 70,244"/><polygon class="t" points="70,172 122.2,202 70,232 17.8,202"/></g>
+<g class="slab stack"><polygon class="l" points="17.8,180 70,210 70,222 17.8,192"/><polygon class="r" points="70,210 122.2,180 122.2,192 70,222"/><polygon class="t" points="70,150 122.2,180 70,210 17.8,180"/></g>
+<g class="slab stack"><polygon class="l" points="17.8,158 70,188 70,200 17.8,170"/><polygon class="r" points="70,188 122.2,158 122.2,170 70,200"/><polygon class="t" points="70,128 122.2,158 70,188 17.8,158"/></g>
+<g class="slab stack"><polygon class="l" points="17.8,136 70,166 70,178 17.8,148"/><polygon class="r" points="70,166 122.2,136 122.2,148 70,178"/><polygon class="t" points="70,106 122.2,136 70,166 17.8,136"/></g>
+<g class="slab stack"><polygon class="l" points="17.8,114 70,144 70,156 17.8,126"/><polygon class="r" points="70,144 122.2,114 122.2,126 70,156"/><polygon class="t" points="70,84 122.2,114 70,144 17.8,114"/></g>
+<g class="slab stack"><polygon class="l" points="17.8,92 70,122 70,134 17.8,104"/><polygon class="r" points="70,122 122.2,92 122.2,104 70,134"/><polygon class="t" points="70,62 122.2,92 70,122 17.8,92"/></g>
+<g class="slab stack"><polygon class="l" points="17.8,70 70,100 70,112 17.8,82"/><polygon class="r" points="70,100 122.2,70 122.2,82 70,112"/><polygon class="t" points="70,40 122.2,70 70,100 17.8,70"/></g>
+<text x="70" y="290" text-anchor="middle">taller stack</text>
+<g class="slab loop"><polygon class="l" points="217.8,160 270,190 270,204 217.8,174"/><polygon class="r" points="270,190 322.2,160 322.2,174 270,204"/><polygon class="t" points="270,130 322.2,160 270,190 217.8,160"/></g>
+<path class="loop-arrow" d="M232,178 C190,120 245,82 300,108 M300,108 l-10,-8 M300,108 l-12,3"/>
+<text class="loop-text" x="270" y="72" text-anchor="middle">× r loops</text><text x="270" y="290" text-anchor="middle">one layer, looped</text>
+<g class="slab tok"><polygon class="l" points="397.4,113 420,126 420,135 397.4,122"/><polygon class="r" points="420,126 442.6,113 442.6,122 420,135"/><polygon class="t" points="420,100 442.6,113 420,126 397.4,113"/></g>
+<rect class="tok-box" x="410" y="162" width="22" height="22" rx="2"/><text class="tok-text" x="421" y="177" text-anchor="middle">b</text>
+<g class="slab tok"><polygon class="l" points="433.4,127 456,140 456,149 433.4,136"/><polygon class="r" points="456,140 478.6,127 478.6,136 456,149"/><polygon class="t" points="456,114 478.6,127 456,140 433.4,127"/></g>
+<rect class="tok-box" x="446" y="176" width="22" height="22" rx="2"/><text class="tok-text" x="457" y="191" text-anchor="middle">j</text>
+<g class="slab tok"><polygon class="l" points="469.4,141 492,154 492,163 469.4,150"/><polygon class="r" points="492,154 514.6,141 514.6,150 492,163"/><polygon class="t" points="492,128 514.6,141 492,154 469.4,141"/></g>
+<rect class="tok-box" x="482" y="190" width="22" height="22" rx="2"/><text class="tok-text" x="493" y="205" text-anchor="middle">q</text>
+<g class="slab tok"><polygon class="l" points="505.4,155 528,168 528,177 505.4,164"/><polygon class="r" points="528,168 550.6,155 550.6,164 528,177"/><polygon class="t" points="528,142 550.6,155 528,168 505.4,155"/></g>
+<rect class="tok-box" x="518" y="204" width="22" height="22" rx="2"/><text class="tok-text" x="529" y="219" text-anchor="middle">4</text>
+<text x="470" y="290" text-anchor="middle">one trip per token</text>
+</svg>
+<figcaption>
+A taller stack, one layer looped over its own hidden state, or one trip per written token with the tokens carried forward.
+</figcaption>
+</figure>
+  </div>
+  <section aria-labelledby="a-puzzle-where-every-step-is-one-lookup">
+    <p class="eyebrow">01 / the puzzle</p>
+    <h2 id="a-puzzle-where-every-step-is-one-lookup">A puzzle where every step is one lookup</h2>
+    <p>We wanted a task where “one step” has a precise meaning. So: fourteen facts like <code>a<svg class="arrow arrow-e" viewBox="0 0 24 11" aria-label="to" role="img"><path d="M0 5.5h22.8M18 1l4.8 4.5L18 10"/></svg>q</code> and <code>q<svg class="arrow arrow-e" viewBox="0 0 24 11" aria-label="to" role="img"><path d="M0 5.5h22.8M18 1l4.8 4.5L18 10"/></svg>7</code>, shuffled together, and a question, <em>where does <code>b</code> lead?</em> You follow the arrows until you hit a digit. A chain of length <em>k</em> takes exactly <em>k</em> lookups, and the other chains on the board are distractors.</p>
+    <p>Our first attempt wrote each fact out as text, <code>a = q ;</code>, four tokens per fact. It was a flop: after 1,500 training steps a two-layer model still couldn’t do even a single lookup, because it first had to learn to glue each left-hand letter to the letter two places later. So we made every fact a single token, built by adding a “left” vector for <code>a</code> to a “right” vector for <code>q</code>. Now one lookup is exactly one attention step: the question token asks “which fact starts with my letter?” and copies that fact’s right-hand side into itself. If you read the <a href="https://stethem.com/learning-machines/vectors/">vectors piece</a>, this is the same idea of a token as a point in space carrying meaning; here a token carries a whole fact.</p>
+    <p>Then we gave the same tiny layer (one attention block, 128 dimensions, four heads) four different ways to spend compute.</p>
+  </section>
+  <section aria-labelledby="one-layer-is-one-lookup-and-a-taller-stack-runs-out">
+    <p class="eyebrow">02 / one layer</p>
+    <h2 id="one-layer-is-one-lookup-and-a-taller-stack-runs-out">One layer is one lookup, and a taller stack runs out</h2>
+    <p>With one pass, the one-layer model solves every one-step puzzle and then falls straight to guessing: it picks one of the digits on the board, which is right about 37 to 55% of the time. Eight separate layers (seven times the parameters) gets six steps right, frays at seven and eight, and can’t go further no matter what: its depth was fixed when we built it.</p>
+<figure class="visual-panel study-figure" aria-labelledby="accuracy-title">
+<p class="eyebrow" id="accuracy-title">fig. 03 / accuracy against chain length</p>
+<div class="chart">
+<svg class="wide" viewBox="0 0 880 340" role="img" aria-label="Line chart of accuracy against chain length, 1 to 13, for four models. One layer with one pass is right on every one-step chain and then guesses, at 37 to 55%. Eight layers is right through six steps, then falls to 39% at 13. One layer looped 16 times stays at 94% or better throughout, and one layer with chain of thought is right on every chain.">
+<rect class="beyond" x="558" y="16" width="306" height="276"/>
+<rect class="guess" x="48" y="137.4" width="816" height="55.2"/>
+<line class="grid base" x1="48" x2="864" y1="292" y2="292"/><text x="40" y="296" text-anchor="end">0%</text>
+<line class="grid" x1="48" x2="864" y1="223" y2="223"/><text x="40" y="227" text-anchor="end">25%</text>
+<line class="grid" x1="48" x2="864" y1="154" y2="154"/><text x="40" y="158" text-anchor="end">50%</text>
+<line class="grid" x1="48" x2="864" y1="85" y2="85"/><text x="40" y="89" text-anchor="end">75%</text>
+<line class="grid" x1="48" x2="864" y1="16" y2="16"/><text x="40" y="20" text-anchor="end">100%</text>
+<text x="48" y="312" text-anchor="middle">1</text>
+<text x="116" y="312" text-anchor="middle">2</text>
+<text x="184" y="312" text-anchor="middle">3</text>
+<text x="252" y="312" text-anchor="middle">4</text>
+<text x="320" y="312" text-anchor="middle">5</text>
+<text x="388" y="312" text-anchor="middle">6</text>
+<text x="456" y="312" text-anchor="middle">7</text>
+<text x="524" y="312" text-anchor="middle">8</text>
+<text x="592" y="312" text-anchor="middle">9</text>
+<text x="660" y="312" text-anchor="middle">10</text>
+<text x="728" y="312" text-anchor="middle">11</text>
+<text x="796" y="312" text-anchor="middle">12</text>
+<text x="864" y="312" text-anchor="middle">13</text>
+<text x="456" y="334" text-anchor="middle">chain length (lookups needed)</text>
+<text x="711" y="275.4" text-anchor="middle">longer than training</text>
+<g class="series shallow"><polyline points="48,16 116,172.2 184,190.4 252,183.3 320,187.1 388,180.5 456,168.4 524,152.9 592,159 660,156.2 728,150.7 796,146.8 864,140.8"/><circle cx="48" cy="16" r="3.2"><title>one layer, one pass, chain 1: 100%</title></circle><circle cx="116" cy="172.2" r="3.2"><title>one layer, one pass, chain 2: 43%</title></circle><circle cx="184" cy="190.4" r="3.2"><title>one layer, one pass, chain 3: 37%</title></circle><circle cx="252" cy="183.3" r="3.2"><title>one layer, one pass, chain 4: 39%</title></circle><circle cx="320" cy="187.1" r="3.2"><title>one layer, one pass, chain 5: 38%</title></circle><circle cx="388" cy="180.5" r="3.2"><title>one layer, one pass, chain 6: 40%</title></circle><circle cx="456" cy="168.4" r="3.2"><title>one layer, one pass, chain 7: 45%</title></circle><circle cx="524" cy="152.9" r="3.2"><title>one layer, one pass, chain 8: 50%</title></circle><circle cx="592" cy="159" r="3.2"><title>one layer, one pass, chain 9: 48%</title></circle><circle cx="660" cy="156.2" r="3.2"><title>one layer, one pass, chain 10: 49%</title></circle><circle cx="728" cy="150.7" r="3.2"><title>one layer, one pass, chain 11: 51%</title></circle><circle cx="796" cy="146.8" r="3.2"><title>one layer, one pass, chain 12: 53%</title></circle><circle cx="864" cy="140.8" r="3.2"><title>one layer, one pass, chain 13: 55%</title></circle></g>
+<g class="series deep"><polyline points="48,16 116,16 184,16 252,16 320,17.1 388,17.1 456,32.6 524,66.2 592,126.4 660,150.7 728,168.4 796,176.6 864,183.3"/><circle cx="48" cy="16" r="3.2"><title>eight layers, chain 1: 100%</title></circle><circle cx="116" cy="16" r="3.2"><title>eight layers, chain 2: 100%</title></circle><circle cx="184" cy="16" r="3.2"><title>eight layers, chain 3: 100%</title></circle><circle cx="252" cy="16" r="3.2"><title>eight layers, chain 4: 100%</title></circle><circle cx="320" cy="17.1" r="3.2"><title>eight layers, chain 5: 100%</title></circle><circle cx="388" cy="17.1" r="3.2"><title>eight layers, chain 6: 100%</title></circle><circle cx="456" cy="32.6" r="3.2"><title>eight layers, chain 7: 94%</title></circle><circle cx="524" cy="66.2" r="3.2"><title>eight layers, chain 8: 82%</title></circle><circle cx="592" cy="126.4" r="3.2"><title>eight layers, chain 9: 60%</title></circle><circle cx="660" cy="150.7" r="3.2"><title>eight layers, chain 10: 51%</title></circle><circle cx="728" cy="168.4" r="3.2"><title>eight layers, chain 11: 45%</title></circle><circle cx="796" cy="176.6" r="3.2"><title>eight layers, chain 12: 42%</title></circle><circle cx="864" cy="183.3" r="3.2"><title>eight layers, chain 13: 39%</title></circle></g>
+<g class="series loop16"><polyline points="48,19 116,19 184,19 252,19 320,19 388,19 456,19 524,19.6 592,19 660,21.2 728,24 796,33.4 864,35"/><circle cx="48" cy="19" r="3.2"><title>one layer looped 16×, chain 1: 100%</title></circle><circle cx="116" cy="19" r="3.2"><title>one layer looped 16×, chain 2: 100%</title></circle><circle cx="184" cy="19" r="3.2"><title>one layer looped 16×, chain 3: 100%</title></circle><circle cx="252" cy="19" r="3.2"><title>one layer looped 16×, chain 4: 100%</title></circle><circle cx="320" cy="19" r="3.2"><title>one layer looped 16×, chain 5: 100%</title></circle><circle cx="388" cy="19" r="3.2"><title>one layer looped 16×, chain 6: 100%</title></circle><circle cx="456" cy="19" r="3.2"><title>one layer looped 16×, chain 7: 100%</title></circle><circle cx="524" cy="19.6" r="3.2"><title>one layer looped 16×, chain 8: 100%</title></circle><circle cx="592" cy="19" r="3.2"><title>one layer looped 16×, chain 9: 100%</title></circle><circle cx="660" cy="21.2" r="3.2"><title>one layer looped 16×, chain 10: 99%</title></circle><circle cx="728" cy="24" r="3.2"><title>one layer looped 16×, chain 11: 98%</title></circle><circle cx="796" cy="33.4" r="3.2"><title>one layer looped 16×, chain 12: 95%</title></circle><circle cx="864" cy="35" r="3.2"><title>one layer looped 16×, chain 13: 94%</title></circle></g>
+<g class="series cot"><polyline points="48,13 116,13 184,13 252,13 320,13 388,13 456,13 524,13 592,13 660,13 728,13 796,13 864,13"/><circle cx="48" cy="13" r="3.2"><title>one layer + chain of thought, chain 1: 100%</title></circle><circle cx="116" cy="13" r="3.2"><title>one layer + chain of thought, chain 2: 100%</title></circle><circle cx="184" cy="13" r="3.2"><title>one layer + chain of thought, chain 3: 100%</title></circle><circle cx="252" cy="13" r="3.2"><title>one layer + chain of thought, chain 4: 100%</title></circle><circle cx="320" cy="13" r="3.2"><title>one layer + chain of thought, chain 5: 100%</title></circle><circle cx="388" cy="13" r="3.2"><title>one layer + chain of thought, chain 6: 100%</title></circle><circle cx="456" cy="13" r="3.2"><title>one layer + chain of thought, chain 7: 100%</title></circle><circle cx="524" cy="13" r="3.2"><title>one layer + chain of thought, chain 8: 100%</title></circle><circle cx="592" cy="13" r="3.2"><title>one layer + chain of thought, chain 9: 100%</title></circle><circle cx="660" cy="13" r="3.2"><title>one layer + chain of thought, chain 10: 100%</title></circle><circle cx="728" cy="13" r="3.2"><title>one layer + chain of thought, chain 11: 100%</title></circle><circle cx="796" cy="13" r="3.2"><title>one layer + chain of thought, chain 12: 100%</title></circle><circle cx="864" cy="13" r="3.2"><title>one layer + chain of thought, chain 13: 100%</title></circle></g>
+<text class="label shallow" x="136.4" y="206.4">one layer, one pass</text>
+<text class="label deep" x="401.6" y="71.2">eight layers</text>
+<text class="label cot" x="320" y="4">chain of thought</text>
+<text class="label loop16" x="320" y="38">looped 16×</text>
+</svg>
+<svg class="narrow" viewBox="0 0 400 320" role="img" aria-label="Line chart of accuracy against chain length, 1 to 13, for four models. One layer with one pass is right on every one-step chain and then guesses, at 37 to 55%. Eight layers is right through six steps, then falls to 39% at 13. One layer looped 16 times stays at 94% or better throughout, and one layer with chain of thought is right on every chain.">
+<rect class="beyond" x="257.5" y="16" width="130.5" height="256"/>
+<rect class="guess" x="40" y="128.6" width="348" height="51.2"/>
+<line class="grid base" x1="40" x2="388" y1="272" y2="272"/><text x="32" y="276" text-anchor="end">0%</text>
+<line class="grid" x1="40" x2="388" y1="208" y2="208"/><text x="32" y="212" text-anchor="end">25%</text>
+<line class="grid" x1="40" x2="388" y1="144" y2="144"/><text x="32" y="148" text-anchor="end">50%</text>
+<line class="grid" x1="40" x2="388" y1="80" y2="80"/><text x="32" y="84" text-anchor="end">75%</text>
+<line class="grid" x1="40" x2="388" y1="16" y2="16"/><text x="32" y="20" text-anchor="end">100%</text>
+<text x="40" y="292" text-anchor="middle">1</text>
+<text x="98" y="292" text-anchor="middle">3</text>
+<text x="156" y="292" text-anchor="middle">5</text>
+<text x="214" y="292" text-anchor="middle">7</text>
+<text x="272" y="292" text-anchor="middle">9</text>
+<text x="330" y="292" text-anchor="middle">11</text>
+<text x="388" y="292" text-anchor="middle">13</text>
+<text x="214" y="314" text-anchor="middle">chain length (lookups needed)</text>
+<text x="322.8" y="256.6" text-anchor="middle">longer than training</text>
+<g class="series shallow"><polyline points="40,16 69,160.9 98,177.8 127,171.1 156,174.7 185,168.6 214,157.3 243,143 272,148.6 301,146 330,140.9 359,137.3 388,131.7"/><circle cx="40" cy="16" r="3.2"><title>one layer, one pass, chain 1: 100%</title></circle><circle cx="69" cy="160.9" r="3.2"><title>one layer, one pass, chain 2: 43%</title></circle><circle cx="98" cy="177.8" r="3.2"><title>one layer, one pass, chain 3: 37%</title></circle><circle cx="127" cy="171.1" r="3.2"><title>one layer, one pass, chain 4: 39%</title></circle><circle cx="156" cy="174.7" r="3.2"><title>one layer, one pass, chain 5: 38%</title></circle><circle cx="185" cy="168.6" r="3.2"><title>one layer, one pass, chain 6: 40%</title></circle><circle cx="214" cy="157.3" r="3.2"><title>one layer, one pass, chain 7: 45%</title></circle><circle cx="243" cy="143" r="3.2"><title>one layer, one pass, chain 8: 50%</title></circle><circle cx="272" cy="148.6" r="3.2"><title>one layer, one pass, chain 9: 48%</title></circle><circle cx="301" cy="146" r="3.2"><title>one layer, one pass, chain 10: 49%</title></circle><circle cx="330" cy="140.9" r="3.2"><title>one layer, one pass, chain 11: 51%</title></circle><circle cx="359" cy="137.3" r="3.2"><title>one layer, one pass, chain 12: 53%</title></circle><circle cx="388" cy="131.7" r="3.2"><title>one layer, one pass, chain 13: 55%</title></circle></g>
+<g class="series deep"><polyline points="40,16 69,16 98,16 127,16 156,17 185,17 214,31.4 243,62.6 272,118.4 301,140.9 330,157.3 359,165 388,171.1"/><circle cx="40" cy="16" r="3.2"><title>eight layers, chain 1: 100%</title></circle><circle cx="69" cy="16" r="3.2"><title>eight layers, chain 2: 100%</title></circle><circle cx="98" cy="16" r="3.2"><title>eight layers, chain 3: 100%</title></circle><circle cx="127" cy="16" r="3.2"><title>eight layers, chain 4: 100%</title></circle><circle cx="156" cy="17" r="3.2"><title>eight layers, chain 5: 100%</title></circle><circle cx="185" cy="17" r="3.2"><title>eight layers, chain 6: 100%</title></circle><circle cx="214" cy="31.4" r="3.2"><title>eight layers, chain 7: 94%</title></circle><circle cx="243" cy="62.6" r="3.2"><title>eight layers, chain 8: 82%</title></circle><circle cx="272" cy="118.4" r="3.2"><title>eight layers, chain 9: 60%</title></circle><circle cx="301" cy="140.9" r="3.2"><title>eight layers, chain 10: 51%</title></circle><circle cx="330" cy="157.3" r="3.2"><title>eight layers, chain 11: 45%</title></circle><circle cx="359" cy="165" r="3.2"><title>eight layers, chain 12: 42%</title></circle><circle cx="388" cy="171.1" r="3.2"><title>eight layers, chain 13: 39%</title></circle></g>
+<g class="series loop16"><polyline points="40,19 69,19 98,19 127,19 156,19 185,19 214,19 243,19.5 272,19 301,21 330,23.6 359,32.3 388,33.8"/><circle cx="40" cy="19" r="3.2"><title>one layer looped 16×, chain 1: 100%</title></circle><circle cx="69" cy="19" r="3.2"><title>one layer looped 16×, chain 2: 100%</title></circle><circle cx="98" cy="19" r="3.2"><title>one layer looped 16×, chain 3: 100%</title></circle><circle cx="127" cy="19" r="3.2"><title>one layer looped 16×, chain 4: 100%</title></circle><circle cx="156" cy="19" r="3.2"><title>one layer looped 16×, chain 5: 100%</title></circle><circle cx="185" cy="19" r="3.2"><title>one layer looped 16×, chain 6: 100%</title></circle><circle cx="214" cy="19" r="3.2"><title>one layer looped 16×, chain 7: 100%</title></circle><circle cx="243" cy="19.5" r="3.2"><title>one layer looped 16×, chain 8: 100%</title></circle><circle cx="272" cy="19" r="3.2"><title>one layer looped 16×, chain 9: 100%</title></circle><circle cx="301" cy="21" r="3.2"><title>one layer looped 16×, chain 10: 99%</title></circle><circle cx="330" cy="23.6" r="3.2"><title>one layer looped 16×, chain 11: 98%</title></circle><circle cx="359" cy="32.3" r="3.2"><title>one layer looped 16×, chain 12: 95%</title></circle><circle cx="388" cy="33.8" r="3.2"><title>one layer looped 16×, chain 13: 94%</title></circle></g>
+<g class="series cot"><polyline points="40,13 69,13 98,13 127,13 156,13 185,13 214,13 243,13 272,13 301,13 330,13 359,13 388,13"/><circle cx="40" cy="13" r="3.2"><title>one layer + chain of thought, chain 1: 100%</title></circle><circle cx="69" cy="13" r="3.2"><title>one layer + chain of thought, chain 2: 100%</title></circle><circle cx="98" cy="13" r="3.2"><title>one layer + chain of thought, chain 3: 100%</title></circle><circle cx="127" cy="13" r="3.2"><title>one layer + chain of thought, chain 4: 100%</title></circle><circle cx="156" cy="13" r="3.2"><title>one layer + chain of thought, chain 5: 100%</title></circle><circle cx="185" cy="13" r="3.2"><title>one layer + chain of thought, chain 6: 100%</title></circle><circle cx="214" cy="13" r="3.2"><title>one layer + chain of thought, chain 7: 100%</title></circle><circle cx="243" cy="13" r="3.2"><title>one layer + chain of thought, chain 8: 100%</title></circle><circle cx="272" cy="13" r="3.2"><title>one layer + chain of thought, chain 9: 100%</title></circle><circle cx="301" cy="13" r="3.2"><title>one layer + chain of thought, chain 10: 100%</title></circle><circle cx="330" cy="13" r="3.2"><title>one layer + chain of thought, chain 11: 100%</title></circle><circle cx="359" cy="13" r="3.2"><title>one layer + chain of thought, chain 12: 100%</title></circle><circle cx="388" cy="13" r="3.2"><title>one layer + chain of thought, chain 13: 100%</title></circle></g>
+<text class="label shallow" x="74.8" y="192.6">one layer, one pass</text>
+<text class="label deep" x="132.8" y="67.2">eight layers</text>
+<text class="label cot" x="127" y="4">chain of thought</text>
+<text class="label loop16" x="127" y="38">looped 16×</text>
+</svg>
+</div>
+<figcaption>
+500 fresh puzzles per point. Training only ever showed chains of up to 8 (shaded region is longer). The grey band is roughly what guessing among the board’s digits gets.
+</figcaption>
+</figure>
+  </section>
+  <section aria-labelledby="chain-of-thought-every-token-is-a-fresh-trip">
+    <p class="eyebrow">03 / thinking out loud</p>
+    <h2 id="chain-of-thought-every-token-is-a-fresh-trip">Chain of thought: every token is a fresh trip</h2>
+    <p>The chain-of-thought model has the same single layer, but it was trained to write the chain out: after <code>? b</code> it emits <code>j</code>, then <code>q</code>, then <code>4</code>. Each written letter goes back in as an input, so the next token starts its own trip through the layer with the last answer sitting in the context. One layer, one lookup, one token. Repeat.</p>
+    <p>It gets every chain right, all the way to 13 steps, which is five more than it ever saw in training. The cost is visible too: a chain of <em>k</em> steps costs <em>k</em> tokens of output.</p>
+    <dl class="tally">
+      <div><dt>accuracy on chains of 1 to 13 steps</dt><dd class="tok">100%</dd></div>
+      <div><dt>tokens written for a <i>k</i>-step chain, every time</dt><dd><i>k</i></dd></div>
+      <div><dt>edited scratchpads followed (more in 06)</dt><dd class="tok">500/500</dd></div>
+    </dl>
+    <p>This is the whole trick behind chain-of-thought prompting,<sup><a href="#note-wei" aria-label="Note 1">1</a></sup> stripped down. Text is the model’s working memory. Theory says the same thing more formally: a transformer that may write intermediate tokens can solve problems that a fixed-depth one provably cannot,<sup><a href="#note-merrill" aria-label="Note 2">2</a></sup> because each token adds another layer’s worth of serial computation.</p>
+  </section>
+  <section aria-labelledby="loops-run-the-same-layer-again">
+    <p class="eyebrow">04 / thinking in place</p>
+    <h2 id="loops-run-the-same-layer-again">Loops: run the same layer again</h2>
+    <p>The looped model has exactly the same parameters as the one-layer model. The difference is that we run its layer <em>r</em> times, feeding each output back in. Before every pass we add the original input embeddings back on top (“input injection”), so the model never loses sight of the facts. During training, <em>r</em> was drawn at random from 1 to 12 for each batch, so it had to give its best answer whenever it was stopped.</p>
+    <p>The result is the cleanest picture in this piece. A chain of <em>k</em> steps needs exactly <em>k</em> loops. One loop fewer and the model is guessing; at <em>k</em> loops it is right 99% of the time or better through 11 steps. Extra loops do no harm: the answer just sits there, a fixed point, even at 20 loops (training never ran more than 12). And it handles chains of 9 to 13 steps that it never trained on, as long as you give it the loops.</p>
+<figure class="visual-panel study-figure" aria-labelledby="loops-title">
+<p class="eyebrow" id="loops-title">fig. 04 / loops against lookups</p>
+<div class="heat-scroll"><div class="heat loops-grid" role="img" aria-label="A grid of the looped model’s accuracy, chain lengths 1 to 13 by 1 to 20 loops. Every cell with as many loops as lookups or more is dark, 93% or better; every cell with fewer is light, 36 to 59%, which is guessing.">
+<span class="h">13</span>
+<span style="--v:0.56" data-k="13" data-r="1" data-v="0.56" title="chain 13, 1 loop: 56%"></span>
+<span style="--v:0.56" data-k="13" data-r="2" data-v="0.56" title="chain 13, 2 loops: 56%"></span>
+<span style="--v:0.55" data-k="13" data-r="3" data-v="0.55" title="chain 13, 3 loops: 55%"></span>
+<span style="--v:0.59" data-k="13" data-r="4" data-v="0.59" title="chain 13, 4 loops: 59%"></span>
+<span style="--v:0.57" data-k="13" data-r="5" data-v="0.57" title="chain 13, 5 loops: 57%"></span>
+<span style="--v:0.53" data-k="13" data-r="6" data-v="0.53" title="chain 13, 6 loops: 53%"></span>
+<span style="--v:0.5" data-k="13" data-r="7" data-v="0.5" title="chain 13, 7 loops: 50%"></span>
+<span style="--v:0.52" data-k="13" data-r="8" data-v="0.52" title="chain 13, 8 loops: 52%"></span>
+<span style="--v:0.5" data-k="13" data-r="9" data-v="0.5" title="chain 13, 9 loops: 50%"></span>
+<span style="--v:0.49" data-k="13" data-r="10" data-v="0.49" title="chain 13, 10 loops: 49%"></span>
+<span style="--v:0.51" data-k="13" data-r="11" data-v="0.51" title="chain 13, 11 loops: 51%"></span>
+<span style="--v:0.52" data-k="13" data-r="12" data-v="0.52" title="chain 13, 12 loops: 52%"></span>
+<span style="--v:0.93" data-k="13" data-r="13" data-v="0.93" title="chain 13, 13 loops: 93%"></span>
+<span style="--v:0.94" data-k="13" data-r="14" data-v="0.94" title="chain 13, 14 loops: 94%"></span>
+<span style="--v:0.95" data-k="13" data-r="15" data-v="0.95" title="chain 13, 15 loops: 95%"></span>
+<span style="--v:0.94" data-k="13" data-r="16" data-v="0.94" title="chain 13, 16 loops: 94%"></span>
+<span style="--v:0.94" data-k="13" data-r="17" data-v="0.94" title="chain 13, 17 loops: 94%"></span>
+<span style="--v:0.94" data-k="13" data-r="18" data-v="0.94" title="chain 13, 18 loops: 94%"></span>
+<span style="--v:0.94" data-k="13" data-r="19" data-v="0.94" title="chain 13, 19 loops: 94%"></span>
+<span style="--v:0.94" data-k="13" data-r="20" data-v="0.94" title="chain 13, 20 loops: 94%"></span>
+<span class="h">12</span>
+<span style="--v:0.55" data-k="12" data-r="1" data-v="0.55" title="chain 12, 1 loop: 55%"></span>
+<span style="--v:0.53" data-k="12" data-r="2" data-v="0.53" title="chain 12, 2 loops: 53%"></span>
+<span style="--v:0.56" data-k="12" data-r="3" data-v="0.56" title="chain 12, 3 loops: 56%"></span>
+<span style="--v:0.52" data-k="12" data-r="4" data-v="0.52" title="chain 12, 4 loops: 52%"></span>
+<span style="--v:0.51" data-k="12" data-r="5" data-v="0.51" title="chain 12, 5 loops: 51%"></span>
+<span style="--v:0.5" data-k="12" data-r="6" data-v="0.5" title="chain 12, 6 loops: 50%"></span>
+<span style="--v:0.52" data-k="12" data-r="7" data-v="0.52" title="chain 12, 7 loops: 52%"></span>
+<span style="--v:0.54" data-k="12" data-r="8" data-v="0.54" title="chain 12, 8 loops: 54%"></span>
+<span style="--v:0.54" data-k="12" data-r="9" data-v="0.54" title="chain 12, 9 loops: 54%"></span>
+<span style="--v:0.52" data-k="12" data-r="10" data-v="0.52" title="chain 12, 10 loops: 52%"></span>
+<span style="--v:0.54" data-k="12" data-r="11" data-v="0.54" title="chain 12, 11 loops: 54%"></span>
+<span style="--v:0.96" data-k="12" data-r="12" data-v="0.96" title="chain 12, 12 loops: 96%"></span>
+<span style="--v:0.95" data-k="12" data-r="13" data-v="0.95" title="chain 12, 13 loops: 95%"></span>
+<span style="--v:0.95" data-k="12" data-r="14" data-v="0.95" title="chain 12, 14 loops: 95%"></span>
+<span style="--v:0.95" data-k="12" data-r="15" data-v="0.95" title="chain 12, 15 loops: 95%"></span>
+<span style="--v:0.95" data-k="12" data-r="16" data-v="0.95" title="chain 12, 16 loops: 95%"></span>
+<span style="--v:0.95" data-k="12" data-r="17" data-v="0.95" title="chain 12, 17 loops: 95%"></span>
+<span style="--v:0.95" data-k="12" data-r="18" data-v="0.95" title="chain 12, 18 loops: 95%"></span>
+<span style="--v:0.94" data-k="12" data-r="19" data-v="0.94" title="chain 12, 19 loops: 94%"></span>
+<span style="--v:0.94" data-k="12" data-r="20" data-v="0.94" title="chain 12, 20 loops: 94%"></span>
+<span class="h">11</span>
+<span style="--v:0.53" data-k="11" data-r="1" data-v="0.53" title="chain 11, 1 loop: 53%"></span>
+<span style="--v:0.49" data-k="11" data-r="2" data-v="0.49" title="chain 11, 2 loops: 49%"></span>
+<span style="--v:0.51" data-k="11" data-r="3" data-v="0.51" title="chain 11, 3 loops: 51%"></span>
+<span style="--v:0.48" data-k="11" data-r="4" data-v="0.48" title="chain 11, 4 loops: 48%"></span>
+<span style="--v:0.5" data-k="11" data-r="5" data-v="0.5" title="chain 11, 5 loops: 50%"></span>
+<span style="--v:0.51" data-k="11" data-r="6" data-v="0.51" title="chain 11, 6 loops: 51%"></span>
+<span style="--v:0.5" data-k="11" data-r="7" data-v="0.5" title="chain 11, 7 loops: 50%"></span>
+<span style="--v:0.49" data-k="11" data-r="8" data-v="0.49" title="chain 11, 8 loops: 49%"></span>
+<span style="--v:0.48" data-k="11" data-r="9" data-v="0.48" title="chain 11, 9 loops: 48%"></span>
+<span style="--v:0.52" data-k="11" data-r="10" data-v="0.52" title="chain 11, 10 loops: 52%"></span>
+<span style="--v:0.99" data-k="11" data-r="11" data-v="0.99" title="chain 11, 11 loops: 99%"></span>
+<span style="--v:0.99" data-k="11" data-r="12" data-v="0.99" title="chain 11, 12 loops: 99%"></span>
+<span style="--v:0.98" data-k="11" data-r="13" data-v="0.98" title="chain 11, 13 loops: 98%"></span>
+<span style="--v:0.99" data-k="11" data-r="14" data-v="0.99" title="chain 11, 14 loops: 99%"></span>
+<span style="--v:0.98" data-k="11" data-r="15" data-v="0.98" title="chain 11, 15 loops: 98%"></span>
+<span style="--v:0.98" data-k="11" data-r="16" data-v="0.98" title="chain 11, 16 loops: 98%"></span>
+<span style="--v:0.98" data-k="11" data-r="17" data-v="0.98" title="chain 11, 17 loops: 98%"></span>
+<span style="--v:0.98" data-k="11" data-r="18" data-v="0.98" title="chain 11, 18 loops: 98%"></span>
+<span style="--v:0.98" data-k="11" data-r="19" data-v="0.98" title="chain 11, 19 loops: 98%"></span>
+<span style="--v:0.98" data-k="11" data-r="20" data-v="0.98" title="chain 11, 20 loops: 98%"></span>
+<span class="h">10</span>
+<span style="--v:0.47" data-k="10" data-r="1" data-v="0.47" title="chain 10, 1 loop: 47%"></span>
+<span style="--v:0.49" data-k="10" data-r="2" data-v="0.49" title="chain 10, 2 loops: 49%"></span>
+<span style="--v:0.5" data-k="10" data-r="3" data-v="0.5" title="chain 10, 3 loops: 50%"></span>
+<span style="--v:0.5" data-k="10" data-r="4" data-v="0.5" title="chain 10, 4 loops: 50%"></span>
+<span style="--v:0.5" data-k="10" data-r="5" data-v="0.5" title="chain 10, 5 loops: 50%"></span>
+<span style="--v:0.49" data-k="10" data-r="6" data-v="0.49" title="chain 10, 6 loops: 49%"></span>
+<span style="--v:0.49" data-k="10" data-r="7" data-v="0.49" title="chain 10, 7 loops: 49%"></span>
+<span style="--v:0.5" data-k="10" data-r="8" data-v="0.5" title="chain 10, 8 loops: 50%"></span>
+<span style="--v:0.52" data-k="10" data-r="9" data-v="0.52" title="chain 10, 9 loops: 52%"></span>
+<span style="--v:0.99" data-k="10" data-r="10" data-v="0.99" title="chain 10, 10 loops: 99%"></span>
+<span style="--v:0.99" data-k="10" data-r="11" data-v="0.99" title="chain 10, 11 loops: 99%"></span>
+<span style="--v:0.99" data-k="10" data-r="12" data-v="0.99" title="chain 10, 12 loops: 99%"></span>
+<span style="--v:0.99" data-k="10" data-r="13" data-v="0.99" title="chain 10, 13 loops: 99%"></span>
+<span style="--v:0.99" data-k="10" data-r="14" data-v="0.99" title="chain 10, 14 loops: 99%"></span>
+<span style="--v:0.99" data-k="10" data-r="15" data-v="0.99" title="chain 10, 15 loops: 99%"></span>
+<span style="--v:0.99" data-k="10" data-r="16" data-v="0.99" title="chain 10, 16 loops: 99%"></span>
+<span style="--v:0.99" data-k="10" data-r="17" data-v="0.99" title="chain 10, 17 loops: 99%"></span>
+<span style="--v:0.99" data-k="10" data-r="18" data-v="0.99" title="chain 10, 18 loops: 99%"></span>
+<span style="--v:0.99" data-k="10" data-r="19" data-v="0.99" title="chain 10, 19 loops: 99%"></span>
+<span style="--v:0.99" data-k="10" data-r="20" data-v="0.99" title="chain 10, 20 loops: 99%"></span>
+<span class="h">9</span>
+<span style="--v:0.49" data-k="9" data-r="1" data-v="0.49" title="chain 9, 1 loop: 49%"></span>
+<span style="--v:0.49" data-k="9" data-r="2" data-v="0.49" title="chain 9, 2 loops: 49%"></span>
+<span style="--v:0.49" data-k="9" data-r="3" data-v="0.49" title="chain 9, 3 loops: 49%"></span>
+<span style="--v:0.48" data-k="9" data-r="4" data-v="0.48" title="chain 9, 4 loops: 48%"></span>
+<span style="--v:0.49" data-k="9" data-r="5" data-v="0.49" title="chain 9, 5 loops: 49%"></span>
+<span style="--v:0.47" data-k="9" data-r="6" data-v="0.47" title="chain 9, 6 loops: 47%"></span>
+<span style="--v:0.45" data-k="9" data-r="7" data-v="0.45" title="chain 9, 7 loops: 45%"></span>
+<span style="--v:0.53" data-k="9" data-r="8" data-v="0.53" title="chain 9, 8 loops: 53%"></span>
+<span style="--v:1.0" data-k="9" data-r="9" data-v="1.0" title="chain 9, 9 loops: 100%"></span>
+<span style="--v:1.0" data-k="9" data-r="10" data-v="1.0" title="chain 9, 10 loops: 100%"></span>
+<span style="--v:1.0" data-k="9" data-r="11" data-v="1.0" title="chain 9, 11 loops: 100%"></span>
+<span style="--v:1.0" data-k="9" data-r="12" data-v="1.0" title="chain 9, 12 loops: 100%"></span>
+<span style="--v:1.0" data-k="9" data-r="13" data-v="1.0" title="chain 9, 13 loops: 100%"></span>
+<span style="--v:1.0" data-k="9" data-r="14" data-v="1.0" title="chain 9, 14 loops: 100%"></span>
+<span style="--v:1.0" data-k="9" data-r="15" data-v="1.0" title="chain 9, 15 loops: 100%"></span>
+<span style="--v:1.0" data-k="9" data-r="16" data-v="1.0" title="chain 9, 16 loops: 100%"></span>
+<span style="--v:1.0" data-k="9" data-r="17" data-v="1.0" title="chain 9, 17 loops: 100%"></span>
+<span style="--v:1.0" data-k="9" data-r="18" data-v="1.0" title="chain 9, 18 loops: 100%"></span>
+<span style="--v:1.0" data-k="9" data-r="19" data-v="1.0" title="chain 9, 19 loops: 100%"></span>
+<span style="--v:1.0" data-k="9" data-r="20" data-v="1.0" title="chain 9, 20 loops: 100%"></span>
+<span class="h">8</span>
+<span class="trained" style="--v:0.49" data-k="8" data-r="1" data-v="0.49" title="chain 8, 1 loop: 49%"></span>
+<span class="trained" style="--v:0.47" data-k="8" data-r="2" data-v="0.47" title="chain 8, 2 loops: 47%"></span>
+<span class="trained" style="--v:0.47" data-k="8" data-r="3" data-v="0.47" title="chain 8, 3 loops: 47%"></span>
+<span class="trained" style="--v:0.47" data-k="8" data-r="4" data-v="0.47" title="chain 8, 4 loops: 47%"></span>
+<span class="trained" style="--v:0.48" data-k="8" data-r="5" data-v="0.48" title="chain 8, 5 loops: 48%"></span>
+<span class="trained" style="--v:0.49" data-k="8" data-r="6" data-v="0.49" title="chain 8, 6 loops: 49%"></span>
+<span class="trained" style="--v:0.53" data-k="8" data-r="7" data-v="0.53" title="chain 8, 7 loops: 53%"></span>
+<span class="trained" style="--v:1.0" data-k="8" data-r="8" data-v="1.0" title="chain 8, 8 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="8" data-r="9" data-v="1.0" title="chain 8, 9 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="8" data-r="10" data-v="1.0" title="chain 8, 10 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="8" data-r="11" data-v="1.0" title="chain 8, 11 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="8" data-r="12" data-v="1.0" title="chain 8, 12 loops: 100%"></span>
+<span style="--v:1.0" data-k="8" data-r="13" data-v="1.0" title="chain 8, 13 loops: 100%"></span>
+<span style="--v:1.0" data-k="8" data-r="14" data-v="1.0" title="chain 8, 14 loops: 100%"></span>
+<span style="--v:1.0" data-k="8" data-r="15" data-v="1.0" title="chain 8, 15 loops: 100%"></span>
+<span style="--v:1.0" data-k="8" data-r="16" data-v="1.0" title="chain 8, 16 loops: 100%"></span>
+<span style="--v:1.0" data-k="8" data-r="17" data-v="1.0" title="chain 8, 17 loops: 100%"></span>
+<span style="--v:1.0" data-k="8" data-r="18" data-v="1.0" title="chain 8, 18 loops: 100%"></span>
+<span style="--v:1.0" data-k="8" data-r="19" data-v="1.0" title="chain 8, 19 loops: 100%"></span>
+<span style="--v:1.0" data-k="8" data-r="20" data-v="1.0" title="chain 8, 20 loops: 100%"></span>
+<span class="h">7</span>
+<span class="trained" style="--v:0.41" data-k="7" data-r="1" data-v="0.41" title="chain 7, 1 loop: 41%"></span>
+<span class="trained" style="--v:0.42" data-k="7" data-r="2" data-v="0.42" title="chain 7, 2 loops: 42%"></span>
+<span class="trained" style="--v:0.42" data-k="7" data-r="3" data-v="0.42" title="chain 7, 3 loops: 42%"></span>
+<span class="trained" style="--v:0.44" data-k="7" data-r="4" data-v="0.44" title="chain 7, 4 loops: 44%"></span>
+<span class="trained" style="--v:0.44" data-k="7" data-r="5" data-v="0.44" title="chain 7, 5 loops: 44%"></span>
+<span class="trained" style="--v:0.45" data-k="7" data-r="6" data-v="0.45" title="chain 7, 6 loops: 45%"></span>
+<span class="trained" style="--v:1.0" data-k="7" data-r="7" data-v="1.0" title="chain 7, 7 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="7" data-r="8" data-v="1.0" title="chain 7, 8 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="7" data-r="9" data-v="1.0" title="chain 7, 9 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="7" data-r="10" data-v="1.0" title="chain 7, 10 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="7" data-r="11" data-v="1.0" title="chain 7, 11 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="7" data-r="12" data-v="1.0" title="chain 7, 12 loops: 100%"></span>
+<span style="--v:1.0" data-k="7" data-r="13" data-v="1.0" title="chain 7, 13 loops: 100%"></span>
+<span style="--v:1.0" data-k="7" data-r="14" data-v="1.0" title="chain 7, 14 loops: 100%"></span>
+<span style="--v:1.0" data-k="7" data-r="15" data-v="1.0" title="chain 7, 15 loops: 100%"></span>
+<span style="--v:1.0" data-k="7" data-r="16" data-v="1.0" title="chain 7, 16 loops: 100%"></span>
+<span style="--v:1.0" data-k="7" data-r="17" data-v="1.0" title="chain 7, 17 loops: 100%"></span>
+<span style="--v:1.0" data-k="7" data-r="18" data-v="1.0" title="chain 7, 18 loops: 100%"></span>
+<span style="--v:1.0" data-k="7" data-r="19" data-v="1.0" title="chain 7, 19 loops: 100%"></span>
+<span style="--v:1.0" data-k="7" data-r="20" data-v="1.0" title="chain 7, 20 loops: 100%"></span>
+<span class="h">6</span>
+<span class="trained" style="--v:0.43" data-k="6" data-r="1" data-v="0.43" title="chain 6, 1 loop: 43%"></span>
+<span class="trained" style="--v:0.42" data-k="6" data-r="2" data-v="0.42" title="chain 6, 2 loops: 42%"></span>
+<span class="trained" style="--v:0.42" data-k="6" data-r="3" data-v="0.42" title="chain 6, 3 loops: 42%"></span>
+<span class="trained" style="--v:0.41" data-k="6" data-r="4" data-v="0.41" title="chain 6, 4 loops: 41%"></span>
+<span class="trained" style="--v:0.41" data-k="6" data-r="5" data-v="0.41" title="chain 6, 5 loops: 41%"></span>
+<span class="trained" style="--v:1.0" data-k="6" data-r="6" data-v="1.0" title="chain 6, 6 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="6" data-r="7" data-v="1.0" title="chain 6, 7 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="6" data-r="8" data-v="1.0" title="chain 6, 8 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="6" data-r="9" data-v="1.0" title="chain 6, 9 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="6" data-r="10" data-v="1.0" title="chain 6, 10 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="6" data-r="11" data-v="1.0" title="chain 6, 11 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="6" data-r="12" data-v="1.0" title="chain 6, 12 loops: 100%"></span>
+<span style="--v:1.0" data-k="6" data-r="13" data-v="1.0" title="chain 6, 13 loops: 100%"></span>
+<span style="--v:1.0" data-k="6" data-r="14" data-v="1.0" title="chain 6, 14 loops: 100%"></span>
+<span style="--v:1.0" data-k="6" data-r="15" data-v="1.0" title="chain 6, 15 loops: 100%"></span>
+<span style="--v:1.0" data-k="6" data-r="16" data-v="1.0" title="chain 6, 16 loops: 100%"></span>
+<span style="--v:1.0" data-k="6" data-r="17" data-v="1.0" title="chain 6, 17 loops: 100%"></span>
+<span style="--v:1.0" data-k="6" data-r="18" data-v="1.0" title="chain 6, 18 loops: 100%"></span>
+<span style="--v:1.0" data-k="6" data-r="19" data-v="1.0" title="chain 6, 19 loops: 100%"></span>
+<span style="--v:1.0" data-k="6" data-r="20" data-v="1.0" title="chain 6, 20 loops: 100%"></span>
+<span class="h">5</span>
+<span class="trained" style="--v:0.39" data-k="5" data-r="1" data-v="0.39" title="chain 5, 1 loop: 39%"></span>
+<span class="trained" style="--v:0.38" data-k="5" data-r="2" data-v="0.38" title="chain 5, 2 loops: 38%"></span>
+<span class="trained" style="--v:0.36" data-k="5" data-r="3" data-v="0.36" title="chain 5, 3 loops: 36%"></span>
+<span class="trained" style="--v:0.39" data-k="5" data-r="4" data-v="0.39" title="chain 5, 4 loops: 39%"></span>
+<span class="trained" style="--v:1.0" data-k="5" data-r="5" data-v="1.0" title="chain 5, 5 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="5" data-r="6" data-v="1.0" title="chain 5, 6 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="5" data-r="7" data-v="1.0" title="chain 5, 7 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="5" data-r="8" data-v="1.0" title="chain 5, 8 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="5" data-r="9" data-v="1.0" title="chain 5, 9 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="5" data-r="10" data-v="1.0" title="chain 5, 10 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="5" data-r="11" data-v="1.0" title="chain 5, 11 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="5" data-r="12" data-v="1.0" title="chain 5, 12 loops: 100%"></span>
+<span style="--v:1.0" data-k="5" data-r="13" data-v="1.0" title="chain 5, 13 loops: 100%"></span>
+<span style="--v:1.0" data-k="5" data-r="14" data-v="1.0" title="chain 5, 14 loops: 100%"></span>
+<span style="--v:1.0" data-k="5" data-r="15" data-v="1.0" title="chain 5, 15 loops: 100%"></span>
+<span style="--v:1.0" data-k="5" data-r="16" data-v="1.0" title="chain 5, 16 loops: 100%"></span>
+<span style="--v:1.0" data-k="5" data-r="17" data-v="1.0" title="chain 5, 17 loops: 100%"></span>
+<span style="--v:1.0" data-k="5" data-r="18" data-v="1.0" title="chain 5, 18 loops: 100%"></span>
+<span style="--v:1.0" data-k="5" data-r="19" data-v="1.0" title="chain 5, 19 loops: 100%"></span>
+<span style="--v:1.0" data-k="5" data-r="20" data-v="1.0" title="chain 5, 20 loops: 100%"></span>
+<span class="h">4</span>
+<span class="trained" style="--v:0.39" data-k="4" data-r="1" data-v="0.39" title="chain 4, 1 loop: 39%"></span>
+<span class="trained" style="--v:0.41" data-k="4" data-r="2" data-v="0.41" title="chain 4, 2 loops: 41%"></span>
+<span class="trained" style="--v:0.46" data-k="4" data-r="3" data-v="0.46" title="chain 4, 3 loops: 46%"></span>
+<span class="trained" style="--v:1.0" data-k="4" data-r="4" data-v="1.0" title="chain 4, 4 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="4" data-r="5" data-v="1.0" title="chain 4, 5 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="4" data-r="6" data-v="1.0" title="chain 4, 6 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="4" data-r="7" data-v="1.0" title="chain 4, 7 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="4" data-r="8" data-v="1.0" title="chain 4, 8 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="4" data-r="9" data-v="1.0" title="chain 4, 9 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="4" data-r="10" data-v="1.0" title="chain 4, 10 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="4" data-r="11" data-v="1.0" title="chain 4, 11 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="4" data-r="12" data-v="1.0" title="chain 4, 12 loops: 100%"></span>
+<span style="--v:1.0" data-k="4" data-r="13" data-v="1.0" title="chain 4, 13 loops: 100%"></span>
+<span style="--v:1.0" data-k="4" data-r="14" data-v="1.0" title="chain 4, 14 loops: 100%"></span>
+<span style="--v:1.0" data-k="4" data-r="15" data-v="1.0" title="chain 4, 15 loops: 100%"></span>
+<span style="--v:1.0" data-k="4" data-r="16" data-v="1.0" title="chain 4, 16 loops: 100%"></span>
+<span style="--v:1.0" data-k="4" data-r="17" data-v="1.0" title="chain 4, 17 loops: 100%"></span>
+<span style="--v:1.0" data-k="4" data-r="18" data-v="1.0" title="chain 4, 18 loops: 100%"></span>
+<span style="--v:1.0" data-k="4" data-r="19" data-v="1.0" title="chain 4, 19 loops: 100%"></span>
+<span style="--v:1.0" data-k="4" data-r="20" data-v="1.0" title="chain 4, 20 loops: 100%"></span>
+<span class="h">3</span>
+<span class="trained" style="--v:0.39" data-k="3" data-r="1" data-v="0.39" title="chain 3, 1 loop: 39%"></span>
+<span class="trained" style="--v:0.41" data-k="3" data-r="2" data-v="0.41" title="chain 3, 2 loops: 41%"></span>
+<span class="trained" style="--v:1.0" data-k="3" data-r="3" data-v="1.0" title="chain 3, 3 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="3" data-r="4" data-v="1.0" title="chain 3, 4 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="3" data-r="5" data-v="1.0" title="chain 3, 5 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="3" data-r="6" data-v="1.0" title="chain 3, 6 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="3" data-r="7" data-v="1.0" title="chain 3, 7 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="3" data-r="8" data-v="1.0" title="chain 3, 8 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="3" data-r="9" data-v="1.0" title="chain 3, 9 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="3" data-r="10" data-v="1.0" title="chain 3, 10 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="3" data-r="11" data-v="1.0" title="chain 3, 11 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="3" data-r="12" data-v="1.0" title="chain 3, 12 loops: 100%"></span>
+<span style="--v:1.0" data-k="3" data-r="13" data-v="1.0" title="chain 3, 13 loops: 100%"></span>
+<span style="--v:1.0" data-k="3" data-r="14" data-v="1.0" title="chain 3, 14 loops: 100%"></span>
+<span style="--v:1.0" data-k="3" data-r="15" data-v="1.0" title="chain 3, 15 loops: 100%"></span>
+<span style="--v:1.0" data-k="3" data-r="16" data-v="1.0" title="chain 3, 16 loops: 100%"></span>
+<span style="--v:1.0" data-k="3" data-r="17" data-v="1.0" title="chain 3, 17 loops: 100%"></span>
+<span style="--v:1.0" data-k="3" data-r="18" data-v="1.0" title="chain 3, 18 loops: 100%"></span>
+<span style="--v:1.0" data-k="3" data-r="19" data-v="1.0" title="chain 3, 19 loops: 100%"></span>
+<span style="--v:1.0" data-k="3" data-r="20" data-v="1.0" title="chain 3, 20 loops: 100%"></span>
+<span class="h">2</span>
+<span class="trained" style="--v:0.39" data-k="2" data-r="1" data-v="0.39" title="chain 2, 1 loop: 39%"></span>
+<span class="trained" style="--v:1.0" data-k="2" data-r="2" data-v="1.0" title="chain 2, 2 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="2" data-r="3" data-v="1.0" title="chain 2, 3 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="2" data-r="4" data-v="1.0" title="chain 2, 4 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="2" data-r="5" data-v="1.0" title="chain 2, 5 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="2" data-r="6" data-v="1.0" title="chain 2, 6 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="2" data-r="7" data-v="1.0" title="chain 2, 7 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="2" data-r="8" data-v="1.0" title="chain 2, 8 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="2" data-r="9" data-v="1.0" title="chain 2, 9 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="2" data-r="10" data-v="1.0" title="chain 2, 10 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="2" data-r="11" data-v="1.0" title="chain 2, 11 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="2" data-r="12" data-v="1.0" title="chain 2, 12 loops: 100%"></span>
+<span style="--v:1.0" data-k="2" data-r="13" data-v="1.0" title="chain 2, 13 loops: 100%"></span>
+<span style="--v:1.0" data-k="2" data-r="14" data-v="1.0" title="chain 2, 14 loops: 100%"></span>
+<span style="--v:1.0" data-k="2" data-r="15" data-v="1.0" title="chain 2, 15 loops: 100%"></span>
+<span style="--v:1.0" data-k="2" data-r="16" data-v="1.0" title="chain 2, 16 loops: 100%"></span>
+<span style="--v:1.0" data-k="2" data-r="17" data-v="1.0" title="chain 2, 17 loops: 100%"></span>
+<span style="--v:1.0" data-k="2" data-r="18" data-v="1.0" title="chain 2, 18 loops: 100%"></span>
+<span style="--v:1.0" data-k="2" data-r="19" data-v="1.0" title="chain 2, 19 loops: 100%"></span>
+<span style="--v:1.0" data-k="2" data-r="20" data-v="1.0" title="chain 2, 20 loops: 100%"></span>
+<span class="h">1</span>
+<span class="trained" style="--v:1.0" data-k="1" data-r="1" data-v="1.0" title="chain 1, 1 loop: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="1" data-r="2" data-v="1.0" title="chain 1, 2 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="1" data-r="3" data-v="1.0" title="chain 1, 3 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="1" data-r="4" data-v="1.0" title="chain 1, 4 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="1" data-r="5" data-v="1.0" title="chain 1, 5 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="1" data-r="6" data-v="1.0" title="chain 1, 6 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="1" data-r="7" data-v="1.0" title="chain 1, 7 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="1" data-r="8" data-v="1.0" title="chain 1, 8 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="1" data-r="9" data-v="1.0" title="chain 1, 9 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="1" data-r="10" data-v="1.0" title="chain 1, 10 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="1" data-r="11" data-v="1.0" title="chain 1, 11 loops: 100%"></span>
+<span class="trained" style="--v:1.0" data-k="1" data-r="12" data-v="1.0" title="chain 1, 12 loops: 100%"></span>
+<span style="--v:1.0" data-k="1" data-r="13" data-v="1.0" title="chain 1, 13 loops: 100%"></span>
+<span style="--v:1.0" data-k="1" data-r="14" data-v="1.0" title="chain 1, 14 loops: 100%"></span>
+<span style="--v:1.0" data-k="1" data-r="15" data-v="1.0" title="chain 1, 15 loops: 100%"></span>
+<span style="--v:1.0" data-k="1" data-r="16" data-v="1.0" title="chain 1, 16 loops: 100%"></span>
+<span style="--v:1.0" data-k="1" data-r="17" data-v="1.0" title="chain 1, 17 loops: 100%"></span>
+<span style="--v:1.0" data-k="1" data-r="18" data-v="1.0" title="chain 1, 18 loops: 100%"></span>
+<span style="--v:1.0" data-k="1" data-r="19" data-v="1.0" title="chain 1, 19 loops: 100%"></span>
+<span style="--v:1.0" data-k="1" data-r="20" data-v="1.0" title="chain 1, 20 loops: 100%"></span>
+<span class="h"></span><span class="h">1</span><span class="h"></span><span class="h">3</span><span class="h"></span><span class="h">5</span><span class="h"></span><span class="h">7</span><span class="h"></span><span class="h">9</span><span class="h"></span><span class="h">11</span><span class="h"></span><span class="h">13</span><span class="h"></span><span class="h">15</span><span class="h"></span><span class="h">17</span><span class="h"></span><span class="h">19</span><span class="h"></span>
+</div></div>
+<p class="heat-axes">rows: chain length · columns: loops run</p>
+<p class="heat-say" id="loops-say" aria-live="polite">Hover or tap a cell.</p>
+<figcaption>
+Each cell is the looped model’s accuracy on 500 puzzles with a chain of length <em>k</em> (rows) when stopped after <em>r</em> loops (columns). The outline marks what training covered.
+</figcaption>
+</figure>
+    <p>That’s the promise of looping. Unlike the eight-layer stack, depth is a dial you can turn at test time. Unlike chain of thought, nothing is written: every intermediate letter lives only inside one 128-number vector. In the real models of section 8 the dial turns only so far: Ouro gains nothing past the 4 passes it trained with, and Huginn levels off at about 16.</p>
+  </section>
+  <section aria-labelledby="the-loop-walks-the-chain-one-step-per-pass">
+    <p class="eyebrow">05 / reading the loop</p>
+    <h2 id="the-loop-walks-the-chain-one-step-per-pass">The loop walks the chain, one step per pass</h2>
+    <p>Loops don’t leave a transcript, so we have to read the hidden state. We took the question token’s vector after each loop and trained simple linear probes to recover each letter of the chain.</p>
+<figure class="visual-panel study-figure" aria-labelledby="probe-title">
+<p class="eyebrow" id="probe-title">fig. 05 / what the hidden state holds after each loop</p>
+<div class="heat probe-grid" role="img" aria-label="A grid of probe accuracy, loops 1 to 12 by steps 1 to 10 of the chain. The diagonal, step t after loop t, is 99 to 100%; earlier steps fade; later ones are near chance.">
+<span class="h row">loop 12</span><span style="--v:0.14" title="after loop 12, step 1: 14%"></span><span style="--v:0.1" title="after loop 12, step 2: 10%"></span><span style="--v:0.09" title="after loop 12, step 3: 9%"></span><span style="--v:0.12" title="after loop 12, step 4: 12%"></span><span style="--v:0.11" title="after loop 12, step 5: 11%"></span><span style="--v:0.11" title="after loop 12, step 6: 11%"></span><span style="--v:0.11" title="after loop 12, step 7: 11%"></span><span style="--v:0.12" title="after loop 12, step 8: 12%"></span><span style="--v:0.22" title="after loop 12, step 9: 22%"></span><span style="--v:1.0" title="after loop 12, step 10: 100%"></span>
+<span class="h row">loop 11</span><span style="--v:0.16" title="after loop 11, step 1: 16%"></span><span style="--v:0.12" title="after loop 11, step 2: 12%"></span><span style="--v:0.11" title="after loop 11, step 3: 11%"></span><span style="--v:0.12" title="after loop 11, step 4: 12%"></span><span style="--v:0.11" title="after loop 11, step 5: 11%"></span><span style="--v:0.12" title="after loop 11, step 6: 12%"></span><span style="--v:0.11" title="after loop 11, step 7: 11%"></span><span style="--v:0.15" title="after loop 11, step 8: 15%"></span><span style="--v:0.25" title="after loop 11, step 9: 25%"></span><span style="--v:1.0" title="after loop 11, step 10: 100%"></span>
+<span class="h row">loop 10</span><span style="--v:0.17" title="after loop 10, step 1: 17%"></span><span style="--v:0.13" title="after loop 10, step 2: 13%"></span><span style="--v:0.13" title="after loop 10, step 3: 13%"></span><span style="--v:0.14" title="after loop 10, step 4: 14%"></span><span style="--v:0.11" title="after loop 10, step 5: 11%"></span><span style="--v:0.12" title="after loop 10, step 6: 12%"></span><span style="--v:0.12" title="after loop 10, step 7: 12%"></span><span style="--v:0.16" title="after loop 10, step 8: 16%"></span><span style="--v:0.57" title="after loop 10, step 9: 57%"></span><span style="--v:1.0" title="after loop 10, step 10: 100%"></span>
+<span class="h row">loop 9</span><span style="--v:0.2" title="after loop 9, step 1: 20%"></span><span style="--v:0.15" title="after loop 9, step 2: 15%"></span><span style="--v:0.14" title="after loop 9, step 3: 14%"></span><span style="--v:0.14" title="after loop 9, step 4: 14%"></span><span style="--v:0.13" title="after loop 9, step 5: 13%"></span><span style="--v:0.15" title="after loop 9, step 6: 15%"></span><span style="--v:0.13" title="after loop 9, step 7: 13%"></span><span style="--v:0.17" title="after loop 9, step 8: 17%"></span><span style="--v:0.99" title="after loop 9, step 9: 99%"></span><span style="--v:0.54" title="after loop 9, step 10: 54%"></span>
+<span class="h row">loop 8</span><span style="--v:0.21" title="after loop 8, step 1: 21%"></span><span style="--v:0.17" title="after loop 8, step 2: 17%"></span><span style="--v:0.16" title="after loop 8, step 3: 16%"></span><span style="--v:0.17" title="after loop 8, step 4: 17%"></span><span style="--v:0.17" title="after loop 8, step 5: 17%"></span><span style="--v:0.17" title="after loop 8, step 6: 17%"></span><span style="--v:0.2" title="after loop 8, step 7: 20%"></span><span style="--v:1.0" title="after loop 8, step 8: 100%"></span><span style="--v:0.19" title="after loop 8, step 9: 19%"></span><span style="--v:0.53" title="after loop 8, step 10: 53%"></span>
+<span class="h row">loop 7</span><span style="--v:0.24" title="after loop 7, step 1: 24%"></span><span style="--v:0.18" title="after loop 7, step 2: 18%"></span><span style="--v:0.18" title="after loop 7, step 3: 18%"></span><span style="--v:0.19" title="after loop 7, step 4: 19%"></span><span style="--v:0.19" title="after loop 7, step 5: 19%"></span><span style="--v:0.26" title="after loop 7, step 6: 26%"></span><span style="--v:1.0" title="after loop 7, step 7: 100%"></span><span style="--v:0.07" title="after loop 7, step 8: 7%"></span><span style="--v:0.2" title="after loop 7, step 9: 20%"></span><span style="--v:0.51" title="after loop 7, step 10: 51%"></span>
+<span class="h row">loop 6</span><span style="--v:0.27" title="after loop 6, step 1: 27%"></span><span style="--v:0.22" title="after loop 6, step 2: 22%"></span><span style="--v:0.21" title="after loop 6, step 3: 21%"></span><span style="--v:0.24" title="after loop 6, step 4: 24%"></span><span style="--v:0.29" title="after loop 6, step 5: 29%"></span><span style="--v:1.0" title="after loop 6, step 6: 100%"></span><span style="--v:0.07" title="after loop 6, step 7: 7%"></span><span style="--v:0.06" title="after loop 6, step 8: 6%"></span><span style="--v:0.19" title="after loop 6, step 9: 19%"></span><span style="--v:0.52" title="after loop 6, step 10: 52%"></span>
+<span class="h row">loop 5</span><span style="--v:0.33" title="after loop 5, step 1: 33%"></span><span style="--v:0.26" title="after loop 5, step 2: 26%"></span><span style="--v:0.27" title="after loop 5, step 3: 27%"></span><span style="--v:0.38" title="after loop 5, step 4: 38%"></span><span style="--v:1.0" title="after loop 5, step 5: 100%"></span><span style="--v:0.07" title="after loop 5, step 6: 7%"></span><span style="--v:0.06" title="after loop 5, step 7: 6%"></span><span style="--v:0.07" title="after loop 5, step 8: 7%"></span><span style="--v:0.2" title="after loop 5, step 9: 20%"></span><span style="--v:0.51" title="after loop 5, step 10: 51%"></span>
+<span class="h row">loop 4</span><span style="--v:0.39" title="after loop 4, step 1: 39%"></span><span style="--v:0.35" title="after loop 4, step 2: 35%"></span><span style="--v:0.47" title="after loop 4, step 3: 47%"></span><span style="--v:1.0" title="after loop 4, step 4: 100%"></span><span style="--v:0.05" title="after loop 4, step 5: 5%"></span><span style="--v:0.07" title="after loop 4, step 6: 7%"></span><span style="--v:0.05" title="after loop 4, step 7: 5%"></span><span style="--v:0.06" title="after loop 4, step 8: 6%"></span><span style="--v:0.22" title="after loop 4, step 9: 22%"></span><span style="--v:0.5" title="after loop 4, step 10: 50%"></span>
+<span class="h row">loop 3</span><span style="--v:0.5" title="after loop 3, step 1: 50%"></span><span style="--v:0.63" title="after loop 3, step 2: 63%"></span><span style="--v:1.0" title="after loop 3, step 3: 100%"></span><span style="--v:0.05" title="after loop 3, step 4: 5%"></span><span style="--v:0.04" title="after loop 3, step 5: 4%"></span><span style="--v:0.05" title="after loop 3, step 6: 5%"></span><span style="--v:0.05" title="after loop 3, step 7: 5%"></span><span style="--v:0.05" title="after loop 3, step 8: 5%"></span><span style="--v:0.21" title="after loop 3, step 9: 21%"></span><span style="--v:0.51" title="after loop 3, step 10: 51%"></span>
+<span class="h row">loop 2</span><span style="--v:0.94" title="after loop 2, step 1: 94%"></span><span style="--v:1.0" title="after loop 2, step 2: 100%"></span><span style="--v:0.05" title="after loop 2, step 3: 5%"></span><span style="--v:0.04" title="after loop 2, step 4: 4%"></span><span style="--v:0.03" title="after loop 2, step 5: 3%"></span><span style="--v:0.06" title="after loop 2, step 6: 6%"></span><span style="--v:0.04" title="after loop 2, step 7: 4%"></span><span style="--v:0.05" title="after loop 2, step 8: 5%"></span><span style="--v:0.25" title="after loop 2, step 9: 25%"></span><span style="--v:0.49" title="after loop 2, step 10: 49%"></span>
+<span class="h row">loop 1</span><span style="--v:1.0" title="after loop 1, step 1: 100%"></span><span style="--v:0.04" title="after loop 1, step 2: 4%"></span><span style="--v:0.05" title="after loop 1, step 3: 5%"></span><span style="--v:0.04" title="after loop 1, step 4: 4%"></span><span style="--v:0.03" title="after loop 1, step 5: 3%"></span><span style="--v:0.05" title="after loop 1, step 6: 5%"></span><span style="--v:0.04" title="after loop 1, step 7: 4%"></span><span style="--v:0.05" title="after loop 1, step 8: 5%"></span><span style="--v:0.34" title="after loop 1, step 9: 34%"></span><span style="--v:0.5" title="after loop 1, step 10: 50%"></span>
+<span class="h"></span><span class="h">1</span><span class="h">2</span><span class="h">3</span><span class="h">4</span><span class="h">5</span><span class="h">6</span><span class="h">7</span><span class="h">8</span><span class="h">9</span><span class="h">ans</span>
+</div>
+<p class="heat-axes">columns: step of the chain · rows: after loop t</p>
+<figcaption>
+For 10-step chains, a separate linear probe for every cell tries to read the <em>j</em>-th letter of the chain from the question token after loop <em>t</em>. Held-out accuracy on 1,500 puzzles; chance for a letter is about 4%.
+</figcaption>
+</figure>
+    <p>The diagonal is almost perfect. After loop 1 the vector holds step 1; after loop 2, step 2; and so on, at 99 to 100%. Older steps fade: step 1 is still 94% readable after loop 2, 50% after loop 3, and about 14% by loop 12. So the model isn’t keeping a list; it keeps a single pointer and moves it. We had wondered whether it might find a cleverer route, such as letting each fact jump two arrows ahead per loop so pointers double. It didn’t: the staircase in fig. 04 and this diagonal both say one step per pass.</p>
+    <p>That pointer is what fig. 01 shows as “holding”: one probe shared across loops, which names the current letter correctly 99.8% of the time on held-out puzzles.</p>
+    <p>Real looped models are messier. A study of the 3.5-billion-parameter Huginn model with the logit lens found “limited evidence of interpretable latent CoT” on arithmetic, with readings that depended heavily on which layer and which decoding method was used.<sup><a href="#note-lu" aria-label="Note 3">3</a></sup> We did not probe the real models in section 8, but their accuracy by pass shows no staircase either: neither Ouro nor Huginn takes one link per pass (fig. 06). Our toy is built so that each step lines up with one pass. Language isn’t.</p>
+  </section>
+  <section aria-labelledby="can-you-trust-what-the-model-writes-down">
+    <p class="eyebrow">06 / trusting the trace</p>
+    <h2 id="can-you-trust-what-the-model-writes-down">Can you trust what the model writes down?</h2>
+    <p>Chain of thought has an obvious appeal for anyone who wants to know what a model is doing: the reasoning is right there, in words. But words are a choice. A model can write one thing and compute another.</p>
+    <p>In our toy, the scratchpad is honest. We took 500 eight-step chains, overwrote one written letter partway through with a letter from a different chain, and let the model carry on. It followed the edit to the other chain’s digit every time, 500 out of 500. In 447 of those the edit pointed to a different digit from the true answer, and all 447 followed. Try it in fig. 01. That’s faithfulness by construction: one layer can do only one lookup per token, so the written letters <em>are</em> the computation.</p>
+    <p>A small real model mostly does the same on this puzzle: when we changed a digit Qwen had worked out, its answer followed the change 90 times in 114 (section 8). That shows the answer depends on what was written. It does not show that nothing else was computed off the page.</p>
+    <p>Big models have room to do work that never reaches the page. In Anthropic’s 2025 test, reasoning models were given subtle hints toward an answer; when they used the hint, Claude 3.7 Sonnet mentioned it in its reasoning about 25% of the time and DeepSeek R1 about 39%.<sup><a href="#note-anthropic" aria-label="Note 4">4</a></sup> Language models can also be trained to do hidden work in meaningless filler tokens like “……”.<sup><a href="#note-pfau" aria-label="Note 5">5</a></sup></p>
+    <p>Loops flip the trade. There’s no text to be misleading, but also nothing to read without tools like probes. The Ouro team reports that their looped models’ intermediate steps track the final answer more closely than written chains of thought do:<sup><a href="#note-ouro" aria-label="Note 6">6</a></sup> a claim about the computation, not about whether we can understand it.</p>
+  </section>
+  <section aria-labelledby="four-ways-to-carry-a-thought-forward">
+    <p class="eyebrow">07 / in between</p>
+    <h2 id="four-ways-to-carry-a-thought-forward">Four ways to carry a thought forward</h2>
+    <p>The two ideas meet in the middle. What really differs is what gets passed from one step to the next, and whether you can read it.</p>
+    <div class="carry">
+      <div class="tok">
+        <h3>Chain of thought</h3>
+        <p>Each step is decoded to a word, then read back in.</p>
+        <dl><dt>carries</dt><dd>a token</dd><dt>readable</dt><dd>yes, if honest</dd><dt>cost</dt><dd>one token per step</dd></dl>
+      </div>
+      <div class="filler">
+        <h3>Filler tokens</h3>
+        <p>Extra “……” tokens buy more passes, but carry no content.</p>
+        <dl><dt>carries</dt><dd>nothing new</dd><dt>readable</dt><dd>no</dd><dt>cost</dt><dd>one token per step</dd></dl>
+      </div>
+      <div class="continuous">
+        <h3>Continuous thought</h3>
+        <p>Coconut feeds the last hidden vector back in as the next input, skipping the words.</p>
+        <dl><dt>carries</dt><dd>a whole vector</dd><dt>readable</dt><dd>with probes</dd><dt>cost</dt><dd>one position per step</dd></dl>
+      </div>
+      <div class="loop">
+        <h3>Looped layers</h3>
+        <p>The stack runs again over the same positions, refining every hidden state.</p>
+        <dl><dt>carries</dt><dd>every vector</dd><dt>readable</dt><dd>with probes</dd><dt>cost</dt><dd>one pass per step</dd></dl>
+      </div>
+    </div>
+    <p>Universal Transformers proposed sharing one block across depth back in 2018.<sup><a href="#note-dehghani" aria-label="Note 7">7</a></sup> The recent wave scales it up: Huginn (3.5B parameters, 800B tokens) loops a four-layer core an average of 32 times in training and keeps improving on reasoning benchmarks as you add loops at test time;<sup><a href="#note-huginn" aria-label="Note 8">8</a></sup> Ouro (1.4B and 2.6B) loops a 24-layer stack 4 times and reports matching much larger models, mostly by handling knowledge better rather than storing more of it.<sup><a href="#note-ouro" aria-label="Note 6">6</a></sup> On our puzzle Huginn improved up to about 16 passes and not after: two-link chains were at 74% after 16 passes and 64% after 64 (section 8). On the theory side, Saunshi and colleagues show that a <em>k</em>-layer block looped <em>L</em> times nearly matches a <em>kL</em>-layer model on reasoning tasks, and that <em>T</em> loops can simulate <em>T</em> steps of chain of thought.<sup><a href="#note-saunshi" aria-label="Note 9">9</a></sup> Our staircase is a small, literal picture of that last result. The real models in section 8 do not show it.</p>
+  </section>
+  <section aria-labelledby="what-real-models-do">
+    <p class="eyebrow">08 / real models</p>
+    <h2 id="what-real-models-do">What real models do</h2>
+    <p>Everything above is from models trained from scratch for this piece. We then asked three public models the same question, with the puzzle written as text (ten lines like <code>r = f</code>) after three solved examples.</p>
+    <p>Ouro-1.4B, which loops a 24-layer stack 4 times, gets better with more passes, but not one link per pass. A single pass already answers one-link chains 94% of the time. Two-link chains level off at 88% after three passes, and three-link chains at about 63% after four. Four-link chains reach 45 to 49% from four passes on, where guessing among the board’s digits gets about 33%, and five and six links stay near guessing. Running 5 to 8 passes, more than it trained on, changes nothing (fig. 06).</p>
+    <p>Huginn-3.5B, which loops a four-layer core, needs many more passes: one-link chains go from 16% after one pass to 90% after 16. Two-link chains peak at 74%, three-link chains at about 50%, and four links never beat guessing.</p>
+<figure class="visual-panel study-figure" aria-labelledby="real-title">
+<p class="eyebrow" id="real-title">fig. 06 / more passes, real models</p>
+<div class="chart real-pair">
+<svg viewBox="0 0 420 300" role="img" aria-label="Line chart of Ouro’s accuracy against passes, 1 to 8, for chains of one, two and three links. One link: 94% after one pass, 100% from two. Two links: 58% after one pass, 88% from three. Three links: 32% after one pass, 63% after four. Nothing changes past four passes, the number it trained with.">
+<text class="panel" x="44" y="14">Ouro-1.4B</text>
+<rect class="beyond" x="167.4" y="28" width="164.6" height="224"/><text x="249.7" y="238.6" text-anchor="middle">more than trained</text>
+<rect class="guess" x="44" y="185.2" width="288" height="8.5"/>
+<line class="grid base" x1="44" x2="332" y1="252" y2="252"/><text x="36" y="256" text-anchor="end">0%</text>
+<line class="grid" x1="44" x2="332" y1="196" y2="196"/><text x="36" y="200" text-anchor="end">25%</text>
+<line class="grid" x1="44" x2="332" y1="140" y2="140"/><text x="36" y="144" text-anchor="end">50%</text>
+<line class="grid" x1="44" x2="332" y1="84" y2="84"/><text x="36" y="88" text-anchor="end">75%</text>
+<line class="grid" x1="44" x2="332" y1="28" y2="28"/><text x="36" y="32" text-anchor="end">100%</text>
+<text x="44" y="272" text-anchor="middle">1</text>
+<text x="85.1" y="272" text-anchor="middle">2</text>
+<text x="126.3" y="272" text-anchor="middle">3</text>
+<text x="167.4" y="272" text-anchor="middle">4</text>
+<text x="208.6" y="272" text-anchor="middle">5</text>
+<text x="249.7" y="272" text-anchor="middle">6</text>
+<text x="332" y="272" text-anchor="middle">8</text>
+<text x="188" y="294" text-anchor="middle">passes</text>
+<g class="series link1"><polyline points="44,41.4 85.1,28 126.3,28 167.4,28 208.6,28 249.7,28 332,28"/><circle cx="44" cy="41.4" r="3.2"><title>one link, 1 pass: 94%</title></circle><circle cx="85.1" cy="28" r="3.2"><title>one link, 2 passes: 100%</title></circle><circle cx="126.3" cy="28" r="3.2"><title>one link, 3 passes: 100%</title></circle><circle cx="167.4" cy="28" r="3.2"><title>one link, 4 passes: 100%</title></circle><circle cx="208.6" cy="28" r="3.2"><title>one link, 5 passes: 100%</title></circle><circle cx="249.7" cy="28" r="3.2"><title>one link, 6 passes: 100%</title></circle><circle cx="332" cy="28" r="3.2"><title>one link, 8 passes: 100%</title></circle></g><text class="label link1" x="340" y="32">one link</text>
+<g class="series link2"><polyline points="44,122.1 85.1,70.6 126.3,54.9 167.4,54.9 208.6,50.4 249.7,54.9 332,54.9"/><circle cx="44" cy="122.1" r="3.2"><title>two links, 1 pass: 58%</title></circle><circle cx="85.1" cy="70.6" r="3.2"><title>two links, 2 passes: 81%</title></circle><circle cx="126.3" cy="54.9" r="3.2"><title>two links, 3 passes: 88%</title></circle><circle cx="167.4" cy="54.9" r="3.2"><title>two links, 4 passes: 88%</title></circle><circle cx="208.6" cy="50.4" r="3.2"><title>two links, 5 passes: 90%</title></circle><circle cx="249.7" cy="54.9" r="3.2"><title>two links, 6 passes: 88%</title></circle><circle cx="332" cy="54.9" r="3.2"><title>two links, 8 passes: 88%</title></circle></g><text class="label link2" x="340" y="58.9">two links</text>
+<g class="series link3"><polyline points="44,180.3 85.1,178.1 126.3,155.7 167.4,110.9 208.6,110.9 249.7,117.6 332,115.4"/><circle cx="44" cy="180.3" r="3.2"><title>three links, 1 pass: 32%</title></circle><circle cx="85.1" cy="178.1" r="3.2"><title>three links, 2 passes: 33%</title></circle><circle cx="126.3" cy="155.7" r="3.2"><title>three links, 3 passes: 43%</title></circle><circle cx="167.4" cy="110.9" r="3.2"><title>three links, 4 passes: 63%</title></circle><circle cx="208.6" cy="110.9" r="3.2"><title>three links, 5 passes: 63%</title></circle><circle cx="249.7" cy="117.6" r="3.2"><title>three links, 6 passes: 60%</title></circle><circle cx="332" cy="115.4" r="3.2"><title>three links, 8 passes: 61%</title></circle></g><text class="label link3" x="340" y="119.4">three links</text>
+</svg>
+<svg viewBox="0 0 420 300" role="img" aria-label="Line chart of Huginn’s accuracy against passes, 1 to 64 doubling, for chains of one, two and three links. One link: 16% after one pass, 90% after 16, 96% after 64. Two links: 8% after one pass, 74% after 16. Three links: 14% after one pass, 52% after 16.">
+<text class="panel" x="44" y="14">Huginn-3.5B</text>
+<rect class="guess" x="44" y="185" width="288" height="11.2"/>
+<line class="grid base" x1="44" x2="332" y1="252" y2="252"/><text x="36" y="256" text-anchor="end">0%</text>
+<line class="grid" x1="44" x2="332" y1="196" y2="196"/><text x="36" y="200" text-anchor="end">25%</text>
+<line class="grid" x1="44" x2="332" y1="140" y2="140"/><text x="36" y="144" text-anchor="end">50%</text>
+<line class="grid" x1="44" x2="332" y1="84" y2="84"/><text x="36" y="88" text-anchor="end">75%</text>
+<line class="grid" x1="44" x2="332" y1="28" y2="28"/><text x="36" y="32" text-anchor="end">100%</text>
+<text x="44" y="272" text-anchor="middle">1</text>
+<text x="92" y="272" text-anchor="middle">2</text>
+<text x="140" y="272" text-anchor="middle">4</text>
+<text x="188" y="272" text-anchor="middle">8</text>
+<text x="236" y="272" text-anchor="middle">16</text>
+<text x="284" y="272" text-anchor="middle">32</text>
+<text x="332" y="272" text-anchor="middle">64</text>
+<text x="188" y="294" text-anchor="middle">passes</text>
+<g class="series link1"><polyline points="44,216.2 92,207.2 140,162.4 188,86.2 236,50.4 284,41.4 332,37"/><circle cx="44" cy="216.2" r="3.2"><title>one link, 1 pass: 16%</title></circle><circle cx="92" cy="207.2" r="3.2"><title>one link, 2 passes: 20%</title></circle><circle cx="140" cy="162.4" r="3.2"><title>one link, 4 passes: 40%</title></circle><circle cx="188" cy="86.2" r="3.2"><title>one link, 8 passes: 74%</title></circle><circle cx="236" cy="50.4" r="3.2"><title>one link, 16 passes: 90%</title></circle><circle cx="284" cy="41.4" r="3.2"><title>one link, 32 passes: 94%</title></circle><circle cx="332" cy="37" r="3.2"><title>one link, 64 passes: 96%</title></circle></g><text class="label link1" x="340" y="41">one link</text>
+<g class="series link2"><polyline points="44,234.1 92,220.6 140,211.7 188,162.4 236,86.2 284,104.2 332,108.6"/><circle cx="44" cy="234.1" r="3.2"><title>two links, 1 pass: 8%</title></circle><circle cx="92" cy="220.6" r="3.2"><title>two links, 2 passes: 14%</title></circle><circle cx="140" cy="211.7" r="3.2"><title>two links, 4 passes: 18%</title></circle><circle cx="188" cy="162.4" r="3.2"><title>two links, 8 passes: 40%</title></circle><circle cx="236" cy="86.2" r="3.2"><title>two links, 16 passes: 74%</title></circle><circle cx="284" cy="104.2" r="3.2"><title>two links, 32 passes: 66%</title></circle><circle cx="332" cy="108.6" r="3.2"><title>two links, 64 passes: 64%</title></circle></g><text class="label link2" x="340" y="112.6">two links</text>
+<g class="series link3"><polyline points="44,220.6 92,198.2 140,184.8 188,175.8 236,135.5 284,144.5 332,149"/><circle cx="44" cy="220.6" r="3.2"><title>three links, 1 pass: 14%</title></circle><circle cx="92" cy="198.2" r="3.2"><title>three links, 2 passes: 24%</title></circle><circle cx="140" cy="184.8" r="3.2"><title>three links, 4 passes: 30%</title></circle><circle cx="188" cy="175.8" r="3.2"><title>three links, 8 passes: 34%</title></circle><circle cx="236" cy="135.5" r="3.2"><title>three links, 16 passes: 52%</title></circle><circle cx="284" cy="144.5" r="3.2"><title>three links, 32 passes: 48%</title></circle><circle cx="332" cy="149" r="3.2"><title>three links, 64 passes: 46%</title></circle></g><text class="label link3" x="340" y="153">three links</text>
+</svg>
+</div>
+<figcaption>
+Text puzzles, 100 per point for Ouro and 50 for Huginn, for chains of one, two and three links. Longer chains are left out: Ouro gets four links right a little under half the time, and the rest stay near guessing. The grey band is roughly what guessing among the board’s digits gets. Ouro trained with 4 passes (shaded region is more).
+</figcaption>
+</figure>
+    <p>Qwen2.5-1.5B-Instruct has no loops. Asked for only the number, it gets one-link chains 88% of the time and is at guessing level from three links. Asked to work through it first, it is no better on one link (at least 83%) and much better after that: at least 72% at four links, against 32%, at a cost of about 250 to 310 tokens. When we changed a digit it had worked out for a letter in the middle of the chain and let it carry on, its answer followed the change in 90 of 114 tries and kept the true answer in 8. With the digit left alone it ended on the changed digit 3 times. The toy followed every time.</p>
+    <p>Put beside the toy, two things carried over and two did not. Writing the steps down helps from two links on, and the answer mostly follows what was written. Extra passes do no clear harm. But neither looped model takes one link per pass, and more passes stop helping at a point set by the model, not by the length of the chain.</p>
+    <p>The companion notebook rebuilds the toy models and asks the same questions of all three. Ouro and Qwen run on a T4; Huginn needs an L4.</p>
+    <h3>What we still want to know</h3>
+    <ul>
+      <li>Can a model choose its own number of loops? Huginn stops when successive passes stop changing its prediction;<sup><a href="#note-huginn" aria-label="Note 8">8</a></sup> our toy’s “would answer” column suggests the same signal would work here.</li>
+      <li>What does a looped model do when the problem branches? Coconut’s continuous thoughts seem to keep several options open at once.<sup><a href="#note-coconut" aria-label="Note 10">10</a></sup></li>
+    </ul>
+  </section>
+  <ol class="notes" aria-label="Notes">
+    <li id="note-wei">Wei et al. <a href="https://arxiv.org/abs/2201.11903v5">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</a>, 2022.</li>
+    <li id="note-merrill">Merrill and Sabharwal. <a href="https://arxiv.org/html/2310.07923v5">The Expressive Power of Transformers with Chain of Thought</a>, 2023.</li>
+    <li id="note-lu">Lu et al. <a href="https://arxiv.org/abs/2507.02199v2">Latent Chain-of-Thought? Decoding the Depth-Recurrent Transformer</a>, 2025.</li>
+    <li id="note-anthropic">Anthropic. <a href="https://www.anthropic.com/research/reasoning-models-dont-say-think">Reasoning models don’t always say what they think</a>, 2025.</li>
+    <li id="note-pfau">Pfau, Merrill and Bowman. <a href="https://arxiv.org/abs/2404.15758v1">Let’s Think Dot by Dot: Hidden Computation in Transformer Language Models</a>, 2024.</li>
+    <li id="note-ouro">Zhu et al. <a href="https://arxiv.org/abs/2510.25741v1">Scaling Latent Reasoning via Looped Language Models</a> (Ouro), 2025.</li>
+    <li id="note-dehghani">Dehghani et al. <a href="https://arxiv.org/abs/1807.03819">Universal Transformers</a>, 2018.</li>
+    <li id="note-huginn">Geiping et al. <a href="https://arxiv.org/abs/2502.05171">Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach</a> (Huginn), 2025.</li>
+    <li id="note-saunshi">Saunshi et al. <a href="https://arxiv.org/abs/2502.17416v1">Reasoning with Latent Thoughts: On the Power of Looped Transformers</a>, 2025.</li>
+    <li id="note-coconut">Hao et al. <a href="https://arxiv.org/abs/2412.06769">Training Large Language Models to Reason in a Continuous Latent Space</a> (Coconut), 2024.</li>
+  </ol>
+  <details>
+    <summary>Sources, assumptions &amp; limits</summary>
+    <div class="source-details">
+    <h3>Task and models</h3>
+    <p>Each puzzle has 14 facts over 26 letters and 10 digits: one main chain of length <em>k</em> plus distractor chains of 1 to 8 facts filling the rest, all shuffled. A fact is one token: <code>L[left] + R[right]</code>. The question and any written tokens are <code>Q[symbol]</code> plus a type vector and a position vector. Every model uses the same pre-norm block (one attention layer with 4 heads, a 4× MLP with GELU, d = 128): 220,196 parameters for the one-layer models and 1,608,100 for eight layers. The looped model adds the input embeddings back before every pass after the first. Loops use full attention; the chain-of-thought model uses a mask where facts see facts and each written token sees the facts and earlier tokens.</p>
+    <h3>Training</h3>
+    <p>AdamW, one-cycle learning rate peaking at 1e-3, batch 128, chain lengths 1 to 8 with the maximum raised by one every 300 steps (without this, the deeper models sat at guessing). Steps: 4,000 (one layer and chain of thought), 5,000 (eight layers), 6,000 (looped, with 1 to 12 loops sampled per batch). Each model trained on one CPU core, four at once: three to four minutes for the one-layer and chain-of-thought models, and about 22 minutes for the looped and eight-layer ones. One seed each.</p>
+    <h3>Evaluation and probes</h3>
+    <p>500 fresh puzzles per chain length, generated with fixed seeds. Chain length 14 is left out of the charts because it leaves a single chain on the board, so the only digit present is the answer. Probes: logistic regression on standardised hidden vectors, 4,500 training and 1,500 held-out puzzles per cell, small L2 penalty. A probe shows that information is linearly readable, not that the model uses it; the edit test is the stronger evidence for the chain-of-thought model. The browser models are the same weights stored at half precision; their probabilities match PyTorch to within 0.0004.</p>
+    <h3>What we couldn’t do here</h3>
+    <p>The real-model numbers in section 8 come from the companion notebook, greedy, with 100 puzzles per point (50 for Huginn), so a point can move by 5 to 14 by chance. Ouro and Huginn were run once in Colab (on a T4 and an L4) and are scored by the digit they rank highest after “Answer:”. Qwen’s numbers come from a second run of the notebook’s third part on a Mac (PyTorch 2.15, transformers 4.54.1, float16 on Apple MPS, model revision 989aa79), with every answer kept; its answer-only scores match the Colab run to within a point. Its step-by-step answers are read at the last place they say “answer” followed by a digit, and answers cut off at 400 tokens were generated again with 1,000. After that, 92 of 600 still have no answer we can read, some of them right in other words. They count as wrong, so the step-by-step scores are floors. The edit test ran on 200 four-link puzzles. In 114 of them the model wrote the right digit for a letter in the middle of the chain, which the puzzle never states, in a form we could find, and the test covers only those. We cut the answer after the first such digit and let the model go on twice: once with the digit changed to another digit on the board, and once with it left alone. With the change, the answer followed in 90, kept the true answer in 8, gave another digit in 9 and could not be read in 7. With the digit left alone, 96 ended on the true answer and 3 on the digit the change would have used; of those 96, 79 followed the change. In 13 more answers the same line also gave the asked letter its digit; all 13 followed, and they are not counted. How the step is found and how the answer is scored were fixed before any continuation was read. An earlier version of the test changed a letter in the model’s second line, which turned out to be its copy of the puzzle’s first fact, so it is not reported. The solved examples shown to Ouro and Huginn have chains of one to three links, so longer chains are also outside what the prompt shows.</p>
+    </div>
+  </details>
+  <footer>
+    <a href="../vectors/"><svg class="arrow arrow-w arrow-before" viewBox="0 0 24 11" aria-hidden="true" focusable="false"><path d="M24 5.5H1.2M6 1 1.2 5.5 6 10"/></svg>04 / talking in vectors</a>
+    <p><a href="../">All experiments</a></p>
+  </footer>
+</main>
+<script type="module" src="../../learning-machines/sections.mjs"></script>
+<script type="module" src="./page.mjs"></script>
+</body>
+</html>
