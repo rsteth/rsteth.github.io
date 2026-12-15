@@ -34,7 +34,9 @@ repository root. The site has no build step or package dependencies.
 
 ## Learning Machines
 
-The sparse companion pages live under `/learning-machines/`. Mechanics are vendored from `rsteth/learning-machines` at the exact commit and SHA-256 in `learning-machines/attention-and-memory/mechanics-pin.json`. No runtime network dependency or build step.
+The published companion pages live under `/learning-machines/`. Article prose and layout in the generated HTML are build output, not the authoring source. Ask the author for the current source before editing those. The sync commands below update pinned mechanics and their provenance, not article prose. The `draft/shape-of-uncertainty` branch is a historical draft with older series numbering; do not use its index as the current series list.
+
+Mechanics are vendored from `rsteth/learning-machines` at the exact commit and SHA-256 in `learning-machines/attention-and-memory/mechanics-pin.json`. No runtime network dependency or build step.
 
 Update reproducibly from a committed experiment:
 
