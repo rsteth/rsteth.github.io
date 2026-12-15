@@ -1,35 +1,35 @@
 .atlas-geometry [hidden]{display:none!important}
+.atlas-geometry figcaption{margin:0 0 16px}
 .atlas-geometry .ag-instrument{display:grid;gap:12px}
 .atlas-geometry .ag-ready{display:grid;gap:12px;min-width:0}
+.atlas-geometry .ag-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
 .atlas-geometry .ag-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .atlas-geometry .ag-controls label{display:flex;gap:8px;align-items:center}
-.atlas-geometry .ag-controls output,.atlas-geometry .ag-controls label,.atlas-geometry .ag-controls button,.atlas-geometry .ag-controls select,.atlas-geometry .ag-ready p,.atlas-geometry .ag-status,.atlas-geometry .ag-lists{font:var(--type-label)/1.5 var(--font-mono)}
-.atlas-geometry .ag-controls button,.atlas-geometry .ag-controls select,.atlas-geometry .ag-lists button{appearance:none;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:4px;padding:4px 8px;min-height:32px}
-.atlas-geometry .ag-controls button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.atlas-geometry .ag-controls output,.atlas-geometry .ag-controls label,.atlas-geometry .ag-controls select,.atlas-geometry .ag-ready p,.atlas-geometry .ag-status{font:var(--type-label)/1.5 var(--font-mono)}
+.atlas-geometry .ag-controls select{appearance:none;background:var(--paper);color:var(--ink);border:1px solid var(--control-edge);border-radius:4px;padding:4px 8px;min-height:32px;cursor:pointer}
 .atlas-geometry input[type=range]{width:112px;accent-color:var(--accent)}
-.atlas-geometry .ag-pane,.atlas-geometry .ag-ready p{margin:0}
-.atlas-geometry .ag-panes,.atlas-geometry .ag-lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.atlas-geometry .ag-pane{border:1px solid var(--line);min-width:0;padding:12px;color:var(--muted)}
-.atlas-geometry .ag-pane h3{margin:0;font:500 20px/1.2 var(--font-heading);color:var(--ink)}
-/* The selected slanted sheet uses the same silhouette as the handoff stacks. */
-.atlas-geometry .ag-deck{display:block;width:100%;height:76px;margin:8px auto 0}
+.atlas-geometry .ag-ready p{margin:0}
+.atlas-geometry .ag-panes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px;row-gap:0}
+.atlas-geometry .ag-pane{display:grid;grid-template-rows:subgrid;grid-row:span 3;row-gap:0;border:1px solid var(--line);background:var(--paper);min-width:0;padding:0;margin:0}
+.atlas-geometry .ag-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.atlas-geometry .ag-head h3{margin:0;font:500 16px/1.2 var(--font-heading);color:var(--ink)}
+.atlas-geometry .ag-deck{display:block;width:96px;height:54px;flex-shrink:0}
 .atlas-geometry .ag-deck polygon{fill:var(--paper);stroke:var(--muted);stroke-width:.6px;paint-order:stroke}
 .atlas-geometry .ag-deck .ag-selected-sheet{fill:var(--accent);stroke:var(--accent);stroke-width:1px}
-.atlas-geometry .ag-deck .ag-unfold{fill:none;stroke:var(--accent);stroke-width:.8px;stroke-dasharray:3 2}
-.atlas-geometry .ag-deck text{fill:var(--ink);font:var(--type-label) var(--font-mono)}
+.atlas-geometry .ag-deck .ag-unfold{fill:none;stroke:var(--accent);stroke-width:.9px;stroke-dasharray:2 2}
+.atlas-geometry .ag-deck text{font:10px var(--font-mono)}
+.atlas-geometry .ag-deck .ag-deck-kind{fill:var(--muted)}
+.atlas-geometry .ag-deck .ag-deck-num{fill:var(--ink)}
 .atlas-geometry .ag-pane canvas{display:block;width:100%;aspect-ratio:1;touch-action:pan-y;cursor:grab}
 .atlas-geometry .ag-pane canvas:active{cursor:grabbing}
-.atlas-geometry .ag-evidence{display:grid;gap:8px}
-.atlas-geometry .ag-counts{display:flex;flex-wrap:wrap;gap:12px 20px;font:var(--type-text)/1.5 var(--font-mono)}
-.atlas-geometry .ag-counts strong{color:var(--accent)}
-.atlas-geometry .ag-lists ol{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px}
-.atlas-geometry .ag-lists summary{cursor:pointer}
-.atlas-geometry .ag-lists button{font:inherit}
-.atlas-geometry .ag-lists li[data-shared=true] button{border-color:var(--accent)}
+.atlas-geometry .ag-foot{margin:0;padding:8px 12px;border-top:1px solid var(--line);color:var(--muted);font:var(--type-label)/1.4 var(--font-mono)}
+.atlas-geometry figcaption strong{color:var(--accent)}
+.atlas-geometry .ag-picked{font:var(--type-label)/1.5 var(--font-mono);color:var(--muted)}
 .atlas-geometry .ag-space-control{display:none!important}
-@media(max-width:640px){
+@media(max-width:720px){
   .atlas-geometry .ag-space-control{display:flex!important}
-  .atlas-geometry .ag-panes,.atlas-geometry .ag-lists{grid-template-columns:1fr}
+  .atlas-geometry .ag-panes{grid-template-columns:1fr}
+  .atlas-geometry .ag-pane{display:block;grid-row:auto}
   .atlas-geometry .ag-panes[data-active="0"] .ag-pane:not([data-space="0"]),
   .atlas-geometry .ag-panes[data-active="1"] .ag-pane:not([data-space="1"]),
   .atlas-geometry .ag-panes[data-active="2"] .ag-pane:not([data-space="2"]){display:none}

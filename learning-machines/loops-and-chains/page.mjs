@@ -1,20 +1,8 @@
-// 05 / loops and chains: the machine in fig. 01, and the line under fig. 04 that reads out the cell under the pointer.
+// 05 / loops and chains: the machine in fig. 01.
 // The two models in weights.json are the trained ones, stored at half precision, and run here in plain JavaScript:
 // one pre-norm transformer block (4 heads, d = 128), applied in a loop or once per written token.
-import {arrowSVG} from '../arrows.mjs';
 const $ = s => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-// fig. 04: the cell under the pointer or finger, in words.
-{
-  const grid = $('.loops-grid'), say = $('#loops-say');
-  const show = e => {
-    const d = e.target.dataset; if (!d || !d.k) return;
-    const k = +d.k, r = +d.r, v = Math.round(+d.v * 100);
-    say.textContent = `Chain of ${k}, stopped after ${r} loop${r > 1 ? 's' : ''}: ${v}% right${r < k ? ', which is guessing' : ''}${k > 8 || r > 12 ? ' (beyond training)' : ''}.`;
-  };
-  if (grid && say) { grid.addEventListener('pointerover', show); grid.addEventListener('click', show); }
-}
 
 // ---------- the network ----------
 const f16 = b64 => {
@@ -100,22 +88,32 @@ function probe(spec) {
 
 // ---------- the machine ----------
 const SYM = [...'abcdefghijklmnopqrstuvwxyz0123456789'], NF = 14, MAXL = 16;
-const S = { mode: 'loop', k: 5, r: 0, facts: [], q: 0, chain: [], chains: [], runs: null, tok: [], edited: -1, att: null, seed: 7 };
+const S = { mode: 'loop', k: 3, r: 0, facts: [], q: 0, chain: [], chains: [], runs: null, tok: [], tokP: [], tokAtt: [], edited: -1, seed: 7 };
 let LM = null, CM = null, PR = null, timer = null;
 const figure = $('#machine');
 const rnd = () => { S.seed = (S.seed * 1103515245 + 12345) % 2147483648; return S.seed / 2147483648; };
 const pick = a => a[Math.floor(rnd() * a.length)];
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const sym = (n, cls = '') => `<b${cls ? ` class="${cls}"` : ''}>${SYM[n]}</b>`;
 
-function newPuzzle() {
-  const k = S.k, L = shuffle([...Array(26).keys()]); let used = k, rem = NF - k;
-  const chains = [[L.slice(0, k), 26 + Math.floor(rnd() * 10)]];
+function newPuzzle(preset = false) {
+  const k = S.k;
+  let L, chains, used, rem;
+  if (preset && k === 3) {
+    const main = [1, 9, 16]; // b, j, q
+    L = [...main, ...shuffle([...Array(26).keys()].filter(x => !main.includes(x)))];
+    chains = [[main, 30]];   // 4
+    used = 3; rem = NF - 3;
+  } else {
+    L = shuffle([...Array(26).keys()]);
+    chains = [[L.slice(0, k), 26 + Math.floor(rnd() * 10)]];
+    used = k; rem = NF - k;
+  }
   while (rem > 0) { const m = Math.min(rem, 1 + Math.floor(rnd() * 8)); chains.push([L.slice(used, used + m), 26 + Math.floor(rnd() * 10)]); used += m; rem -= m; }
   const facts = []; chains.forEach(([vs, d]) => vs.forEach((v, i) => facts.push([v, i + 1 < vs.length ? vs[i + 1] : d])));
   S.facts = shuffle(facts); S.q = chains[0][0][0]; S.chain = [...chains[0][0].slice(1), chains[0][1]]; S.chains = chains;
-  S.r = 0; S.tok = []; S.edited = -1; S.att = null; S.runs = LM ? LM.loops(S.facts, S.q, MAXL) : null; stop(); draw();
+  S.r = 0; S.tok = []; S.tokP = []; S.tokAtt = []; S.edited = -1; S.runs = LM ? LM.loops(S.facts, S.q, MAXL) : null; stop(); draw();
 }
 function follow(x) { const d = new Map(S.facts); const path = []; while (x < 26 && path.length < 20) { x = d.get(x); path.push(x); } return path; }
 
@@ -124,7 +122,7 @@ function drawChips(att) {
   $('#chips').innerHTML = S.facts.map(([l, r], i) => {
     const a = att ? att[i] : 0;
     const style = att ? ` style="background:color-mix(in oklab, var(${c}) ${Math.round(Math.min(1, a * 1.3) * 55)}%, var(--paper));${i === top ? `border-color:var(${c})` : ''}"` : '';
-    return `<span class="chip"${style} aria-label="${SYM[l]} to ${SYM[r]}">${SYM[l]}${arrowSVG('e')}${SYM[r]}</span>`;
+    return `<span class="chip"${style} aria-label="${SYM[l]} to ${SYM[r]}">${SYM[l]} -&gt; ${SYM[r]}</span>`;
   }).join('') + `<span class="chip q">? ${SYM[S.q]}</span>`;
 }
 // The chains as rows of nodes; a digit can end more than one chain, so each digit node is told apart by its row.
@@ -143,76 +141,123 @@ function drawChains(visited, cur) {
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.maxHeight = (H * 1.15) + 'px'; svg.innerHTML = s;
 }
 
+function qBucket() {
+  return `<span class="bucket q"><span class="b-top">question</span><span class="b-sym">? ${SYM[S.q]}</span><span class="b-sub">${plural(S.k, 'link')}</span></span>`;
+}
+
 function draw() {
   const loopMode = S.mode === 'loop';
-  $('#loop-run').hidden = !loopMode; $('#tok-run').hidden = loopMode; figure.classList.toggle('tok', !loopMode);
+  figure.classList.toggle('tok', !loopMode);
   $('#mode-loop').setAttribute('aria-pressed', loopMode); $('#mode-tok').setAttribute('aria-pressed', !loopMode);
+  $('#run-lab').textContent = loopMode
+    ? 'One layer, applied again and again to its own continuous hidden state'
+    : 'The same single layer, committing to one discrete token per trip';
   const ans = S.chain[S.chain.length - 1];
   if (!LM) { $('#chips').innerHTML = ''; return; }
   if (loopMode) {
-    const r = S.r, runs = S.runs.slice(0, r); $('#loop-count').textContent = r;
+    const r = S.r, runs = S.runs.slice(0, r);
+    $('#run-count').textContent = plural(r, 'loop');
+    $('#run-less').disabled = r === 0;
+    $('#run-more').disabled = r >= MAXL;
+    $('#run-reset').disabled = r === 0;
     const vis = new Map([[S.q, 0]]); let cur = S.q;
-    const rows = runs.map((o, i) => {
-      const hi = argmax(PR(o.state)), di = argmax(o.p), conf = o.p[di];
+    const cards = runs.map((o, i) => {
+      const hp = PR(o.state), hi = argmax(hp), di = argmax(o.p), conf = o.p[di], pct = Math.round(conf * 100);
       if (hi < 26) { vis.set(hi, 0); cur = hi; }
-      return `<div class="row${i === r - 1 ? ' cur' : ''}"><span>loop ${i + 1}</span><span class="hold">${hi < 26 ? SYM[hi] : '·'}</span>`
-        + `<span class="bar" title="confidence"><i class="${di === ans ? 'right' : ''}" style="width:${conf * 100}%"></i></span><span class="would">${SYM[di]} ${Math.round(conf * 100)}%</span></div>`;
+      const right = di === ans, full = pct >= 99 ? ' full' : '', isCur = i === r - 1 ? ' cur' : '';
+      return `<span class="bucket loop-b${right ? ' right' : ''}${full}${isCur}" title="Loop ${i + 1}: holding ${SYM[hi]}, would answer ${SYM[di]} (${pct}%)">`
+        + `<i class="water" style="height:${pct}%"></i>`
+        + `<span class="b-top">loop ${i + 1}</span><span class="b-sym">${SYM[hi]}</span><span class="b-sub">ans ${SYM[di]}·${pct}%</span></span>`;
     });
     if (r >= S.k) vis.set(ans, 0);
-    $('#loop-rows').innerHTML = `<div class="row head"><span></span><span>holding</span><span>would answer</span><span></span></div>` + rows.join('');
+    $('#buckets').innerHTML = qBucket() + cards.join('');
     drawChips(r ? runs[r - 1].attn : null); drawChains(vis, r >= S.k ? ans : cur);
     const last = runs[r - 1], di = last ? argmax(last.p) : -1;
-    $('#say').innerHTML = r === 0 ? `The question asks where ${sym(S.q)} leads. That takes ${plural(S.k, 'lookup')}. Press + to run the layer once.`
+    $('#say').innerHTML = r === 0 ? `The question asks where ${sym(S.q)} leads. That takes ${plural(S.k, 'lookup')}. Press Play or + to run the layer.`
       : r < S.k ? `After ${plural(r, 'loop')} the hidden state points at ${sym(S.chain[r - 1], 'loop')}, ${plural(S.k - r, 'step')} short. Stopped now it would say ${sym(di)}, a guess.`
       : `${di === ans ? 'Right' : 'Wrong'}: ${sym(di)} after ${plural(r, 'loop')}. ${r > S.k ? 'Extra loops leave the answer where it is.' : `Exactly ${plural(S.k, 'loop')} for ${plural(S.k, 'lookup')}.`}`;
   } else {
     const toks = S.tok; let cur = S.q; const vis = new Map([[S.q, 0]]);
     toks.forEach(t => { cur = t; if (t < 26) vis.set(t, 0); });
-    const done = toks.length && toks[toks.length - 1] >= 26;
+    const done = Boolean(toks.length && toks[toks.length - 1] >= 26);
     if (done) { const d = toks[toks.length - 1], from = toks[toks.length - 2] ?? S.q, row = S.chains.findIndex(([vs, dd]) => dd === d && vs.includes(from)); vis.set(d, row < 0 ? 0 : row); }
-    $('#pad').innerHTML = `<span class="t q">? ${SYM[S.q]}</span>` + toks.map((t, i) => t < 26
-      ? `<button type="button" class="t${i === S.edited ? ' edited' : ''}" data-i="${i}" aria-label="Edit written letter ${SYM[t]}">${SYM[t]}</button>`
-      : `<span class="t digit">${SYM[t]}</span>`).join('');
-    drawChips(S.att); drawChains(vis, cur);
+    $('#run-count').textContent = plural(toks.length, 'token');
+    $('#run-less').disabled = toks.length === 0;
+    $('#run-more').disabled = done || toks.length >= MAXL;
+    $('#run-reset').disabled = toks.length === 0;
+    const cards = toks.map((t, i) => {
+      const ed = i === S.edited, isCur = i === toks.length - 1 ? ' cur' : '';
+      if (t < 26) {
+        return `<button type="button" class="bucket tok-b${ed ? ' edited' : ''}${isCur}" data-i="${i}" aria-label="Swap written letter ${SYM[t]}">`
+          + `<span class="b-top">tok ${i + 1}</span><span class="b-sym">${SYM[t]}</span><span class="b-sub">${ed ? 'edited' : 'swap'}</span></button>`;
+      }
+      return `<span class="bucket tok-b digit${isCur}"><span class="b-top">tok ${i + 1}</span><span class="b-sym">${SYM[t]}</span><span class="b-sub">answer</span></span>`;
+    });
+    $('#buckets').innerHTML = qBucket() + cards.join('');
+    const lastAtt = toks.length ? S.tokAtt[toks.length - 1] : null;
+    drawChips(lastAtt); drawChains(vis, cur);
     const end = toks[toks.length - 1];
-    $('#say').innerHTML = !toks.length ? 'Each press writes one token. Each token is one trip through the same single layer.'
+    $('#say').innerHTML = !toks.length ? 'Press Play or + to write one token at a time. Each token is a fresh trip through the same single layer.'
       : done ? (S.edited >= 0
         ? `You changed a step to ${sym(toks[S.edited])}. The model followed its scratchpad to ${sym(end)}${end === follow(toks[S.edited]).slice(-1)[0] ? ', exactly where your edit leads' : ''}.`
         : `${end === ans ? 'Right' : 'Wrong'}: ${sym(end)}, after writing ${plural(toks.length, 'token')}.`)
       : `Wrote ${sym(end, 'tok')}. The highlighted fact is where this token’s attention went.`;
   }
 }
+function tokDone() { return (S.tok.length && S.tok[S.tok.length - 1] >= 26) || S.tok.length >= MAXL; }
 function tokStep() {
-  const t = S.tok; if ((t.length && t[t.length - 1] >= 26) || t.length >= MAXL) return false;
-  const o = CM.next(S.facts, [S.q, ...t]); S.att = o.attn; t.push(argmax(o.p)); return true;
+  if (tokDone()) return false;
+  const o = CM.next(S.facts, [S.q, ...S.tok]), ti = argmax(o.p);
+  S.tok.push(ti); S.tokP.push(o.p[ti]); S.tokAtt.push(o.attn); return true;
 }
-function stop() { if (timer) { clearInterval(timer); timer = null; } $('#loop-play').textContent = 'Play'; $('#tok-play').textContent = 'Write all'; }
-function play(step, button, label) {
+function stop() { if (timer) { clearInterval(timer); timer = null; } $('#run-play').textContent = 'Play'; }
+function play(step, done) {
   if (timer) { stop(); return; }
-  if (!step()) return; draw(); $(button).textContent = label;
-  timer = setInterval(() => { if (!step()) stop(); draw(); }, reduce ? 60 : 650);
+  if (!step()) return;
+  draw();
+  if (done()) { stop(); return; }
+  $('#run-play').textContent = 'Pause';
+  timer = setInterval(() => { const ok = step(); draw(); if (!ok || done()) stop(); }, reduce ? 60 : 650);
 }
 
 $('#mode-loop').onclick = () => { S.mode = 'loop'; stop(); draw(); };
 $('#mode-tok').onclick = () => { S.mode = 'tok'; stop(); draw(); };
 $('#chain-length').oninput = e => { S.k = +e.target.value; $('#chain-length-out').textContent = S.k; newPuzzle(); };
-$('#new-puzzle').onclick = newPuzzle;
-$('#loop-more').onclick = () => { stop(); if (S.r < MAXL) S.r++; draw(); };
-$('#loop-less').onclick = () => { stop(); if (S.r > 0) S.r--; draw(); };
-$('#loop-play').onclick = () => { if (!timer && S.r >= S.k + 1) S.r = 0; play(() => { if (S.r >= Math.min(MAXL, S.k + 1)) return false; S.r++; return true; }, '#loop-play', 'Pause'); };
-$('#tok-step').onclick = () => { stop(); tokStep(); draw(); };
-$('#tok-play').onclick = () => play(tokStep, '#tok-play', 'Pause');
-$('#tok-clear').onclick = () => { stop(); S.tok = []; S.edited = -1; S.att = null; draw(); };
+$('#new-puzzle').onclick = () => newPuzzle();
+$('#run-more').onclick = () => { stop(); if (S.mode === 'loop') { if (S.r < MAXL) S.r++; } else { tokStep(); } draw(); };
+$('#run-less').onclick = () => {
+  stop();
+  if (S.mode === 'loop') { if (S.r > 0) S.r--; }
+  else if (S.tok.length > 0) { S.tok.pop(); S.tokP.pop(); S.tokAtt.pop(); if (S.edited >= S.tok.length) S.edited = -1; }
+  draw();
+};
+$('#run-reset').onclick = () => {
+  stop();
+  if (S.mode === 'loop') S.r = 0;
+  else { S.tok = []; S.tokP = []; S.tokAtt = []; S.edited = -1; }
+  draw();
+};
+$('#run-play').onclick = () => {
+  if (timer) { stop(); return; }
+  if (S.mode === 'loop') {
+    const lim = Math.min(MAXL, S.k);
+    if (S.r >= lim) S.r = 0;
+    play(() => { if (S.r >= lim) return false; S.r++; return true; }, () => S.r >= lim);
+  } else {
+    if (tokDone()) { S.tok = []; S.tokP = []; S.tokAtt = []; S.edited = -1; }
+    play(tokStep, tokDone);
+  }
+};
 // Swap a written letter for the first letter of a fact on another chain, drop everything written after it, and let the model carry on.
-$('#pad').onclick = e => {
-  const b = e.target.closest('button.t'); if (!b) return; stop();
+$('#buckets').onclick = e => {
+  const b = e.target.closest('button.bucket'); if (!b) return; stop();
   const i = +b.dataset.i, cur = S.tok[i], onMain = new Set([S.q, ...S.chain]);
   const others = S.facts.map(f => f[0]).filter(l => !onMain.has(l) && l !== cur); if (!others.length) return;
-  S.tok = S.tok.slice(0, i + 1); S.tok[i] = pick(others); S.edited = i; S.att = null; draw();
+  S.tok = S.tok.slice(0, i + 1); S.tokP = S.tokP.slice(0, i + 1); S.tokAtt = S.tokAtt.slice(0, i + 1);
+  S.tok[i] = pick(others); S.tokP[i] = 0; S.tokAtt[i] = null; S.edited = i; draw();
 };
 
 $('#say').textContent = 'Loading the models…';
 fetch(new URL('./weights.json', import.meta.url)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(W => {
-  LM = model(W.loop1); CM = model(W.cot1); PR = probe(W.probe); S.seed = 11; newPuzzle(); S.r = 2; draw();
+  LM = model(W.loop1); CM = model(W.cot1); PR = probe(W.probe); S.seed = 11; newPuzzle(true); S.r = 1; tokStep(); draw();
 }).catch(() => { $('#say').textContent = 'The model weights didn’t load, so the live demo is off. The charts below are unaffected.'; });
-

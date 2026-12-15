@@ -114,7 +114,7 @@ The units are abstract, not GPU memory: each layer starts at one unit at 1,024 t
       </div>
       <p id="layer-summary" class="small" aria-live="polite">48 original GDN layers (G), 16 full-attention layers (A). Pattern: G G G A, repeated 16 times.</p>
       <figcaption>
-A = full attention · G = original GDN · C = converted to GDN · D = original GDN, later adapted. Layers numbered 1–64.
+A = full attention · G = original GDN · C = converted to GDN · D = original GDN, later adapted. Layers numbered 1 to 64.
 </figcaption>
     </figure>
     <p class="small">This switch compares architectures. The conversion itself required distillation and further training, and we have not measured its effect on quality. The 48 original GDN layers were also adapted in the later LoRA stage.</p>
@@ -160,8 +160,8 @@ Deterministic teaching illustration. This summary is deliberately lossy.
   <details>
     <summary>Sources, assumptions &amp; limits</summary>
     <div class="source-details">
-    <p>Credit to the Qwen team and summerAIO. Architecture comes from the <a href="https://huggingface.co/Qwen/Qwen3.8-27B/blob/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0/config.json">official Qwen config</a> and <a href="https://huggingface.co/summerAIO/Qwen3.8-27B-Longbook27-v2/blob/46319430c16af66860b20f14986ad1032e991796/config.json">community config</a>, rather than the community README's hybrid label. The community config makes all 64 layers linear, converting zero-based layers 3, 7, …, 63.</p>
-    <p>The <a href="https://huggingface.co/summerAIO/Qwen3.8-27B-Longbook27-v2/blob/46319430c16af66860b20f14986ad1032e991796/longbook_next_report.json">author's training report</a> records per-layer distillation, then rank-32 LoRA with <code>native_lora: true</code>. Configured context is 262,144 tokens. Needle results and needle lengths are empty; the training/cache plan goes up to 16,384. This is not evidence of demonstrated 262K retrieval. We ran no models and report no quality scores.</p>
+    <p>Credit to the Qwen team and summerAIO. Architecture comes from the <a href="https://huggingface.co/Qwen/Qwen3.8-27B/blob/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0/config.json">official Qwen config</a> and <a href="https://huggingface.co/summerAIO/Qwen3.8-27B-Longbook27-v2/blob/46319430c16af66860b20f14986ad1032e991796/config.json">community config</a>, rather than the community README’s hybrid label. The community config makes all 64 layers linear, converting zero-based layers 3, 7, …, 63.</p>
+    <p>The <a href="https://huggingface.co/summerAIO/Qwen3.8-27B-Longbook27-v2/blob/46319430c16af66860b20f14986ad1032e991796/longbook_next_report.json">author’s training report</a> records per-layer distillation, then rank-32 LoRA with <code>native_lora: true</code>. Configured context is 262,144 tokens. Needle results and needle lengths are empty; the training/cache plan goes up to 16,384. This is not evidence of demonstrated 262K retrieval. We ran no models and report no quality scores.</p>
     <p>The growth comparison assigns equal abstract units to unlike layer states to show shape only: full = 64n/1024; hybrid = 16n/1024 + 48; recurrent = 64. It excludes weights, activations, buffers, vision and runtime overhead. The recurrent state exists even before any tokens arrive.</p>
     <p>Verified 1 November 2026. Official revision <code>1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0</code>; community revision <code>46319430c16af66860b20f14986ad1032e991796</code>.</p>
     <p>Source: <a href="https://github.com/rsteth/learning-machines/tree/14939b37bcd93c293bfe4aa6d10ca0cadc620471/experiments/attention-memory">attention and memory experiment</a> · <a href="https://github.com/rsteth/learning-machines/commit/14939b37bcd93c293bfe4aa6d10ca0cadc620471">exact mechanics commit</a> · <a href="./mechanics-pin.json">integrity manifest</a> · <a href="./mechanics-LICENSE.txt">mechanics license</a>.</p>

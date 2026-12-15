@@ -152,7 +152,7 @@ A message is a bottleneck: the sender squeezes what it holds into something narr
 The task and the eight candidates stay fixed. Only the message that gives Qwen its context changes.
 </figcaption>
 </figure>
-    <p>For the task, Qwen gets a short description of a programming problem from the <a href="https://arxiv.org/abs/2108.07732">Mostly Basic Python Problems benchmark</a> and has to say which of eight candidate programs matches it. SmolLM2 reads each program and passes along a one-sentence English summary, the translated cache, or both. We renamed variables and functions to make matching on names less useful. Qwen ranks the candidates by how well each message predicts the task description.</p>
+    <p>For the task, Qwen gets a short description of a programming problem from the <a href="https://arxiv.org/abs/2108.07732">Mostly Basic Python Problems benchmark</a> and has to say which of eight candidate programs matches it. SmolLM2 reads each program and passes along a one-sentence English summary, the translated cache, or both (fig. 02). We renamed variables and functions to make matching on names less useful. Qwen ranks the candidates by how well each message predicts the task description.</p>
     <table class="results">
       <thead><tr><th>What Qwen received</th><th class="num">Right first choice, of 48</th></tr></thead>
       <tbody>
@@ -167,7 +167,7 @@ The task and the eight candidates stay fixed. Only the message that gives Qwen i
       </tbody>
     </table>
     <p>The first attempt was a flop: vectors alone got 8 of 48, just two more than guessing randomly. Adding the vectors to the English summary made that summary worse, and it made no difference whether the vectors belonged to the right program or to a different one. The one hint was that Qwen’s own cache for each program, squeezed into the same eight slots, still found the right one 27 times out of 48, implying that squeezing wasn’t the whole problem.</p>
-    <p>To see what the vectors were doing, we compared every message against sending nothing at all on 280 tasks the first run had never touched, and wrote down what we expected before scoring them. The measure is Qwen’s log perplexity on the task description once it has the message, which is how surprised it is by each token on average, lower is better. With no message it was 2.7 (natural log), a perplexity of about 15: on average Qwen was as unsure of each next token as if it were choosing among 15 equally likely ones. The right program's translated cache pushed it up by 1.7, as though choosing from 80 tokens, and made things worse in 243 of the 280 tasks. The wrong program’s cache pushed it up by the same amount. So the first attempt was a failure: Anji was sending interference, and the same interference whichever program it came from. Little about the program itself was getting through.</p>
+    <p>To see what the vectors were doing, we compared every message against sending nothing at all on 280 tasks the first run had never touched, and wrote down what we expected before scoring them. The measure is Qwen’s log perplexity on the task description once it has the message, which is how surprised it is by each token on average, lower is better. With no message it was 2.7 (natural log), a perplexity of about 15: on average Qwen was as unsure of each next token as if it were choosing among 15 equally likely ones. The right program’s translated cache pushed it up by 1.7, as though choosing from 80 tokens, and made things worse in 243 of the 280 tasks. The wrong program’s cache pushed it up by the same amount. So the first attempt was a failure: Anji was sending interference, and the same interference whichever program it came from. Little about the program itself was getting through.</p>
     <p>We identified the cause, the calibration text: on new passages from our two templates Anji predicted Qwen’s cache well, while on real programs it did worse than handing every program the same average cache. It had learned to translate our templates but not much else. The fix was to fit the same kind of linear map again, but this time on 96 real programs from the benchmark (none of them among the 280) and with a stronger penalty on large weights. Then we reran the 280.</p>
     <table class="results">
       <thead><tr><th>What Qwen received, 280 fresh tasks</th><th class="num">Right first choice</th></tr></thead>
@@ -181,14 +181,14 @@ The task and the eight candidates stay fixed. Only the message that gives Qwen i
         <tr><td>Expected from guessing</td><td class="num">35</td></tr>
       </tbody>
     </table>
-    <p>With no English the refitted channel found the right program 117 times, and a randomized control that shuffled the eight caches so each candidate was dealt another's found it 23 times. A later check separated the two changes by trying all four combinations: the template passages or real programs as calibration text, paired with a weak penalty or strong one. The calibration text decided whether the program got through: our template passages were all one sentence and one function with the names and numbers changed, so Anji never saw how one program differs from another. Fitted on programs from the same benchmark as the test, Anji found the right one 106 times with the weak penalty and 117 with the strong one; fitted on the templates passages it found 43 and 45, barely above the 35 expected from guessing. The penalty decided how much harm a poor translation did and a stronger one kept the map’s weights small; where Anji has little to go on its output stays close to an average cache, which does Qwen less harm than providing a strong but poorly informed opinion. On the template fit it cut the added surprise from 1.7 to 0.3 without finding any more right answers.</p>
-    <p>The refitted Anji has seen programs like the ones it carries, so on its own this shows that a simple bridge can work when its calibration text looks like its cargo. Section 3 tests whether it travels. Most of the loss comes before any translation: Qwen given the program's text to read for itself gets 255, its own cache squeezed to eight slots gets 152, and SmolLM2's reading translated into the same eight slots gets 117.</p>
-    <p>Sending the summary and the vectors together still didn't work: 92, far below the summary alone (168). An average cache with nothing in it did even worse in the same position (70). It appears that putting anything in front of the summary muddies the waters, and whether the two could be combined in some more useful way is an open question.</p>
+    <p>With no English the refitted channel found the right program 117 times, and a randomized control that shuffled the eight caches so each candidate was dealt another’s found it 23 times. A later check separated the two changes by trying all four combinations: the template passages or real programs as calibration text, paired with a weak penalty or strong one. The calibration text decided whether the program got through: our template passages were all one sentence and one function with the names and numbers changed, so Anji never saw how one program differs from another. Fitted on programs from the same benchmark as the test, Anji found the right one 106 times with the weak penalty and 117 with the strong one; fitted on the template passages it found 43 and 45, barely above the 35 expected from guessing. The penalty decided how much harm a poor translation did and a stronger one kept the map’s weights small; where Anji has little to go on its output stays close to an average cache, which does Qwen less harm than providing a strong but poorly informed opinion. On the template fit it cut the added surprise from 1.7 to 0.3 without finding any more right answers.</p>
+    <p>The refitted Anji has seen programs like the ones it carries, so on its own this shows that a simple bridge can work when its calibration text looks like its cargo. Section 3 tests whether it travels. Most of the loss comes before any translation: Qwen given the program’s text to read for itself gets 255, its own cache squeezed to eight slots gets 152, and SmolLM2’s reading translated into the same eight slots gets 117.</p>
+    <p>Sending the summary and the vectors together still didn’t work: 92, far below the summary alone (168). An average cache with nothing in it did even worse in the same position (70). It appears that putting anything in front of the summary muddies the waters, and whether the two could be combined in some more useful way is an open question.</p>
   </section>
   <section aria-labelledby="is-it-faster">
     <p class="eyebrow">02 / speed</p>
     <h2 id="is-it-faster">Is it faster?</h2>
-    <p>The primary reason to send vectors is speed, so the comparison that matters here is accuracy against the sender’s time. On the same 280 tasks we capped SmolLM2’s summary at 5, 10, 20 or 40 tokens and timed each against the eight-slot vectors. As a best case for translation we also made a second copy of Qwen the sender, writing summaries or handing over its own cache. Each program was timed alone, after warm-up, with the GPU to itself.</p>
+    <p>The primary reason to send vectors is speed, so the comparison that matters here is accuracy against the sender’s time. On the same 280 tasks we capped SmolLM2’s summary at 5, 10, 20 or 40 tokens and timed each against the eight-slot vectors (fig. 03). As a best case for translation we also made a second copy of Qwen the sender, writing summaries or handing over its own cache. Each program was timed alone, after warm-up, with the GPU to itself.</p>
 <figure class="visual-panel study-figure chart" aria-labelledby="frontier-cap">
 <p class="eyebrow">fig. 03 / speed against accuracy for each message</p>
 <ul class="chart-key">
@@ -301,7 +301,7 @@ Right is more accurate and up is faster, hover over a mark for its numbers. The 
     <h2 id="how-loose-can-the-translation-be">How loose can the translation be?</h2>
     <p>Anji had to reproduce every layer’s keys and values, judged by squared error, without ever being told whether the receiver could use the result. Our setup is also fitted on programs from the same benchmark it is tested on, which is the easiest case for it: in use, a translator has to carry text unlike anything it was fitted on.</p>
     <p>The projects that report this working are looser. Cache-to-Cache trains its projection on the receiver’s own task and learns which layers to feed. Neuralese Swarms trains its translator on 20,000 texts and reports 69% against 77% for English on a renamed-identifier version of the same benchmark, with 64 slots. <a href="https://github.com/frnsco/constellation">Constellation</a> fits a bridge much like Anji but aims it at four soft tokens at the receiver’s input, to give a text model sight and hearing. <a href="https://arxiv.org/abs/2501.14082">Vignav Ramesh and Kenneth Li</a> pause one model mid-computation and merge its activation with another’s, with no training at all. At the far end, <a href="https://github.com/SauersML/neural-pairing">neural-pairing</a> trains cross-attention between two 4B models from different families at eight middle layers, and adapters on both models, so that each reads the other’s hidden states as it writes. It reports the receiver writing a word from the partner’s private prompt in 40 of 40 trials, and in none with the link cut.</p>
-    <p>We resolved to try three of these techniques: training the map on what the receiver does with the message, feeding only some of the receiver's layers, and aiming at soft tokens at its input instead of its cache. We also took away the luck. Everything in this round was fitted on 2,000 documented functions from Python's standard library, and no benchmark program was used to fit or choose anything.</p>
+    <p>We resolved to try three of these techniques: training the map on what the receiver does with the message, feeding only some of the receiver’s layers, and aiming at soft tokens at its input instead of its cache. We also took away the luck. Everything in this round was fitted on 2,000 documented functions from Python’s standard library, and no benchmark program was used to fit or choose anything.</p>
     <table class="results">
       <thead><tr><th>What the eight slots went through</th><th class="num">Right, of 280</th><th class="num">Swapped</th></tr></thead>
       <tbody>
@@ -316,70 +316,64 @@ Right is more accurate and up is faster, hover over a mark for its numbers. The 
     </table>
     <p>Anji travels. Fitted on library code, having never seen a benchmark program, it found the right one 104 times in 280. That’s three times what guessing gives, and that fell to 28 when each candidate was dealt another candidate’s message. More calibration text helped. It didn’t quite catch the version fitted on the benchmark’s own programs, though 104 and 117 are too close to call on 280 tasks. Both sets are Python, so this only tests travel between kinds of code within one language.</p>
     <p>Training on what the receiver does with the message helped a lot. We took the library-fitted Anji and ran 300 steps of gradient descent through frozen Qwen, asking only that each function’s one-line description become more likely. The map keeps its shape, so the sender does no extra work. It got 146. That is ahead of SmolLM2’s 20-token summary (121), behind its 40-token one (168), and level with Qwen’s own cache squeezed into the same eight slots (152). A smaller, different model, translated, now does about as well as the receiver’s own states do through that squeeze. Neural-pairing reports the same order of operations paying off: its link starts from a ridge fit and then trains, and from a random start it learns the same game several times more slowly.</p>
-    <p>We expected the middle layers to matter most. Where would you send the message?</p>
+    <p>Up to here, Anji fed every one of Qwen’s 28 layers. Next we tried feeding only a third of them at a time, leaving the rest on a fixed average cache, to see where the message actually helps (fig. 04). Where would you send it?</p>
 <figure id="atlas-bands" class="visual-panel study-figure atlas" aria-labelledby="atlas-bands-title">
 <p class="eyebrow" id="atlas-bands-title">fig. 04 / where should the message enter Qwen?</p>
-<div class="atlas-fallback"><p>On the same 280 tasks, the bridge got 104 right across all layers, 45 in the lower band, 92 in the middle and 145 in the upper band. Shuffling messages reduced those scores to 28, 30, 26 and 17. These are exploratory results, not an independent confirmation.</p></div>
+<div class="atlas-fallback"><p>On the same 280 tasks, the bridge got 104 right across all layers, 45 in the lower third, 92 in the middle and 145 in the upper third. Shuffling messages reduced those scores to 28, 30, 26 and 17.</p></div>
 <div class="atlas-interactive" hidden></div>
 <figcaption>
-Change which layers receive the program. Every other layer gets the same fixed average cache. The marks compare each task with the original all-layer run.
+Change which layers receive the program. Every other layer gets the same fixed average cache.
 </figcaption>
 </figure>
-    <p>The layers surprised us, we predicted the middle ones would matter most but it was actually the top third: the plain library-fitted Anji used only there, with a blank average cache in the rest, scored 145 with no training at all. The middle scored 92, and the bottom 45, which made Qwen's predictions worse than no message did. Our best guess is that the translated low layers are mostly noise that the rest of the network then has to work around. We found this on the same 280 tasks, and the library data we used for choosing gave no hint of it, so it needs fresh tasks before we’d rely on it. Others have found that a subset of layers can be enough. <a href="https://arxiv.org/abs/2510.03346">One group</a> reports that sharing the cache from as few as 30% of the layers, between two instances of one model, came close to giving one model all the input.</p>
-    <p>If two programs sit close together inside one model, are they still neighbours after we translate them?</p>
+    <p>The layers surprised us. We predicted the middle ones would matter most, but it was actually the top third: the plain library-fitted Anji used only there, with a blank average cache in the rest, scored 145 with no training at all. The middle scored 92, and the bottom 45, which made Qwen’s predictions worse than no message did. Our best guess is that the translated low layers are mostly noise that the rest of the network then has to work around. We found this on the same 280 tasks, and the library data we used for choosing gave no hint of it, so it needs fresh tasks before we’d rely on it. Others have found that a subset of layers can be enough. <a href="https://arxiv.org/abs/2510.03346">One group</a> reports that sharing the cache from as few as 30% of the layers, between two instances of one model, came close to giving one model all the input.</p>
+    <p>That raised a geometric question: when Anji translates a program’s cache, does it keep similar programs near one another in Qwen’s space? To look inside, we took each program’s ten nearest neighbours across the 280 tasks and checked how many survived from SmolLM2 into Anji’s translation, and how many matched Qwen’s own cache when it read the code itself (fig. 05).</p>
 <figure class="visual-panel study-figure atlas-geometry" id="atlas-geometry" aria-labelledby="atlas-geometry-title">
   <p class="eyebrow" id="atlas-geometry-title">fig. 05 / what survives translation?</p>
+  <figcaption data-ag="mean">
+Each point is one program. We drew three dimensions of a much larger space. The neighbour counts use all the dimensions. Native Qwen shows what Qwen keeps when it reads the program itself, before it scores the task. On this layer Anji shares average <strong><span data-slot="qwen">7.5</span> of 10</strong> nearest neighbours with native Qwen, and <strong><span data-slot="smollm2">4.2</span> of 10</strong> with SmolLM2 (<span data-slot="chance">0.4</span> by chance).
+</figcaption>
   <div class="ag-instrument">
-    <p class="ag-status" aria-live="polite">The point cloud loads as you reach this figure. The result above does not depend on the projection.</p>
-    <noscript><p>At Qwen layer 19 the translated and native caches share an average of 7.52 of their ten nearest neighbours across these 280 programs. This uses all dimensions; the three-dimensional drawing is a viewing aid.</p></noscript>
+    <p class="ag-status" aria-live="polite">The point cloud loads as you reach this figure. Neighbour counts use all dimensions.</p>
+    <noscript><p>At Qwen layer 19 the translated and native caches share an average of 7.5 of their ten nearest neighbours across these 280 programs. This uses all dimensions; the three-dimensional drawing is a viewing aid.</p></noscript>
     <div class="ag-ready" hidden>
-      <div class="ag-controls">
-        <label>Qwen depth <input data-ag="depth" type="range" min="0" max="27" value="19"></label>
-        <output data-ag="depth-label"></output>
-        <label>Program <select data-ag="program"></select></label>
-        <label>Points <select data-ag="color"><option value="neighbors">Neighbors</option><option value="outcome">Retrieval outcome</option></select></label>
-        <label class="ag-space-control">View <select data-ag="space"><option value="0">SmolLM2</option><option value="1">Anji</option><option value="2">Native Qwen</option></select></label>
+      <div class="ag-bar">
+        <div class="ag-controls">
+          <label>Depth <input data-ag="depth" type="range" min="0" max="27" value="19"></label>
+          <output data-ag="depth-label"></output>
+          <label class="ag-space-control">View <select data-ag="space"><option value="0">SmolLM2</option><option value="1">Anji</option><option value="2">Native Qwen</option></select></label>
+        </div>
       </div>
-      <div class="ag-controls ag-camera" aria-label="Shared camera controls">
-        <button type="button" data-ag="left" aria-label="Rotate left">←</button>
-        <button type="button" data-ag="up" aria-label="Rotate up">↑</button>
-        <button type="button" data-ag="down" aria-label="Rotate down">↓</button>
-        <button type="button" data-ag="right" aria-label="Rotate right">→</button>
-        <button type="button" data-ag="out" aria-label="Zoom out">−</button>
-        <button type="button" data-ag="in" aria-label="Zoom in">+</button>
-        <button type="button" data-ag="flat" aria-pressed="false">2D</button>
-        <button type="button" data-ag="reset">Reset view</button>
-      </div>
-      <p class="ag-setting" data-ag="setting"></p>
       <div class="ag-panes">
         <section class="ag-pane" data-space="0">
-          <h3>SmolLM2</h3><p>What the sender kept</p>
-          <svg class="ag-deck" viewBox="0 0 200 77" aria-hidden="true" focusable="false"></svg>
-          <canvas aria-hidden="true"></canvas><p data-ag="fidelity-0"></p>
+          <div class="ag-head">
+            <h3>SmolLM2</h3>
+            <svg class="ag-deck" viewBox="0 0 112 64" aria-hidden="true" focusable="false"></svg>
+          </div>
+          <canvas aria-hidden="true"></canvas>
+          <p class="ag-foot">What the sender kept</p>
         </section>
         <section class="ag-pane" data-space="1">
-          <h3>Anji</h3><p>What the translation predicts</p>
-          <svg class="ag-deck" viewBox="0 0 200 77" aria-hidden="true" focusable="false"></svg>
-          <canvas aria-hidden="true"></canvas><p data-ag="fidelity-1"></p>
+          <div class="ag-head">
+            <h3>Anji</h3>
+            <svg class="ag-deck" viewBox="0 0 112 64" aria-hidden="true" focusable="false"></svg>
+          </div>
+          <canvas aria-hidden="true"></canvas>
+          <p class="ag-foot">What the translation predicts</p>
         </section>
         <section class="ag-pane" data-space="2">
-          <h3>Native Qwen</h3><p>What Qwen keeps when it reads the code</p>
-          <svg class="ag-deck" viewBox="0 0 200 77" aria-hidden="true" focusable="false"></svg>
-          <canvas aria-hidden="true"></canvas><p data-ag="fidelity-2"></p>
+          <div class="ag-head">
+            <h3>Native Qwen</h3>
+            <svg class="ag-deck" viewBox="0 0 112 64" aria-hidden="true" focusable="false"></svg>
+          </div>
+          <canvas aria-hidden="true"></canvas>
+          <p class="ag-foot">What Qwen keeps when reading</p>
         </section>
       </div>
-      <div class="ag-evidence">
-        <div class="ag-counts" data-ag="counts" aria-live="polite"></div>
-        <p data-ag="baseline"></p>
-        <div class="ag-lists" data-ag="lists"></div>
-        <p><a href="#atlas-bands" data-ag="ranking">See this task’s ranking in fig. 04</a></p>
-      </div>
+      <p class="ag-picked" data-ag="picked"></p>
     </div>
   </div>
-  <figcaption>
-Each point is one program. We drew three dimensions of a much larger space. The neighbour counts use all the dimensions. Native Qwen shows what Qwen keeps when it reads the program itself, before it scores the task.
-</figcaption>
 </figure>
+    <p>Across most of the stack, Anji’s translated caches share about seven of their ten nearest neighbours with native Qwen, against 0.4 by chance, peaking at 7.5 at layer 19 where the upper third begins. Past the first few layers they share only about four of ten with SmolLM2: the linear map isn’t just carrying the sender’s layout across, it is reshaping it toward the receiver’s.</p>
     <p>Soft tokens at the input didn’t work, and a control explains at least part of that. Qwen’s own input embeddings, averaged down to eight vectors and not translated at all, got only 59. Averaging is the problem again. Methods like Soft Thinking, which comes up in section 5, place one vector per position and don’t average across positions. We didn’t try that here.</p>
   </section>
   <section aria-labelledby="one-model-feeding-itself">
@@ -465,21 +459,21 @@ Each point is one program. We drew three dimensions of a much larger space. The 
     <p>The papers and projects this article refers to, in the order they appear:</p>
     <ul class="notes">
       <li>Lilian Weng. <a href="https://lilianweng.github.io/posts/2018-08-12-vae/">From Autoencoder to Beta-VAE</a>, 2018.</li>
-      <li>Ronald L. Rivest, Adi Shamir, Leonard Adleman. <a href="https://doi.org/10.1145/359340.359342">A Method for Obtaining Digital Signatures and Public-Key Cryptosystems</a>, 1978.</li>
+      <li>Rivest, Shamir and Adleman. <a href="https://doi.org/10.1145/359340.359342">A Method for Obtaining Digital Signatures and Public-Key Cryptosystems</a>, 1978.</li>
       <li>HuggingFaceTB. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct">SmolLM2-360M-Instruct</a>, model card.</li>
       <li>Qwen. <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">Qwen2.5-1.5B-Instruct</a>, model card.</li>
-      <li>Tianyu Fu, Zihan Min, Hanling Zhang, Jichao Yan, Guohao Dai, Wanli Ouyang and Yu Wang. <a href="https://arxiv.org/abs/2510.03215">Cache-to-Cache: Direct Semantic Communication Between Large Language Models</a>, 2025.</li>
+      <li>Fu et al. <a href="https://arxiv.org/abs/2510.03215">Cache-to-Cache: Direct Semantic Communication Between Large Language Models</a>, 2025.</li>
       <li>Ayan Bandyopadhyay. <a href="https://github.com/Ayan-Bandyopadhyay/neuralese-swarms">Neuralese Swarms</a>, 2026.</li>
-      <li>Jacob Austin, Augustus Odena, Maxwell Nye, Maarten Bosma, Henryk Michalewski, David Dohan, Ellen Jiang, Carrie Cai, Michael Terry, Quoc Le and Charles Sutton. <a href="https://arxiv.org/abs/2108.07732">Program Synthesis with Large Language Models</a> (the Mostly Basic Python Problems benchmark), 2021.</li>
+      <li>Austin et al. <a href="https://arxiv.org/abs/2108.07732">Program Synthesis with Large Language Models</a> (the Mostly Basic Python Problems benchmark), 2021.</li>
       <li>Francesco Zaffino. <a href="https://github.com/frnsco/constellation">Constellation</a>, 2026.</li>
-      <li>Vignav Ramesh and Kenneth Li. <a href="https://arxiv.org/abs/2501.14082">Communicating Activations Between Language Model Agents</a>, 2025.</li>
+      <li>Ramesh and Li. <a href="https://arxiv.org/abs/2501.14082">Communicating Activations Between Language Model Agents</a>, 2025.</li>
       <li>SauersML. <a href="https://github.com/SauersML/neural-pairing">neural-pairing</a>, 2026.</li>
-      <li>Xiangyu Shi, Marco Chiesa, Gerald Q. Maguire and Dejan Kostic. <a href="https://arxiv.org/abs/2510.03346">KVComm: Enabling Efficient LLM Communication through Selective KV Sharing</a>, 2025.</li>
-      <li>Shibo Hao, Sainbayar Sukhbaatar, DiJia Su, Xian Li, Zhiting Hu, Jason Weston and Yuandong Tian. <a href="https://arxiv.org/abs/2412.06769">Training Large Language Models to Reason in a Continuous Latent Space</a> (Coconut), 2024.</li>
-      <li>Zhen Zhang, Xuehai He, Weixiang Yan, Ao Shen, Chenyang Zhao, Shuohang Wang, Yelong Shen and Xin Eric Wang. <a href="https://arxiv.org/abs/2505.15778">Soft Thinking: Unlocking the Reasoning Potential of LLMs in Continuous Concept Space</a>, 2025.</li>
-      <li>Jiaru Zou, Ruizhong Qiu, Gaotang Li, Xiyuan Yang, Katherine Tieu, Pan Lu, Ke Shen, Hanghang Tong, Yejin Choi, Jingrui He, James Zou, Mengdi Wang and Ling Yang. <a href="https://arxiv.org/abs/2511.20639">Latent Collaboration in Multi-Agent Systems</a> (LatentMAS), 2025.</li>
-      <li>Chau Pham, Boyi Liu, Yingxiang Yang, Zhengyu Chen, Tianyi Liu, Jianbo Yuan, Bryan A. Plummer, Zhaoran Wang and Hongxia Yang. <a href="https://arxiv.org/abs/2310.06272">Let Models Speak Ciphers: Multiagent Debate through Embeddings</a> (CIPHER), 2023.</li>
-      <li>Luca Moschella, Valentino Maiorca, Marco Fumero, Antonio Norelli, Francesco Locatello and Emanuele Rodolà. <a href="https://arxiv.org/abs/2209.15430">Relative representations enable zero-shot latent space communication</a>, 2022.</li>
+      <li>Shi et al. <a href="https://arxiv.org/abs/2510.03346">KVComm: Enabling Efficient LLM Communication through Selective KV Sharing</a>, 2025.</li>
+      <li>Hao et al. <a href="https://arxiv.org/abs/2412.06769">Training Large Language Models to Reason in a Continuous Latent Space</a> (Coconut), 2024.</li>
+      <li>Zhang et al. <a href="https://arxiv.org/abs/2505.15778">Soft Thinking: Unlocking the Reasoning Potential of LLMs in Continuous Concept Space</a>, 2025.</li>
+      <li>Zou et al. <a href="https://arxiv.org/abs/2511.20639">Latent Collaboration in Multi-Agent Systems</a> (LatentMAS), 2025.</li>
+      <li>Pham et al. <a href="https://arxiv.org/abs/2310.06272">Let Models Speak Ciphers: Multiagent Debate through Embeddings</a> (CIPHER), 2023.</li>
+      <li>Moschella et al. <a href="https://arxiv.org/abs/2209.15430">Relative representations enable zero-shot latent space communication</a>, 2022.</li>
     </ul>
   </section>
   <ol class="notes" aria-label="Notes">
@@ -492,7 +486,7 @@ Each point is one program. We drew three dimensions of a much larger space. The 
     <p>The 280 fresh tasks share none with the first 48 or with the 96 programs used to refit Anji. They have now been scored in four experiments; nothing was fitted or chosen on them, and each experiment first had to reproduce the earlier scores exactly. For the interference, timing, looser-translation and two-candidate experiments the design and predictions were written down before the test data was scored.</p>
     <p>Added afterwards, and so weaker evidence: the check that separated calibration text from penalty, the summary-plus-cache comparisons, the top-layers finding, the comparisons between the trained Anji and the summaries and Qwen’s own squeezed cache, and the two longer adapter runs.</p>
     <p>Timings are medians per program from one run with nothing else on the machine, and exclude any network or serialization. The trained Anji ran for a few hundred steps on one seed. The trained prompts ran for 400 steps on one seed and hold about 37,000 trained numbers, or 137,000 in the version with a redrawing network. The redrawn packet was still improving on our development maps when it stopped, so we gave it 1,600 steps, a figure fixed before that run started, and then gave the plain blend the same. “Held out” means held out from our fitting, not necessarily unseen in the models’ original training. Figures quoted from other projects are their authors’ own.</p>
-    <p>Figure 04 replays the saved layer-band results. Figure 05 is a separate local capture, not another retrieval benchmark. The frozen models and reconstructed bridge reproduced both saved scoring lanes exactly on all 280 tasks. The points use a three-dimensional projection; neighbourhoods are computed before projection. The 280 program IDs include 277 distinct normalized code strings, so some points can overlap.</p>
+    <p>Figure 04 replays the saved layer-band results. Figure 05 is a separate local capture, not another retrieval benchmark. The frozen models and reconstructed bridge reproduced both saved scoring lanes exactly on all 280 tasks. The three-dimensional view is a principal-component projection (retaining 20 to 99% of sender variance by depth and 24 to 34% of the joint translated-and-native cache variance); neighbourhoods are computed in all dimensions before projection. The 280 program IDs include 277 distinct normalized code strings, so some points can overlap.</p>
     <p>The code, reports and per-case results are in <a href="https://github.com/rsteth/learning-machines/tree/d866918a8ffe4d26445b70c30955c98d6ed3ac5f/experiments/vectors">experiments/vectors</a> in the Learning Machines repository.</p>
     </div>
   </details>

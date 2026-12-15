@@ -1,13 +1,9 @@
-/** Figure 05: shared orthographic camera; the browser only draws verified offline outputs. */
-const names = ['SmolLM2', 'Anji', 'Native Qwen'];
-const bandTitles = {all:'All',lower:'Lower',middle:'Middle',upper:'Upper',low:'Lower',mid:'Middle',high:'Upper',
-  stdlib2000_kv:'All',kv_low:'Lower',kv_mid:'Middle',kv_high:'Upper'};
-const bandKeys = {all:'stdlib2000_kv',lower:'kv_low',middle:'kv_mid',upper:'kv_high',low:'kv_low',mid:'kv_mid',high:'kv_high'};
-const limits = {All:[0,27],Lower:[0,8],Middle:[9,18],Upper:[19,27]};
-const freshView = () => ({yaw:-0.27,pitch:0.24,zoom:1,flat:false});
-const percent = value => Number.isFinite(value) ? (100*value).toFixed(1)+'%' : 'not available';
-const decimal = value => Number.isFinite(value) ? value.toFixed(2) : 'not available';
-const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
+/** Figure 05: 3/4 turntable around z; the browser only draws verified offline outputs. */
+const ELEV = 0.42;
+const CE = Math.cos(ELEV);
+const SE = Math.sin(ELEV);
+const SPIN_SPEED = 0.22;
+const DEPTH_STEP_MS = 1250;
 const shape = (a,b) => JSON.stringify(a) === JSON.stringify(b);
 const getResponse = async (url,signal) => {
   const result = await fetch(url, {signal});
@@ -20,7 +16,7 @@ const sibling = (name,url) => {
 };
 async function verifyDigest(bytes,expected) {
   if(!/^[a-f\d]{64}$/i.test(expected ?? '')) throw new Error('Missing asset checksum');
-  if(!globalThis.crypto?.subtle) return; // Integrity was already checked at build time.
+  if(!globalThis.crypto?.subtle) return;
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   const hex = [...hash].map(v => v.toString(16).padStart(2,'0')).join('');
   if(hex !== expected.toLowerCase()) throw new Error('Geometry checksum mismatch');
@@ -54,8 +50,7 @@ export async function readAtlasGeometry(url,signal) {
   return {meta,xyz,nn};
 }
 
-export function initAtlasGeometry({root=document.querySelector('#atlas-geometry'),bus=new EventTarget(),
-  url=new URL('./geometry.json',import.meta.url),getBands, rankingHref='#atlas-bands'}={}) {
+export function initAtlasGeometry({root=document.querySelector('#atlas-geometry'), url=new URL('./geometry.json',import.meta.url)}={}) {
   if(!root) return ()=>{};
   const q = key => root.querySelector('[data-ag="'+key+'"]');
   const status = root.querySelector('.ag-status');
@@ -66,67 +61,64 @@ export function initAtlasGeometry({root=document.querySelector('#atlas-geometry'
   const controller = new AbortController();
   const opts = {signal:controller.signal};
   const on = (node,event,fn) => node?.addEventListener(event,fn,opts);
-  let visible=false, queued=0, loading=false, data=null, depth=19, index=0, view=freshView();
-  let selection={id:null,band:'all',shuffled:false}, bandData=null;
-  const programTasks=new Map();
+  const setSlot = (key,val) => {
+    for(const el of root.querySelectorAll('[data-slot="'+key+'"]')) {
+      (el.querySelector('strong,em') || el).textContent = val;
+    }
+  };
+  const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
+  let visible=false, queued=0, spinFrame=0, lastTs=0, depthWait=0, spinning=!motionQuery.matches, cycling=!motionQuery.matches, dragging=false, loading=false, data=null, depth=19, index=0, yaw=-0.58;
   const n = () => data.meta.programIds.length;
   const idx = (space,i) => (depth*3+space)*n()+i;
   const list = space => [...data.nn.subarray(idx(space,index)*10, idx(space,index)*10+10)];
-  const programId = i => Number(data.meta.programIds[i]);
   const overlap = (a,b) => a.filter(i=>b.includes(i)).length;
   const rec = () => data.meta.layers[depth];
-  const colorMode=()=>q('color').value;
-  const rank = id => {
-    const row=programTasks.get(Number(id));
-    const values=row?.ranks?.[bandKeys[selection.band] ?? selection.band] ?? row?.ranks?.[selection.band];
-    return values?.[selection.shuffled ? 1 : 0];
-  };
   function queuePaint() {
     if(visible && data && !queued) queued=requestAnimationFrame(paint);
   }
-  function choose(i,announce=true) {
-    if(!data || !Number.isInteger(i) || i<0 || i>=n()) return;
-    index=i; selection={...selection,id:programId(index)};
-    q('program').value=String(selection.id);
-    showEvidence(); queuePaint();
-    if(announce) bus.dispatchEvent(new CustomEvent('atlas-selection',{detail:{...selection}}));
+  function stopSpin() {
+    if(spinFrame){cancelAnimationFrame(spinFrame);spinFrame=0;}
+    lastTs=0;
+    depthWait=0;
   }
-  function onSelection(e) {
-    if(!e.detail || !Number.isSafeInteger(Number(e.detail.id)) || e.detail.id == null) return;
-    selection={id:Number(e.detail.id),band:e.detail.band ?? selection.band,shuffled:e.detail.shuffled ?? selection.shuffled};
-    if(!data) return;
-    const next=data.meta.programIds.findIndex(id=>Number(id)===selection.id);
-    if(next!==-1) choose(next,false);
+  function stopCycling() {
+    cycling=false;
+    depthWait=0;
+    syncSpin();
   }
-  on(bus,'atlas-selection',onSelection);
-  function move(action) {
-    if(action==='reset') view=freshView();
-    if(action==='in') view.zoom=clamp(view.zoom*1.12,.7,3);
-    if(action==='out') view.zoom=clamp(view.zoom/1.12,.7,3);
-    if(action==='flat') view.flat=!view.flat;
-    if(['right','left','up','down'].includes(action)) view.flat=false;
-    if(action==='left') view.yaw-=.18;
-    if(action==='right') view.yaw+=.18;
-    if(action==='up') view.pitch=clamp(view.pitch-.16,-1.5,1.5);
-    if(action==='down') view.pitch=clamp(view.pitch+.16,-1.5,1.5);
-    q('flat').setAttribute('aria-pressed',String(view.flat));
-    queuePaint();
-  }
-  function makeList(space,items,other) {
-    const detail=document.createElement('details');
-    detail.open=true;
-    const label=document.createElement('summary'); label.textContent=names[space]+' neighbors';
-    const ordered=document.createElement('ol');
-    ordered.setAttribute('aria-label','Nearest first');
-    for(const i of items) {
-      const li=document.createElement('li');
-      const shared=other.includes(i);
-      const button=document.createElement('button');
-      button.type='button';button.dataset.index=i;button.dataset.space=space;button.textContent=programId(i);
-      button.setAttribute('aria-label','Inspect program '+programId(i)+(shared?', shared with the '+(space===1?'sender or native cache':'translation'):''));
-      li.dataset.shared=shared;li.append(button);ordered.append(li);
+  function stepSpin(ts) {
+    spinFrame=0;
+    if(!visible || !data || (!spinning && !cycling)){lastTs=0;depthWait=0;return;}
+    if(!dragging && lastTs>0){
+      const dt=Math.min(ts-lastTs,100);
+      let dirty=false;
+      if(spinning){yaw+=SPIN_SPEED*(dt/1000);dirty=true;}
+      if(cycling){
+        depthWait+=dt;
+        if(depthWait>=DEPTH_STEP_MS){
+          depthWait%=DEPTH_STEP_MS;
+          depth=(depth+1)%data.meta.layers.length;
+          q('depth').value=String(depth);
+          showEvidence();
+          dirty=true;
+        }
+      }
+      if(dirty) paint();
     }
-    detail.append(label,ordered);return detail;
+    lastTs=ts;
+    spinFrame=requestAnimationFrame(stepSpin);
+  }
+  function syncSpin() {
+    if(visible && data && (spinning || cycling)){
+      if(!spinFrame) spinFrame=requestAnimationFrame(stepSpin);
+    } else {
+      stopSpin();
+    }
+  }
+  function choose(i) {
+    if(!data || !Number.isInteger(i) || i<0 || i>=n()) return;
+    index=i;
+    showEvidence(); queuePaint();
   }
   const decks=[...root.querySelectorAll('.ag-deck')];
   function openSheets(sender) {
@@ -141,134 +133,147 @@ export function initAtlasGeometry({root=document.querySelector('#atlas-geometry'
       const count=space===0?32:28, chosen=space===0?sender:depth;
       if(deck.dataset.chosen===String(chosen)) return;
       deck.dataset.chosen=chosen;
-      const x=16,y=i=>59-i*1.42;
+      const x=4, y=i=>58-i*1.52;
       const sheet=(i,selected=false)=>{
         const u=y(i);
-        return node('polygon',{points:[x,u,x+37,u,x+51,u-7,x+14,u-7].join(' '),
+        return node('polygon',{points:[x,u,x+28,u,x+40,u-6,x+12,u-6].join(' '),
           class:selected?'ag-selected-sheet':''});
       };
       const selectedY=y(chosen);
       deck.replaceChildren(...Array.from({length:count},(_,i)=>sheet(i)),sheet(chosen,true),
-        node('path',{d:'M '+(x+43)+' '+(selectedY-3)+' Q 88 '+(selectedY-3)+' 88 70 M 88 70 L 64 76 M 88 70 L 113 76',
-          class:'ag-unfold'}),
-        node('text',{x:104,y:49},space===0?(sender===0?'input state':'state '+sender):'layer '+depth));
+        node('path',{d:'M 42 '+(selectedY-3)+' H 50',class:'ag-unfold'}),
+        node('text',{x:54,y:28,class:'ag-deck-kind'},space===0?'state':'layer'),
+        node('text',{x:54,y:44,class:'ag-deck-num'},chosen+' / '+(count-1)));
     });
   }
   function showEvidence() {
     const a=list(0),t=list(1),b=list(2);
     const sender=Number(rec().senderIndex);
     openSheets(sender);
-    q('depth-label').textContent='Qwen '+depth+' · SmolLM2 '+sender+(sender===0?' (embedding)':'');
-    const band=bandTitles[selection.band] ?? 'All';
-    const [lo,hi]=limits[band];
-    const selectedRank=rank(selection.id);
-    const pairing=selection.shuffled?'shuffled':'original';
-    let setting='Program '+programId(index)+' · '+band+' band · '+pairing+' pairing.';
-    if(depth<lo || depth>hi) setting+=' Translation unused here: this layer receives the fixed average cache.';
-    if(selection.shuffled) setting+=' Shuffle leaves the point’s identity unchanged.';
-    if(colorMode()==='outcome') setting+=' Circles: right. Crosses: wrong. Rank on each program’s own task'+(selectedRank?' (this one ranks '+selectedRank+' of 8)':'')+'.';
-    q('setting').textContent=setting;
-    const counts=q('counts');counts.replaceChildren();
-    for(const [title,count] of [['Sender → translation',overlap(a,t)],['Translation → native Qwen',overlap(t,b)]]) {
-      const box=document.createElement('span'); const strong=document.createElement('strong');
-      box.textContent=title+' '; strong.textContent=count+' / 10';box.append(strong);counts.append(box);
-    }
-    const baseline=rec().baseline;
-    const baseValue = v => Number.isFinite(v)?v:v?.mean;
-    q('baseline').textContent='Full-dimensional neighbor counts. Identity-shuffle baseline at this depth: '+
-      decimal(baseValue(baseline?.senderTranslation))+' and '+decimal(baseValue(baseline?.translationNative))+' shared neighbors out of 10 (means).';
-    const fit=rec().fidelity ?? [];
-    for(let s=0;s<3;s++) {
-      const variance=s===0?rec().variance?.sender:rec().variance?.jointCache;
-      q('fidelity-'+s).textContent=percent(variance)+' variance retained'+(s===0?'':' (joint cache basis)')+
-          ' · '+decimal(fit[s])+' / 10 full-dimensional neighbors retained in the 3D display, on average.';
-    }
-    const listParent=q('lists');const focus=document.activeElement;
-    const focusSpace=focus?.dataset.space;
-    listParent.replaceChildren(makeList(0,a,t),makeList(1,t,[...a,...b]),makeList(2,b,t));
-    if(focusSpace!==undefined) listParent.querySelector('[data-space="'+focusSpace+'"]')?.focus({preventScroll:true});
-    q('ranking').href=rankingHref;
+    const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    arrow.setAttribute('class','arrow arrow-e');
+    arrow.setAttribute('viewBox','0 0 24 11');
+    arrow.setAttribute('aria-label','to');
+    arrow.setAttribute('role','img');
+    const arrowPath=document.createElementNS('http://www.w3.org/2000/svg','path');
+    arrowPath.setAttribute('d','M0 5.5h22.8M18 1l4.8 4.5L18 10');
+    arrow.append(arrowPath);
+    q('depth-label').replaceChildren('SmolLM2 state '+sender+' / 31'+(sender===0?' (input)':'')+' ',arrow,' Qwen layer '+depth+' / 27');
+    const ov=rec().overlap ?? {}, base=rec().baseline?.translationNative;
+    const chance=Number.isFinite(base)?base:base?.mean;
+    setSlot('qwen', Number.isFinite(ov.translationNative)?ov.translationNative.toFixed(1):'?');
+    setSlot('smollm2', Number.isFinite(ov.senderTranslation)?ov.senderTranslation.toFixed(1):'?');
+    setSlot('chance', Number.isFinite(chance)?chance.toFixed(1):'0.4');
+    q('picked').textContent='Highlighted point: shares '+overlap(t,b)+' of 10 nearest neighbours with native Qwen, and '+overlap(a,t)+' of 10 with SmolLM2.';
   }
   function paint() {
     queued=0;
     const styles=getComputedStyle(root);
     const col = (name,fallback) => styles.getPropertyValue(name).trim() || fallback;
-    const ink=col('--ink','#282723'), mute=col('--muted','#777570'), line=col('--line','#d3cdc0'), accent=col('--accent','#ab4b35');
-    const paper=col('--paper','#f8f6ed');
+    const ink=col('--ink','#302e28'), mute=col('--muted','#6b695f'), line=col('--line','#d5d1c6'),
+          grid=col('--grid','#ddd8cb'), faint=col('--faint','#b9b2a3'), accent=col('--accent','#9c523d'),
+          paper=col('--paper','#f6f3eb');
+    const mono=styles.getPropertyValue('--font-mono').trim() || 'monospace';
     const ratio=Math.min(window.devicePixelRatio||1,2);
-    const cy=Math.cos(view.flat?0:view.yaw),sy=Math.sin(view.flat?0:view.yaw);
-    const cx=Math.cos(view.flat?0:view.pitch),sx=Math.sin(view.flat?0:view.pitch);
+    const cy=Math.cos(yaw), sy=Math.sin(yaw);
+    const R=data.meta.frameRadius, axisR=0.94*R;
     for(let s=0;s<canvas.length;s++) {
       const el=canvas[s],w=el.clientWidth,h=el.clientHeight; if(!(w>0 && h>0)) continue;
       const size=[Math.round(w*ratio),Math.round(h*ratio)];
       if(el.width!==size[0] || el.height!==size[1]) [el.width,el.height]=size;
       const ctx=el.getContext('2d'); if(!ctx) continue;
       ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
-      const scale=.445*Math.min(w,h)*view.zoom/data.meta.frameRadius;
+      const cx0=w/2, cy0=h*0.52, scale=0.43*Math.min(w,h)/R;
+      const proj=(x,y,z)=>{
+        const rx=x*cy-y*sy, ry=x*sy+y*cy;
+        return [cx0+rx*scale, cy0-(z*CE-ry*SE)*scale, ry*CE+z*SE];
+      };
+      // 1. Negative axis halves (dashed)
+      const o=proj(0,0,0);
+      ctx.strokeStyle=line; ctx.lineWidth=1; ctx.globalAlpha=0.55; ctx.setLineDash([2,3]);
+      ctx.beginPath();
+      for(const [ax,ay,az] of [[-axisR,0,0],[0,-axisR,0],[0,0,-axisR*0.85]]){
+        const p=proj(ax,ay,az); ctx.moveTo(o[0],o[1]); ctx.lineTo(p[0],p[1]);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+      // 3. Positive axis halves with arrowheads and labels (z always straight up)
+      const posAxes=[[axisR,0,0,1.07*axisR,0,0,'x'],[0,axisR,0,0,1.07*axisR,0,'y'],[0,0,axisR,0,0,1.06*axisR,'z']];
+      ctx.strokeStyle=faint; ctx.fillStyle=faint; ctx.lineWidth=1.15; ctx.globalAlpha=0.9;
+      for(const [ax,ay,az] of posAxes){
+        const tip=proj(ax,ay,az);
+        ctx.beginPath(); ctx.moveTo(o[0],o[1]); ctx.lineTo(tip[0],tip[1]); ctx.stroke();
+        const dx=tip[0]-o[0], dy=tip[1]-o[1], len=Math.hypot(dx,dy);
+        if(len>4){
+          const ux=dx/len, uy=dy/len;
+          ctx.beginPath();
+          ctx.moveTo(tip[0],tip[1]);
+          ctx.lineTo(tip[0]-4.2*ux-2.1*uy,tip[1]-4.2*uy+2.1*ux);
+          ctx.lineTo(tip[0]-4.2*ux+2.1*uy,tip[1]-4.2*uy-2.1*ux);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      ctx.font='10px '+mono; ctx.fillStyle=mute; ctx.textAlign='center'; ctx.textBaseline='middle';
+      for(const [,,,lx,ly,lz,label] of posAxes){
+        const lp=proj(lx,ly,lz); ctx.fillText(label,lp[0],lp[1]);
+      }
+      ctx.globalAlpha=1;
+      // 4. Projected points
       const pts=[];
       for(let i=0;i<n();i++) {
         const off=3*idx(s,i);
         const [x,y,z]=data.xyz.subarray(off,off+3);
-        const u=x*cy+z*sy,v=z*cy-x*sy;
-        pts.push([w/2+u*scale,h/2-(y*cx-v*sx)*scale,y*sx+v*cx,i]);
+        const p=proj(x,y,z);
+        pts.push([p[0],p[1],p[2],i]);
       }
       const dot=(a,r,fill,stroke=null)=>{
         ctx.beginPath();ctx.arc(a[0],a[1],r,0,2*Math.PI);
         ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}
       };
       const selected=pts[index], neighbors=list(s), local=new Set(neighbors);
-      ctx.strokeStyle=line;ctx.lineWidth=1;
-      ctx.beginPath();ctx.moveTo(w/2,6);ctx.lineTo(w/2,h-6);ctx.moveTo(6,h/2);ctx.lineTo(w-6,h/2);ctx.stroke();
-      ctx.strokeStyle=accent;ctx.globalAlpha=.54;ctx.beginPath();
+      ctx.strokeStyle=accent;ctx.globalAlpha=.56;ctx.lineWidth=1;ctx.beginPath();
       for(const j of neighbors){ctx.moveTo(selected[0],selected[1]);ctx.lineTo(pts[j][0],pts[j][1])}
       ctx.stroke();ctx.globalAlpha=1;
       for(const pt of [...pts].sort((a,b)=>a[2]-b[2])) {
         const i=pt[3];if(i===index || local.has(i)) continue;
-        if(colorMode()==='outcome') {
-          const outcome=rank(programId(i));
-          if(outcome!==undefined&&outcome!==1) {
-            ctx.strokeStyle=mute;ctx.globalAlpha=.44;
-            const [x,y]=pt;ctx.beginPath();ctx.moveTo(x-2,y-2);ctx.lineTo(x+2,y+2);ctx.moveTo(x+2,y-2);ctx.lineTo(x-2,y+2);ctx.stroke();
-          } else {
-            ctx.globalAlpha=outcome===1?.7:.28;dot(pt,outcome===1?2.5:1.8,outcome===1?accent:mute);
-          }
-        } else {ctx.globalAlpha=.36;dot(pt,2,mute)}
+        ctx.globalAlpha=.36;dot(pt,2.2,mute);
       }
-      ctx.globalAlpha=1;ctx.lineWidth=1.2;
-      for(const j of neighbors) dot(pts[j],3.4,paper,accent);
-      ctx.lineWidth=2;dot(selected,6,paper,accent);dot(selected,2.5,ink);
+      ctx.globalAlpha=1;ctx.lineWidth=1.3;
+      for(const j of neighbors) dot(pts[j],3.8,paper,accent);
+      ctx.lineWidth=2;dot(selected,6.4,paper,accent);dot(selected,2.6,ink);
       clicks[s]=pts;
     }
   }
-  for(const action of ['left','right','up','down','in','out','flat','reset']) on(q(action),'click',()=>move(action));
-  on(q('depth'),'input',()=>{depth=Number(q('depth').value);showEvidence();queuePaint()});
-  on(q('program'),'change',()=>choose(data?.meta.programIds.findIndex(id=>String(id)===q('program').value)));
-  on(q('color'),'change',()=>{showEvidence();queuePaint()});
-  on(q('space'),'change',()=>{panes.dataset.active=q('space').value;queuePaint()});
-  on(q('lists'),'click',e=>{const btn=e.target.closest('[data-index]');if(btn)choose(Number(btn.dataset.index))});
-  on(q('ranking'),'click',()=>bus.dispatchEvent(new CustomEvent('atlas-selection',{detail:{...selection}})));
+  on(q('depth'),'pointerdown',stopCycling);
+  on(q('depth'),'keydown',stopCycling);
+  on(q('depth'),'input',()=>{stopCycling();depth=Number(q('depth').value);showEvidence();queuePaint();});
+  on(q('space'),'change',()=>{panes.dataset.active=q('space').value;queuePaint();});
   canvas.forEach((el,s)=>{
     let drag=null;
-    on(el,'pointerdown',e=>{drag={initialX:e.clientX,initialY:e.clientY,x:e.clientX,y:e.clientY,moved:false};el.setPointerCapture?.(e.pointerId)});
+    on(el,'pointerdown',e=>{
+      const rect=el.getBoundingClientRect();
+      const dir=(e.clientY-rect.top>=el.clientHeight*0.52)?-1:1;
+      dragging=true;drag={initialX:e.clientX,initialY:e.clientY,x:e.clientX,dir,moved:false};
+      el.setPointerCapture?.(e.pointerId);
+    });
     on(el,'pointermove',e=>{
       if(!drag) return;
-      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-      if(!drag.moved && Math.hypot(e.clientX-drag.initialX,e.clientY-drag.initialY)<5) return;
-      drag.moved=true;drag.x=e.clientX;drag.y=e.clientY;view.flat=false;
-      q('flat').setAttribute('aria-pressed','false');view.yaw+=dx*.012;view.pitch=clamp(view.pitch+dy*.012,-1.5,1.5);queuePaint();
+      if(!drag.moved && Math.hypot(e.clientX-drag.initialX,e.clientY-drag.initialY)<4) return;
+      if(!drag.moved){drag.moved=true;spinning=false;stopCycling();stopSpin();}
+      const dx=e.clientX-drag.x; drag.x=e.clientX; yaw+=drag.dir*dx*.012; queuePaint();
     });
+    const endDrag=()=>{dragging=false;drag=null;};
     on(el,'pointerup',e=>{
       if(drag && !drag.moved) {
-        const rect=el.getBoundingClientRect();let nearest=null,d=15;
+        const rect=el.getBoundingClientRect();let nearest=null,d=16;
         for(const pt of clicks[s]) {
           const dist=Math.hypot(pt[0]-e.clientX+rect.left,pt[1]-e.clientY+rect.top);
           if(dist<d){d=dist;nearest=pt}
         }
-        if(nearest)choose(nearest[3]);
+        if(nearest){stopCycling();choose(nearest[3]);}
       }
-      drag=null;
+      endDrag();
     });
-    on(el,'pointercancel',()=>{drag=null});
+    on(el,'pointercancel',endDrag);
   });
   async function load() {
     if(loading) return;loading=true;
@@ -276,37 +281,32 @@ export function initAtlasGeometry({root=document.querySelector('#atlas-geometry'
     try{
       const found=await readAtlasGeometry(url,controller.signal);
       if(found.meta.verification?.status!=='verified') {
-        status.textContent='Geometry pending: the local capture has not passed its score checks. The retrieval results above are historical measurements.';
+        status.textContent='Geometry pending: the local capture has not passed its score checks.';
         return;
       }
       data=found;
-      for(const id of data.meta.programIds) q('program').add(new Option('MBPP '+id,String(id)));
-      if(getBands) {
-        try {
-          bandData=await getBands();
-          for(const row of (bandData?.tasks ?? bandData?.examples ?? [])) programTasks.set(Number(row.id ?? row.taskId ?? row.task_id),row);
-        } catch { /* Neighbors remain available even without rankings. */ }
-      }
-      q('color').querySelector('option[value="outcome"]').disabled=!programTasks.size;
-      panes.dataset.active='0'; ready.hidden=false;status.hidden=true;
-      const first=data.meta.programIds.findIndex(id=>Number(id)===selection.id);
-      choose(first===-1?0:first,false);
+      panes.dataset.active='0'; ready.hidden=false; status.hidden=true;
+      choose(0); syncSpin();
     }catch(e){
       if(controller.signal.aborted) return;
-      status.textContent='Geometry pending: a verified capture is not available in this preview. No points are shown. The retrieval results above are unaffected.';
+      status.textContent='Geometry pending: a verified capture is not available in this preview.';
     }
   }
   const io=typeof IntersectionObserver==='function'?new IntersectionObserver(([e])=>{
     visible=e.isIntersecting;
-    if(visible){load();queuePaint()}
+    if(visible){load();queuePaint();}
+    syncSpin();
   },{rootMargin:'320px'}):null;
-  if(io)io.observe(root);else{visible=true;load()}
+  if(io)io.observe(root);else{visible=true;load();syncSpin();}
   const resize=typeof ResizeObserver==='function'?new ResizeObserver(queuePaint):null;
   canvas.forEach(el=>resize?.observe(el));
   const theme=new MutationObserver(queuePaint);
   theme.observe(document.documentElement,{attributes:true});
   on(matchMedia('(prefers-color-scheme: dark)'),'change',queuePaint);
-  return ()=>{controller.abort();io?.disconnect();resize?.disconnect();theme.disconnect();if(queued)cancelAnimationFrame(queued)};
+  on(motionQuery,'change',()=>{
+    if(motionQuery.matches){spinning=false;stopCycling();stopSpin();}
+  });
+  return ()=>{controller.abort();io?.disconnect();resize?.disconnect();theme.disconnect();stopSpin();if(queued)cancelAnimationFrame(queued);};
 }
 
-export function initGeometry(root,bus,bands){return initAtlasGeometry({root,bus,getBands:typeof bands==='function'?bands:()=>bands,rankingHref:'#atlas-bands'});}
+export function initGeometry(root){return initAtlasGeometry({root});}

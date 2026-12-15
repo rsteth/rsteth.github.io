@@ -187,7 +187,7 @@ assert.ok(page.indexOf('id="learning"')<page.indexOf('id="lora-figure"')&&page.i
  const b=structuredClone(factors);b.B[Lora.PICK.B[0]][Lora.PICK.B[1]]+=.5;assert.ok(changed(b).length>0&&changed(b).every(([i])=>i===Lora.PICK.B[0]),'one number in B reaches one row of the update');
  const a=structuredClone(factors);a.A[Lora.PICK.A[0]][Lora.PICK.A[1]]+=.5;assert.ok(changed(a).length>0&&changed(a).every(([,j])=>j===Lora.PICK.A[1]),'one number in A reaches one column of the update');
  const grids=Lora.factorsSVG(factors);assert.equal((grids.match(/<rect/g)||[]).length,16+20+80+4);assert.ok(!grids.includes('NaN'));
- assert.match(page,/Here 36 numbers set 80\./);assert.equal(2*4096*8,65536);assert.equal(4096*4096,16777216);}
+ assert.match(page,/thirty-six numbers and you’ve filled in eighty\./);assert.equal(2*4096*8,65536);assert.equal(4096*4096,16777216);}
 // Section 04 names one example of each operation from the page, with a small drawing and a formula for each.
 {const trio=page.slice(page.indexOf('<div class="trio">'),page.indexOf('id="contact"'));
  assert.equal((trio.match(/<svg viewBox="0 0 160 96" role="img" aria-label="[^"]+"/g)||[]).length,3);assert.equal((trio.match(/class="formula"/g)||[]).length,3);
@@ -210,7 +210,7 @@ for(const [W,H] of [[300,300],[507,436],[640,470]])for(let turn=0;turn<8;turn++)
 // Schematic sheets (top of the page): each map point lifts to one point on every sheet, each sheet stretches the map's grid sideways in its own way (without folding it) so
 // no surface coordinate repeats a map coordinate and its outline runs both outside and inside the map's, the sheets stay stacked above the map, and the painter stays finite and inside its canvas.
 assert.ok(page.includes('id="sheet-figure"')&&page.includes('src="./sheet-static.svg"'));assert.match(script,/sheetFigure\(/);
-assert.match(page,/one flat map for two curved surfaces/);assert.match(page,/takes six numbers, three per surface, and the map holds it in two/);assert.ok(page.indexOf('id="sheet-figure"')<page.indexOf('id="fourteen-numbers"'),'the concept figure comes before section 00');assert.ok(page.indexOf('id="sheet-figure"')<page.indexOf('Replace the two surfaces with the two arms'),'and before the introduction that builds on it');
+assert.match(page,/one flat map for two curved surfaces/);assert.match(page,/I send you two numbers and you can recover all six\./);assert.ok(page.indexOf('id="sheet-figure"')<page.indexOf('id="fourteen-numbers"'),'the concept figure comes before section 00');assert.ok(page.indexOf('id="sheet-figure"')<page.indexOf('Now replace the two points with the two hands'),'and before the introduction that builds on it');
 assert.equal(Sheet.SHEETS.length,2);
 Sheet.SHEETS.forEach(({place},k)=>{
  // The sideways stretch never folds: its Jacobian keeps one sign across the whole map.
