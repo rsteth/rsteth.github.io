@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>How much does a model need to keep? · Learning Machines</title>
-  <meta name="description" content="Explore how attention caches grow and recurrent state stays bounded, through a small teaching illustration.">
+  <meta name="description" content="Explore how attention caches grow and recurrent state stays bounded, through an exploded layer cutaway and a small teaching illustration.">
   <meta property="og:title" content="How much does a model need to keep?">
-  <meta property="og:description" content="Explore how attention caches grow and recurrent state stays bounded, through a small teaching illustration.">
+  <meta property="og:description" content="Explore how attention caches grow and recurrent state stays bounded, through an exploded layer cutaway and a small teaching illustration.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://stethem.com/learning-machines/attention-and-memory/">
   <meta property="og:image" content="https://stethem.com/learning-machines/attention-and-memory/share-3.png">
@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="../../styles.css">
   <link rel="stylesheet" href="../../learning-machines/design.css">
   <link rel="stylesheet" href="../../learning-machines/learning.css">
+  <link rel="stylesheet" href="attention-and-memory.css">
 </head>
 <body class="learning-study ">
 <main class="container learning-page">
@@ -26,20 +27,52 @@
   <header>
     <p class="eyebrow">02 / attention and memory</p>
     <h1>How much does a model need to keep?</h1>
-    <p>How does a model remember where it’s been, and decide where it’s going?</p>
+    <p>To write the next token, a full-attention layer keeps a card for every token it has read so far. A recurrent layer rewrites one fixed-size state instead.</p>
   </header>
   <div class="opening">
-  <figure class="visual-panel cards-figure">
-    <p class="eyebrow">fig. 01 / one more piece, one more card</p>
-    <svg viewBox="0 0 680 160" role="img" aria-label="Seven pieces in a row: The, cat, sat, on, the, mat and a full stop. An arc runs from each of the first six into the last one."><g class="cards-arcs"><path d="M58 104Q340 -88 622 104"/><path d="M152 104Q387 -56 622 104"/><path d="M246 104Q434 -24 622 104"/><path d="M340 104Q481 8 622 104"/><path d="M434 104Q528 40 622 104"/><path d="M528 104Q575 72 622 104"/></g><g class="cards-kept"><rect x="18" y="110" width="80" height="40"/><text x="58" y="135" text-anchor="middle">The</text></g><g class="cards-kept"><rect x="112" y="110" width="80" height="40"/><text x="152" y="135" text-anchor="middle">·cat</text></g><g class="cards-kept"><rect x="206" y="110" width="80" height="40"/><text x="246" y="135" text-anchor="middle">·sat</text></g><g class="cards-kept"><rect x="300" y="110" width="80" height="40"/><text x="340" y="135" text-anchor="middle">·on</text></g><g class="cards-kept"><rect x="394" y="110" width="80" height="40"/><text x="434" y="135" text-anchor="middle">·the</text></g><g class="cards-kept"><rect x="488" y="110" width="80" height="40"/><text x="528" y="135" text-anchor="middle">·mat</text></g><g class="cards-last"><rect x="582" y="110" width="80" height="40"/><text x="622" y="135" text-anchor="middle">.</text></g></svg>
-    <figcaption>
-Seven pieces so far. To produce the next one, the last piece listens to the six before it, so six cards have to be kept.
+    <figure class="visual-panel study-figure hero-option">
+      <p class="eyebrow">fig. 01 / every card, or one fixed slab</p>
+      <div class="hero-bar">
+        <div class="hero-chips" role="group" aria-label="Token step in two-sentence sequence">
+          <button type="button" data-opt1-step="0" disabled>The</button>
+          <button type="button" data-opt1-step="1" disabled>cat</button>
+          <button type="button" data-opt1-step="2" disabled>sat</button>
+          <button type="button" data-opt1-step="3" disabled>on</button>
+          <button type="button" data-opt1-step="4" disabled>the</button>
+          <button type="button" data-opt1-step="5" disabled>mat</button>
+          <button type="button" data-opt1-step="6" disabled>.</button>
+          <button type="button" data-opt1-step="7" disabled>Then</button>
+          <button type="button" data-opt1-step="8" disabled>on</button>
+          <button type="button" data-opt1-step="9" disabled>the</button>
+          <button type="button" data-opt1-step="10" disabled>bed</button>
+          <button type="button" data-opt1-step="11" aria-pressed="true" disabled>.</button>
+        </div>
+        <button type="button" id="opt1-play" class="hero-play" disabled>Play</button>
+      </div>
+      <div class="dual-stage">
+        <div class="stage-pane">
+          <div class="pane-head">
+            <span class="pane-eyebrow pane-accent">Full attention · keep every card</span>
+            <span id="hero-attn-count" class="pane-meta">11 cards kept</span>
+          </div>
+          <svg id="hero-attn-svg" class="hero-svg" viewBox="0 0 436 196" role="img" aria-label="Full attention growing card rack"></svg>
+        </div>
+        <div class="stage-pane">
+          <div class="pane-head">
+            <span class="pane-eyebrow pane-recurrent">Recurrent · rewrite one fixed slab</span>
+            <span class="pane-meta">1 fixed slab</span>
+          </div>
+          <svg id="hero-rec-svg" class="hero-svg" viewBox="0 0 436 196" role="img" aria-label="Single fixed recurrent state slab"></svg>
+        </div>
+      </div>
+      <figcaption>
+Tap any piece or press Play to step both representations through the same twelve tokens.
 </figcaption>
-  </figure>
+    </figure>
   </div>
   <nav class="study-nav" aria-label="Sections"><a href="#growth-heading">01 / a growing context</a><a href="#layers-heading">02 / inside the stack</a><a href="#toy-heading">03 / keeping details</a></nav>
   <div class="opening">
-    <p>Suppose a cat sits on the mat and later on the bed. If I ask where it sat last, you need only the latest place. If I ask where it sat first, that same answer won’t do. You can try both questions in fig. 04. In <a href="../tokens/">lesson one</a>, the last piece could listen to every earlier card because we’d kept them all. What happens if we keep a summary instead?</p>
+    <p>Suppose a cat sits on the mat and later on the bed. If I ask where it sat last, you need only the latest place. If I ask where it sat first, that same answer won’t do. In <a href="../tokens/">lesson one</a>, the last piece could listen back to every earlier card because we kept them all on the table. Keeping six cards costs almost nothing, yet across a book-length prompt of 262,144 tokens that table turns into gigabytes of saved cards per model. What happens inside each layer if a model keeps a growing rack of cards versus a single fixed-size state, and what does the rewrite cost you when you try <code>fig. 04</code>?</p>
   <noscript>
     <p>Enable JavaScript to explore the controls. The explanations and sources below remain readable without it.</p>
   </noscript>
@@ -47,52 +80,93 @@ Seven pieces so far. To produce the next one, the last piece listens to the six 
   <section aria-labelledby="growth-heading">
     <p class="eyebrow">01 / a growing context</p>
     <h2 id="growth-heading">More to read. More to keep?</h2>
-    <p>A full-attention layer keeps a card for each earlier piece. Each card has a key the listener compares with its own query, and a value it can draw on.</p>
-    <p>A recurrent layer updates a running summary instead. The story gets longer. The contents change, but the space they take up stays the same. In fig. 02, we give each layer the same amount of room at 1,024 tokens to show how the two kinds of memory grow, not how much GPU memory they use.</p>
-    <figure class="visual-panel study-figure">
+    <p>Each card in a full-attention cache stores two vectors from an earlier token: a key the current token can match against, and a value it can blend forward. Because nothing is thrown away, the stack’s working memory grows in a straight line with the prompt.</p>
+    <p>A recurrent layer allocates its working memory once before the first token arrives, and updates that same running summary as each token passes through. In <code>fig. 02</code>, scrub from a single page (<code>256</code> tokens) across four books (<code>262,144</code> tokens): below <code>768</code> tokens an attention rack starts smaller than a recurrent matrix, then climbs linearly at <code>256 KiB</code> per token until a 64-layer cache (<code>64.0 GiB</code> at 262K) outgrows the 27B model’s own weights. Qwen’s 3:1 hybrid cuts that bill by three-quarters (<code>16.1 GiB</code>), while an all-recurrent conversion holds all 64 layers at <code>196 MiB</code>.</p>
+    <figure class="visual-panel study-figure growth-figure">
       <p class="eyebrow">fig. 02 / more to read, more to keep</p>
-      <label for="context">Context length <output id="tokens" for="context">16,384 tokens</output></label><input disabled id="context" type="range" min="1024" max="262144" step="1024" value="16384" aria-describedby="growth-note">
-      <div class="range-ends small"><span>1,024 tokens</span><span>262,144 tokens</span></div>
-      <div id="growth-art" class="figure-art" hidden>
-        <div class="growth-scene">
-          <canvas id="growth-canvas" width="466" height="188" aria-hidden="true"></canvas>
-          <div class="growth-labels" aria-hidden="true"><span>Full attention</span><span>Qwen hybrid</span><span>All recurrent</span></div>
+      <div class="growth-controls">
+        <div class="growth-header">
+          <label for="context">Context length <output id="tokens" for="context">16,384 tokens · ~12k words · novella</output></label>
+          <div class="growth-stops" role="group" aria-label="Context length landmarks">
+            <button type="button" data-growth-stop="256" disabled>256</button>
+            <button type="button" data-growth-stop="768" disabled>768</button>
+            <button type="button" data-growth-stop="1024" disabled>1K</button>
+            <button type="button" data-growth-stop="4096" disabled>4K</button>
+            <button type="button" data-growth-stop="16384" aria-pressed="true" disabled>16K</button>
+            <button type="button" data-growth-stop="65536" disabled>64K</button>
+            <button type="button" data-growth-stop="262144" disabled>262K</button>
+          </div>
         </div>
-        <p id="tile-readout" class="tile-readout" aria-live="polite"></p>
-        <p class="visual-note">One tile = the whole stack’s state at 1,024 tokens. Count the tiles; the dots show room for 256.</p>
+        <input disabled id="context" type="range" min="0" max="1000" step="1" value="600" aria-valuetext="16,384 tokens" aria-describedby="growth-note">
+        <div class="growth-scale small" aria-hidden="true"><span>256</span><span>1K</span><span>4K</span><span>16K</span><span>64K</span><span>262K</span></div>
+      </div>
+      <div id="growth-art" class="figure-art" hidden>
+        <canvas id="growth-canvas" width="466" height="188" aria-hidden="true" hidden></canvas>
+        <div class="growth-grid">
+          <div class="growth-chart-pane">
+            <div class="pane-head">
+              <span class="pane-eyebrow">Working state (64-layer 27B stack)</span>
+            </div>
+            <svg id="growth-trajectory" class="growth-svg" viewBox="0 0 456 244" role="img" aria-label="Working-state trajectories from 256 to 262,144 tokens across full attention, Qwen hybrid, and all-recurrent stacks"></svg>
+          </div>
+          <div class="growth-volume-pane">
+            <div class="pane-head">
+              <span class="pane-eyebrow">State volume (area = bytes · box = 64 GiB)</span>
+            </div>
+            <svg id="growth-volumes" class="growth-svg" viewBox="0 0 420 144" aria-hidden="true"></svg>
+            <dl class="growth-metrics" aria-live="polite" aria-atomic="true">
+              <div><dt><i class="key full"></i>Full · 64A</dt><dd class="metric-bytes" id="full-bytes">4.00 GiB</dd><dd class="metric-sub" id="full-value">256K/tok · 16×</dd></div>
+              <div><dt><i class="key hybrid"></i>Qwen hybrid</dt><dd class="metric-bytes" id="hybrid-bytes">1.14 GiB</dd><dd class="metric-sub" id="hybrid-value">64K/tok · 4.75×</dd></div>
+              <div><dt><i class="key recurrent"></i>All-GDN · 64G</dt><dd class="metric-bytes" id="recurrent-bytes">196 MiB</dd><dd class="metric-sub" id="recurrent-value">0 B/tok · fixed</dd></div>
+            </dl>
+          </div>
+        </div>
       </div>
       <details id="linear-growth" open>
         <summary>Linear-scale growth chart</summary>
         <svg class="growth-chart" viewBox="0 0 600 200" role="img" aria-labelledby="chart-title chart-desc"><title id="chart-title">Illustrative context-state growth</title><desc id="chart-desc">Full attention grows fastest; hybrid grows with a smaller slope; recurrent state remains flat. Abstract units, not measured memory.</desc><path class="axis" d="M30 10V170H580"/><path class="full-line" d="M30 169.375L580 10"/><path class="hybrid-line" d="M30 169.375L580 129.53"/><path class="recurrent-line" d="M30 169.375H580"/><circle id="full-dot" r="4" fill="#9c4635"/><circle id="hybrid-dot" r="4" fill="#24211f"/><circle id="recurrent-dot" r="4" fill="#6b625d"/><line id="cursor" x1="63" x2="63" y1="10" y2="170"/><text x="30" y="193">1K</text><text x="540" y="193">262K</text><text x="38" y="22">illustrative units</text><path class="chart-arrow" d="M165.5 21.4V15.2M163.2 17.5l2.3-2.3 2.3 2.3"/></svg>
       </details>
-      <dl class="readings" aria-live="polite" aria-atomic="true">
-        <div><dt><i class="key full"></i>Full attention</dt><dd id="full-value">16× baseline</dd></div>
-        <div><dt><i class="key hybrid"></i>Qwen hybrid</dt><dd id="hybrid-value">4.75× baseline</dd></div>
-        <div><dt><i class="key recurrent"></i>All recurrent</dt><dd id="recurrent-value">1× baseline</dd></div>
-      </dl>
       <figcaption id="growth-note">
-The units are abstract, not GPU memory: each layer starts at one unit at 1,024 tokens. Attention units grow with context; recurrent units stay fixed. Actual layer sizes differ.
+64-layer working state from Qwen3.8-27B’s pinned shapes, excluding activations and runtime buffers. Fixed state does not mean constant compute or lossless recall.
 </figcaption>
     </figure>
-    <p class="small">Fixed recurrent state does not mean constant total memory, constant processing cost or perfect recall. Full attention does not guarantee exact retrieval either.</p>
   </section>
   <section aria-labelledby="layers-heading">
     <p class="eyebrow">02 / inside the stack</p>
-    <h2 id="layers-heading">64 layers. Two arrangements.</h2>
-    <p>Qwen3.8-27B repeats three GatedDeltaNet (GDN) layers, then one full-attention layer. A community experiment replaces those attention layers with GDN.</p>
-    <figure class="visual-panel study-figure">
+    <h2 id="layers-heading">Inside a 64-layer stack</h2>
+    <p>Saying “hybrid” or “all recurrent” leaves out what actually sits inside each layer. Qwen3.8-27B stacks 64 layers on a 5,120-number residual stream: sixteen repeating quartets of three GatedDeltaNet (GDN) layers followed by one full-attention layer. Click any bar in the 64-layer spine of <code>fig. 03</code> or any slab in the four-layer tower to explode that block down to its parts.</p>
+    <p>Inside a <strong>full-attention layer (<code>A</code>)</strong>, 24 query heads share 4 key-value heads of 256 numbers each. Every new token adds one <code>(K, V)</code> card of 4 KiB to that layer’s rack. At 1,024 tokens the rack holds 4 MiB; at 262,144 tokens it fills 1 GiB in that single layer alone, or 16 GiB across all sixteen <code>A</code> layers.</p>
+    <p>Inside a <strong>GatedDeltaNet layer (<code>G</code>)</strong>, a 4-token local convolution window feeds 16 key heads and 48 value heads of 128 numbers each. Rather than filing cards, those heads gate, decay, and overwrite a fixed <code>48 × 128 × 128</code> associative matrix (<code>3.00 MiB</code> in single precision, plus <code>60 KiB</code> for the 4-token window). Scrub the token presets in <code>fig. 03</code> past <code>768</code>: under 768 tokens that fixed matrix actually takes <em>more</em> room than an attention rack, and from 768 tokens to 262,144 it never adds another byte.</p>
+    <p>Above both kinds of memory sits the same <strong>SwiGLU feed-forward network</strong> (<code>5,120 -&gt; 17,408 -&gt; 5,120</code>): roughly 267 million weights per layer that transform the current token and keep zero bytes from one token to the next. When the community <strong>Longbook27-v2</strong> run converted Qwen’s 16 full-attention layers (<code>C</code>) into GDN, it wasn’t flipping a free runtime switch: each converted layer took 300 steps of per-layer distillation followed by 800 steps of rank-32 LoRA adapting all 64 layers (<code>D</code> and <code>C</code>), with unknown effects on long-range recall.</p>
+    <figure class="visual-panel study-figure layers-figure">
       <p class="eyebrow">fig. 03 / 64 layers, two arrangements</p>
-      <fieldset>
-        <legend class="small">Architecture to inspect</legend>
+      <fieldset aria-label="Architecture">
         <label class="choice"><input disabled type="radio" name="architecture" value="original" checked> Original Qwen hybrid</label><label class="choice"><input disabled type="radio" name="architecture" value="converted"> Community all-GDN</label>
       </fieldset>
       <div id="layer-art" class="figure-art" hidden>
         <div class="layer-scene">
-          <canvas id="layer-canvas" width="466" height="270" aria-hidden="true"></canvas>
+          <canvas id="layer-canvas" width="466" height="88" aria-hidden="true"></canvas>
           <div id="layer-ranges" class="layer-ranges" aria-hidden="true"></div>
         </div>
-        <label class="layer-inspector" for="layer-focus">Inspect a layer <select disabled id="layer-focus"></select></label>
-        <p id="selected-layer" class="small" aria-live="polite"></p>
+        <div class="exploded-stage">
+          <div class="exploded-bar">
+            <div class="exploded-title-wrap">
+              <p id="exploded-layer-title" class="exploded-title" data-layer-title>Layer 4 · Full attention</p>
+              <p class="exploded-bytes" data-layer-bytes>64.0 MiB here</p>
+            </div>
+            <div class="token-pills" role="group" aria-label="Context length in cutaway">
+              <span class="token-pills-label">Context</span>
+              <button disabled type="button" data-tokens="128">128</button>
+              <button disabled type="button" data-tokens="768">768</button>
+              <button disabled type="button" data-tokens="1024">1K</button>
+              <button disabled type="button" data-tokens="16384" aria-pressed="true">16K</button>
+              <button disabled type="button" data-tokens="262144">262K</button>
+            </div>
+          </div>
+          <div class="exploded-scroll">
+            <svg id="layer-exploded" class="exploded-svg" viewBox="0 0 880 468" role="img" aria-labelledby="exploded-svg-title"><title id="exploded-svg-title">Exploded cutaway of the selected Qwen layer</title></svg>
+          </div>
+        </div>
       </div>
       <div id="layers" class="layers" aria-hidden="true">
         <span class="layer gdn"><span>G</span><small>1</small></span><span class="layer gdn"><span>G</span><small>2</small></span><span class="layer gdn"><span>G</span><small>3</small></span><span class="layer attention"><span>A</span><small>4</small></span>
@@ -112,57 +186,72 @@ The units are abstract, not GPU memory: each layer starts at one unit at 1,024 t
         <span class="layer gdn"><span>G</span><small>57</small></span><span class="layer gdn"><span>G</span><small>58</small></span><span class="layer gdn"><span>G</span><small>59</small></span><span class="layer attention"><span>A</span><small>60</small></span>
         <span class="layer gdn"><span>G</span><small>61</small></span><span class="layer gdn"><span>G</span><small>62</small></span><span class="layer gdn"><span>G</span><small>63</small></span><span class="layer attention"><span>A</span><small>64</small></span>
       </div>
-      <p id="layer-summary" class="small" aria-live="polite">48 original GDN layers (G), 16 full-attention layers (A). Pattern: G G G A, repeated 16 times.</p>
       <figcaption>
-A = full attention · G = original GDN · C = converted to GDN · D = original GDN, later adapted. Layers numbered 1 to 64.
+Click any bar, tower slab, or cutaway stage to inspect it. A = full attention · G = original GDN · C = converted to GDN · D = original GDN, later adapted.
 </figcaption>
     </figure>
-    <p class="small">This switch compares architectures. The conversion itself required distillation and further training, and we have not measured its effect on quality. The 48 original GDN layers were also adapted in the later LoRA stage.</p>
   </section>
   <section aria-labelledby="toy-heading">
     <p class="eyebrow">03 / keeping details</p>
     <h2 id="toy-heading">Every card, or one summary?</h2>
-    <p>Read a short story one piece at a time, with the pieces from lesson one. The record keeps every card. The summary has two slots, who and where, and each new piece writes over the slot it fills.</p>
-    <figure class="visual-panel study-figure">
+    <p>Step <code>fig. 03</code>’s associative <code>48 × 128 × 128</code> GDN matrix down into something you can read at a glance: a fixed summary with just two named slots, <code>who</code> and <code>where</code>. In <code>fig. 04</code>, six updates introduce the cat, an intervening king on a throne, and the cat’s move to the bed while a full record keeps every card and the summary overwrites whichever slot each update fills.</p>
+    <figure class="visual-panel study-figure toy-figure">
       <p class="eyebrow">fig. 04 / every card, or one summary</p>
-      <div class="step-controls"><button disabled id="previous" type="button"><svg class="arrow arrow-w" viewBox="0 0 24 11" aria-hidden="true" focusable="false"><path d="M24 5.5H1.2M6 1 1.2 5.5 6 10"/></svg> previous</button><output id="step-status" aria-live="polite">0 / 6 updates</output><button disabled id="next" type="button">next <svg class="arrow arrow-e" viewBox="0 0 24 11" aria-hidden="true" focusable="false"><path d="M0 5.5h22.8M18 1l4.8 4.5L18 10"/></svg></button></div>
-      <div id="toy-art" class="figure-art" hidden><canvas id="toy-canvas" width="466" height="210" aria-hidden="true"></canvas></div>
-      <div class="toy-columns">
-        <div>
-          <h3>Keep every card</h3>
-          <ol id="history">
-            <li>No updates yet</li>
-          </ol>
+      <div class="toy-bar">
+        <div class="toy-chips" role="group" aria-label="Story updates">
+          <button type="button" data-toy-step="1" disabled>1 · who: cat</button>
+          <button type="button" data-toy-step="2" disabled>2 · where: mat</button>
+          <button type="button" data-toy-step="3" disabled>3 · who: king</button>
+          <button type="button" data-toy-step="4" disabled>4 · where: throne</button>
+          <button type="button" data-toy-step="5" disabled>5 · who: cat</button>
+          <button type="button" data-toy-step="6" aria-pressed="true" disabled>6 · where: bed</button>
         </div>
-        <div>
-          <h3>Fold into one summary</h3>
-          <dl id="state">
-            <div><dt>who</dt><dd>—</dd></div>
-            <div><dt>where</dt><dd>—</dd></div>
-          </dl>
+        <button type="button" id="toy-play" class="toy-play" disabled>Play</button>
+      </div>
+      <canvas id="toy-canvas" width="466" height="210" aria-hidden="true" hidden></canvas>
+      <div class="dual-stage">
+        <div class="stage-pane">
+          <div class="pane-head">
+            <span class="pane-eyebrow pane-accent">Full record · keep every card</span>
+            <span id="toy-record-count" class="pane-meta">6 of 6 cards kept</span>
+          </div>
+          <svg id="toy-record-svg" class="toy-svg" viewBox="0 0 424 176" role="img" aria-label="Full record keeping all six key-value cards"></svg>
+        </div>
+        <div class="stage-pane">
+          <div class="pane-head">
+            <span class="pane-eyebrow pane-recurrent">Two-slot summary · fixed [who, where]</span>
+            <span class="pane-meta">2 fixed slots</span>
+          </div>
+          <svg id="toy-summary-svg" class="toy-svg" viewBox="0 0 424 176" role="img" aria-label="Fixed two-slot summary overwriting earlier values"></svg>
         </div>
       </div>
-      <div id="recall-card" class="recall-card viewfinder" data-outcome="empty">
-        <p class="eyebrow">ask both</p>
-        <p class="recall-question">Where did the cat sit first?</p>
-        <dl class="recall-answers" aria-live="polite">
-          <div><dt>The record says</dt><dd id="recall-log">—</dd></div>
-          <div><dt>The summary says</dt><dd id="recall-state">—</dd></div>
+      <div id="recall-card" class="recall-card toy-ask" data-outcome="lost">
+        <div class="toy-ask-head">
+          <span class="pane-eyebrow">Ask both at this step</span>
+          <div class="toy-questions" role="group" aria-label="Recall question">
+            <button type="button" data-toy-q="first" aria-pressed="true" disabled>Cat sit first?</button>
+            <button type="button" data-toy-q="last" disabled>Cat sit last?</button>
+            <button type="button" data-toy-q="king" disabled>King sit?</button>
+          </div>
+        </div>
+        <dl class="recall-answers toy-answers" aria-live="polite" aria-atomic="true">
+          <div><dt class="sr-only">Full record</dt><dd id="recall-log">the mat (cards 1 &amp; 2)</dd></div>
+          <div><dt class="sr-only">Two-slot summary</dt><dd id="recall-state">the bed · mat overwritten</dd></div>
         </dl>
-        <p id="recall" class="small" aria-live="polite">Start with an empty table and an empty summary.</p>
       </div>
       <figcaption>
-Deterministic teaching illustration. This summary is deliberately lossy.
+Deterministic teaching illustration across six key-value updates. Switch questions or scrub steps 1 to 6: this two-slot overwrite is deliberately lossy, not a simulation of trained GDN weights.
 </figcaption>
     </figure>
-    <p>Ask where the cat sat last and both give you the bed. Change one word, <em>last</em> to <em>first</em>, and only the record can tell you. How much do you need to keep? It depends what you’ll be asked. We chose what this summary forgets; a real recurrent layer learns how to update its state. Here the update happens as each new token arrives. In <a href="../loops-and-chains/">Loops and Chains</a>, we’ll see a different kind of recurrence: the model runs the same layer again before it writes its next token.</p>
+    <p>Ask where the cat sat <em>last</em> and both give you the bed. Switch the question in <code>fig. 04</code> to where the cat sat <em>first</em>, or where the king sat before the cat returned, and only the full record still holds those cards. How much does a model need to keep? Enough for what you’ll ask later. Here our summary overwrote slots as tokens arrived; in <a href="../loops-and-chains/">Loops and Chains</a>, we’ll test a different kind of recurrence where one layer loops over its own hidden state <em>between</em> tokens.</p>
   </section>
   <details>
     <summary>Sources, assumptions &amp; limits</summary>
     <div class="source-details">
     <p>Credit to the Qwen team and summerAIO. Architecture comes from the <a href="https://huggingface.co/Qwen/Qwen3.8-27B/blob/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0/config.json">official Qwen config</a> and <a href="https://huggingface.co/summerAIO/Qwen3.8-27B-Longbook27-v2/blob/46319430c16af66860b20f14986ad1032e991796/config.json">community config</a>, rather than the community README’s hybrid label. The community config makes all 64 layers linear, converting zero-based layers 3, 7, …, 63.</p>
-    <p>The <a href="https://huggingface.co/summerAIO/Qwen3.8-27B-Longbook27-v2/blob/46319430c16af66860b20f14986ad1032e991796/longbook_next_report.json">author’s training report</a> records per-layer distillation, then rank-32 LoRA with <code>native_lora: true</code>. Configured context is 262,144 tokens. Needle results and needle lengths are empty; the training/cache plan goes up to 16,384. This is not evidence of demonstrated 262K retrieval. We ran no models and report no quality scores.</p>
-    <p>The growth comparison assigns equal abstract units to unlike layer states to show shape only: full = 64n/1024; hybrid = 16n/1024 + 48; recurrent = 64. It excludes weights, activations, buffers, vision and runtime overhead. The recurrent state exists even before any tokens arrive.</p>
+    <p>Per-layer shapes in fig. 03 (<code>5,120</code> residual width, <code>24 × 256</code> attention queries, <code>4 × 256</code> bf16 KV heads = <code>4 KiB/token</code>, <code>48 × 128 × 128</code> fp32 GDN state = <code>3 MiB</code>, <code>4</code>-token conv kernel = <code>60 KiB</code>, and <code>17,408</code> SwiGLU intermediate width ≈ 267M MLP weights) come directly from those pinned configs. This repository does not store weights and ran no model quality benchmark.</p>
+    <p>The <a href="https://huggingface.co/summerAIO/Qwen3.8-27B-Longbook27-v2/blob/46319430c16af66860b20f14986ad1032e991796/longbook_next_report.json">author’s training report</a> records 300 steps of Stage A per-layer distillation followed by 800 steps of rank-32 Stage B LoRA (<code>native_lora: true</code>). Configured context is 262,144 tokens, while needle results are empty and the training cache plan goes up to 16,384; this is not evidence of demonstrated 262K retrieval.</p>
+    <p>In fig. 02, working-state bytes multiply the pinned per-layer shapes across all 64 layers (<code>64 × 4 KiB/token</code> for full attention; <code>48 × 3.06 MiB + 16 × 4 KiB/token</code> for Qwen hybrid; <code>64 × 3.06 MiB = 195.8 MiB</code> for all-recurrent), plotted beside nominal 27B bf16 weights (<code>27 × 10^9 × 2 B ≈ 50.3 GiB</code>); normalized 1,024-token abstract units (<code>64n/1024</code>, <code>16n/1024 + 48</code>, <code>64</code>) remain in the static fallback. Excludes activations, buffers, vision and runtime overhead. The recurrent state exists even before any tokens arrive.</p>
     <p>Verified 1 November 2026. Official revision <code>1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0</code>; community revision <code>46319430c16af66860b20f14986ad1032e991796</code>.</p>
     <p>Source: <a href="https://github.com/rsteth/learning-machines/tree/14939b37bcd93c293bfe4aa6d10ca0cadc620471/experiments/attention-memory">attention and memory experiment</a> · <a href="https://github.com/rsteth/learning-machines/commit/14939b37bcd93c293bfe4aa6d10ca0cadc620471">exact mechanics commit</a> · <a href="./mechanics-pin.json">integrity manifest</a> · <a href="./mechanics-LICENSE.txt">mechanics license</a>.</p>
     <p>The source is public. The browser uses the pinned copy served with this page; the experiment also runs independently of this site. Original experiment code is MIT licensed; the source repository preserves the upstream snapshots under Apache-2.0 with attribution.</p>

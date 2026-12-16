@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {growth,architecture,illustrate} from '../learning-machines/attention-and-memory/mechanics.mjs';
-import {growthTiles,layerStrip,groupOf,tileAt,toyTiles,contains,context2d,paintGrowth,paintLayers,paintToy} from '../learning-machines/attention-and-memory/visuals.mjs';
+import {growthTiles,layerStrip,groupOf,tileAt,toyTiles,contains,context2d,paintGrowth,paintLayers,paintLayerSpine,paintToy,layerMemoryBytes,stackMemoryBytes,evaluateToyRecall} from '../learning-machines/attention-and-memory/visuals.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 for(const n of [1024,16384,262144]) {
  const cols=growthTiles(growth(n));assert.deepEqual(cols.map(x=>x.value),[n/1024,n/4096+.75,1]);
@@ -32,10 +32,15 @@ for(const compact of [false,true])for(const selected of [0,13,63]) {
  assert.equal(bars.length,64);assert.deepEqual(bars.map(h=>h.index),[...Array(64).keys()]);assert.deepEqual(inset.map(h=>h.index),groupOf(selected));
  for(const h of bars){const p=h.polygon;assert.equal(contains([(p[0][0]+p[2][0])/2,(p[0][1]+p[2][1])/2],p),true);}
 }
+assert.equal(paintLayerSpine(ctx,architecture(false),3,false).length,64);
+assert.equal(stackMemoryBytes(16384).full,4*1024**3);
+assert.equal(layerMemoryBytes('gdn',262144),3145728+61440);
+assert.equal(evaluateToyRecall(illustrate(6).history,illustrate(6).state,'first').outcome,'lost');
+assert.equal(evaluateToyRecall(illustrate(6).history,illustrate(6).state,'last').outcome,'both');
 const html=read('learning-machines/attention-and-memory/index.html'),css=read('learning-machines/learning.css'),home=read('index.html'),globalCSS=read('styles.css');
 assert.equal((html.match(/class="layer (?:attention|gdn)"/g)||[]).length,64);
 assert.equal((html.match(/<canvas[^>]+aria-hidden="true"/g)||[]).length,3);
-assert.match(html,/<label[^>]+for="layer-focus"/);assert.match(html,/One tile = the whole stack’s state at 1,024 tokens/);assert.ok(!html.includes('logarithmic'));assert.ok(!html.includes('layers-next'));
+assert.match(html,/id="hero-attn-svg"/);assert.match(html,/id="growth-trajectory"/);assert.match(html,/id="layer-exploded"/);assert.match(html,/id="toy-record-svg"/);assert.match(html,/64-layer working state from Qwen3\.8-27B’s pinned shapes/);assert.ok(!html.includes('logarithmic'));assert.ok(!html.includes('layers-next'));
 assert.ok(html.includes('id="recall-log"')&&html.includes('id="recall-state"'));
 for(const tag of html.matchAll(/<(input|button|select)\b[^>]*>/g))assert.match(tag[0],/disabled/,'No-script controls disabled');
 assert.ok(html.includes('class="growth-chart"'));assert.match(html,/<details id="linear-growth" open>/);

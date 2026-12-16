@@ -1,0 +1,382 @@
+/* 02 / attention and memory. Sits on styles.css, design.css and learning.css. */
+
+/* Hide fallback visualizers when interactive panels are mounted. */
+#growth-art:not([hidden]) ~ #linear-growth,
+.learning-study .growth-figure #growth-canvas[hidden],
+.learning-study .toy-figure #toy-canvas[hidden] {
+  display: none;
+}
+
+.learning-study .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Shared two-pane figure grid, pane headings, buttons, and SVG type ramp across fig. 01 - 04. */
+.learning-study .dual-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.learning-study .stage-pane {
+  min-width: 0;
+}
+.learning-study .pane-head {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.learning-study .pane-eyebrow {
+  font: var(--type-label)/1.4 var(--font-mono);
+  color: var(--muted);
+}
+.learning-study .pane-accent {
+  color: var(--accent);
+}
+.learning-study .pane-recurrent {
+  color: var(--recurrent-text);
+}
+.learning-study .pane-meta {
+  font: var(--type-label)/1.4 var(--font-mono);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+.learning-study #hero-attn-count {
+  min-width: 13ch;
+}
+.learning-study #toy-record-count {
+  min-width: 17ch;
+}
+.learning-study :is(.hero-play, .toy-play) {
+  min-width: 76px;
+  text-align: center;
+}
+
+.learning-study :is(.hero-option, .growth-figure, .layers-figure, .toy-figure) :is(.hero-chips, .hero-bar, .growth-stops, .token-pills, .toy-chips, .toy-questions, .toy-bar) button {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: var(--type-text);
+  line-height: 1.3;
+}
+.learning-study .hero-option .hero-chips button {
+  padding: 4px 8px;
+}
+
+.learning-study :is(.growth-svg, .exploded-svg, .hero-svg, .toy-svg) {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.learning-study :is(.growth-svg, .exploded-svg, .hero-svg, .toy-svg) text {
+  font-family: var(--font-mono);
+  user-select: none;
+}
+.learning-study :is(.growth-svg, .exploded-svg, .hero-svg, .toy-svg) .svg-label {
+  font-size: 13px;
+}
+.learning-study :is(.growth-svg, .exploded-svg, .hero-svg, .toy-svg) .svg-badge,
+.learning-study :is(.growth-svg, .exploded-svg, .hero-svg, .toy-svg) .svg-plus {
+  font-size: 13px;
+  font-weight: 700;
+}
+.learning-study :is(.growth-svg, .exploded-svg, .hero-svg, .toy-svg) .svg-eyebrow,
+.learning-study :is(.growth-svg, .exploded-svg, .hero-svg, .toy-svg) .svg-micro,
+.learning-study :is(.growth-svg, .exploded-svg, .hero-svg, .toy-svg) .svg-tag {
+  font-size: 12px;
+}
+.learning-study :is(.growth-svg, .exploded-svg, .hero-svg, .toy-svg) .svg-eyebrow {
+  letter-spacing: 0.02em;
+}
+.learning-study :is(.growth-svg, .exploded-svg, .hero-svg, .toy-svg) .svg-tag.is-selected {
+  font-weight: 700;
+}
+.learning-study :is(.growth-svg, .exploded-svg, .hero-svg, .toy-svg) .svg-tiny {
+  font-size: 11px;
+}
+
+/* Fig. 01 hero instrument. */
+.learning-study .hero-option {
+  margin: 8px 0 56px;
+}
+.learning-study .hero-option .eyebrow {
+  margin: 0 0 12px;
+}
+.learning-study .hero-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.learning-study .hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Fig. 02 scaling trajectories and area-true memory volumes. */
+.learning-study .growth-figure .growth-controls {
+  display: grid;
+  gap: 0;
+}
+.learning-study .growth-figure .growth-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+}
+.learning-study .growth-figure label[for=context] {
+  margin: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: var(--type-label);
+  white-space: nowrap;
+}
+.learning-study .growth-figure #tokens {
+  color: var(--ink);
+  font-size: var(--type-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.learning-study .growth-figure .growth-stops {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+.learning-study .growth-figure input[type=range] {
+  margin: 8px 0 4px;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+.learning-study .growth-figure .growth-scale {
+  display: flex;
+  justify-content: space-between;
+  font: var(--type-label)/1.4 var(--font-mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.learning-study .growth-figure .growth-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.learning-study .growth-figure #growth-trajectory {
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.learning-study .growth-figure .growth-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+}
+.learning-study .growth-figure .growth-metrics div {
+  min-width: 0;
+}
+.learning-study .growth-figure .growth-metrics :is(dt, .metric-bytes, .metric-sub) {
+  white-space: nowrap;
+}
+.learning-study .growth-figure .growth-metrics dt {
+  font: var(--type-label)/1.35 var(--font-mono);
+  color: var(--muted);
+}
+.learning-study .growth-figure .growth-metrics .key {
+  margin-right: 8px;
+}
+.learning-study .growth-figure .growth-metrics .metric-bytes {
+  margin: 4px 0 0;
+  font: 500 20px/1.2 var(--font-heading);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.learning-study .growth-figure .growth-metrics .metric-sub {
+  margin: 4px 0 0;
+  font: var(--type-label)/1.35 var(--font-mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fig. 03 64-layer spine and exploded cutaway. */
+.layers-figure #layer-canvas {
+  image-rendering: auto;
+}
+.layers-figure fieldset {
+  margin: 0 0 20px;
+}
+.layers-figure .token-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+.layers-figure .token-pills-label {
+  font: var(--type-label)/1.5 var(--font-mono);
+  color: var(--muted);
+  margin-right: 4px;
+}
+.layers-figure .exploded-stage {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 12px;
+}
+.layers-figure .exploded-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+}
+.layers-figure .exploded-title-wrap {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.layers-figure .exploded-title {
+  margin: 0;
+  font: 500 17px/1.3 var(--font-heading);
+  color: var(--ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.layers-figure .exploded-bytes {
+  margin: 0;
+  font: var(--type-label)/1.5 var(--font-mono);
+  color: var(--accent);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.layers-figure .exploded-svg .tower-slab,
+.layers-figure .exploded-svg .organ-group {
+  cursor: pointer;
+}
+.layers-figure .exploded-svg .organ-group:not(.is-active):hover > rect {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.layers-figure .exploded-svg :is(.tower-slab, .organ-group):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Fig. 04 two-slot overwrite scene and interactive question bar. */
+.learning-study .toy-figure .toy-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.learning-study .toy-figure .toy-chips,
+.learning-study .toy-figure .toy-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.learning-study .toy-figure .toy-ask {
+  padding: 16px 0 0;
+  margin: 16px 0 0;
+  border-top: 1px solid var(--line);
+  background: none;
+}
+.learning-study .toy-figure .toy-ask::after {
+  display: none;
+}
+.learning-study .toy-figure .toy-ask-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.learning-study .toy-figure .toy-answers {
+  gap: 12px 24px;
+}
+.learning-study .toy-figure .toy-answers dd {
+  margin: 0;
+  font: 500 18px/1.3 var(--font-heading);
+  white-space: nowrap;
+}
+
+/* Responsive stacking and readable minimum widths on narrow viewports. */
+@media (max-width: 920px) {
+  .learning-study .dual-stage,
+  .learning-study .growth-figure .growth-grid,
+  .learning-study .toy-figure .toy-answers {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .learning-study .toy-figure .toy-answers {
+    gap: 12px;
+  }
+  .learning-study .growth-figure .growth-header,
+  .layers-figure .exploded-bar {
+    grid-template-columns: 1fr;
+  }
+  .learning-study .growth-figure .growth-stops,
+  .layers-figure .token-pills {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 640px) {
+  .layers-figure .exploded-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .layers-figure .exploded-svg {
+    min-width: 620px;
+  }
+}
+@media (max-width: 540px) {
+  .learning-study .hero-option {
+    margin-bottom: 48px;
+  }
+  .learning-study .growth-figure label[for=context] {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .learning-study .growth-figure .growth-metrics {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .layers-figure .token-pills-label {
+    width: 100%;
+    margin-right: 0;
+  }
+}
+@media (max-width: 360px) {
+  .learning-study .toy-figure .toy-answers dd {
+    white-space: normal;
+    min-height: 2.6em;
+  }
+}

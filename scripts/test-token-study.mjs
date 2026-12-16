@@ -60,6 +60,6 @@ const index=readFileSync(new URL('../learning-machines/index.html',import.meta.u
 const next=readFileSync(new URL('../learning-machines/attention-and-memory/index.html',import.meta.url),'utf8');
 assert.ok(next.includes('02 / attention and memory')&&next.includes('href="../tokens/"'));assert.ok(html.includes('href="../attention-and-memory/"')&&html.includes('Cards on the table: 5'));
 const memory=await import('../learning-machines/attention-and-memory/mechanics.mjs');
-assert.ok(next.includes('<p class="recall-question">'+memory.RECALL.question+'</p>'),'the recall question comes from the mechanics');
+assert.ok(next.includes('data-toy-q="first" aria-pressed="true" disabled>Cat sit first?</button>')&&memory.RECALL.key==='where','the default recall question asks where the cat sat first');
 for(const event of memory.EVENTS)assert.notEqual(M.idFor(' '+event.value),null,event.value+' is a piece from study 01');
 console.log('PASS: token provenance, real IDs, static page from pinned mechanics, linked legs, single caveats, disabled controls, bounded walk and series links');
