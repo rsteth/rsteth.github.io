@@ -219,3 +219,64 @@
  .learning-page .opening:has(+ .study-nav) {margin-bottom:56px;}
  .learning-page section {scroll-margin-top:24px;}.learning-page h2 {scroll-margin-top:72px;}
 }
+
+/* Mobile figure layout. Prose and captions keep the article gutter. */
+@media (max-width: 540px) {
+  .learning-study .learning-page { --figure-page-gutter: 24px; }
+  :is(.manifold-study, .vectors-study) .learning-page { --figure-page-gutter: 20px; }
+  .learning-study .learning-page figure.visual-panel.study-figure {
+    margin-inline: calc(-1 * var(--figure-page-gutter));
+    padding-inline: 12px;
+    min-width: 0;
+  }
+  .loops-study .learning-page figure#machine {
+    margin-inline: calc(-1 * var(--figure-page-gutter));
+    padding-inline: 12px;
+  }
+  .learning-study .learning-page figure.study-figure > :is(figcaption, .eyebrow, .exhibit-head) {
+    margin-inline: calc(var(--figure-page-gutter) - 12px);
+  }
+  /* Manifold scene already used a negative margin on mobile. Match it to the new inset. */
+  .manifold-study .learning-page figure.study-figure > .scene { margin-inline: -12px; }
+
+  /* Give controls that work as a pair one row rather than one control per row. */
+  .token-study .token-controls .control-row {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 8px;
+  }
+  .token-study .token-controls .control-row label { display: flex; flex-direction: column; justify-content: space-between; width: auto; min-width: 0; }
+  .token-study .token-controls .control-row :is(select, input) {
+    display: block; width: 100%; min-width: 0; margin: 8px 0 12px;
+  }
+  .token-study .token-controls .control-buttons { gap: 8px; }
+  .token-study .path-controls { gap: 8px; }
+  .token-study .path-controls .switcher { gap: 8px; }
+  .token-study .path-controls .switch-group { flex-wrap: nowrap; gap: 4px; }
+
+  .learning-study .growth-figure .growth-stops {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;
+  }
+  .learning-study .growth-figure .growth-stops button { min-height: 44px; padding-inline: 0; min-width: 0; }
+  .learning-study .growth-figure .growth-controls input[type=range] { min-height: 44px; }
+  .learning-study .layer-inspector {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px;
+  }
+  .learning-study .layer-inspector select { margin-top: 0; min-width: 0; }
+  .learning-study .toy-figure .toy-answers {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px;
+  }
+  .learning-study .toy-figure .toy-answers dd { white-space: normal; min-height: 0; }
+
+  .vectors-study #routes fieldset { display: flex; gap: 8px; }
+  .vectors-study #routes .choice { min-height: 44px; }
+  .vectors-study .learning-page .atlas-geometry .ag-controls {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px;
+  }
+  .vectors-study .learning-page .atlas-geometry .ag-controls > label:first-child { min-width: 0; }
+  .vectors-study .learning-page .atlas-geometry .ag-controls input[type=range] { min-width: 0; min-height: 44px; margin: 0; }
+  .vectors-study .learning-page .atlas-geometry .ag-controls .ag-space-control { grid-column: 2; grid-row: 1; }
+  .vectors-study .learning-page .atlas-geometry .ag-controls > output { grid-column: 1 / -1; grid-row: 2; }
+  .vectors-study .learning-page .atlas-geometry .ag-controls select { min-height: 44px; }
+}
+@media (max-width: 360px) {
+  .learning-study .growth-figure .growth-stops { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
