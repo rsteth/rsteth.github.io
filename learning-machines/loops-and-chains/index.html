@@ -43,10 +43,16 @@
 </div>
 </div>
 <div class="machine-board">
+<div id="machine-facts">
 <p class="lab">What the model reads: 14 facts, shuffled, one token each, then the question</p>
 <div class="chips" id="chips"></div>
+</div>
 <p class="lab">What the facts mean, drawn as chains (the model never sees this layout)</p>
+<div class="chain-scroll" id="chain-scroll">
 <svg id="chains" role="img" aria-label="The puzzle’s chains of letters ending in digits"></svg>
+</div>
+<p class="lab chain-scroll-note" id="chain-scroll-note" hidden>Swipe to see the rest of the chains.</p>
+<button class="facts-toggle" type="button" id="facts-toggle" aria-expanded="false" aria-controls="machine-facts" hidden>Show the model’s 14 facts <span aria-hidden="true">+</span></button>
 </div>
 <div class="machine-run">
 <p class="lab" id="run-lab">One layer, applied again and again to its own hidden state</p>

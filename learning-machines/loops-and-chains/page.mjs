@@ -139,7 +139,34 @@ function drawChains(visited, cur) {
     });
   });
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.maxHeight = (H * 1.15) + 'px'; svg.innerHTML = s;
+  svg.style.setProperty('--chain-min-width', `${Math.round(W * 0.9)}px`);
+  syncChainScroll();
 }
+
+const chainScroll = $('#chain-scroll');
+const chainScrollNote = $('#chain-scroll-note');
+function syncChainScroll() {
+  const overflows = chainScroll.scrollWidth > chainScroll.clientWidth + 1;
+  chainScrollNote.hidden = !overflows;
+  if (overflows) {
+    chainScroll.tabIndex = 0;
+    chainScroll.setAttribute('role', 'region');
+    chainScroll.setAttribute('aria-label', 'Scrollable puzzle chains');
+    chainScroll.setAttribute('aria-describedby', 'chain-scroll-note');
+  } else {
+    for (const attr of ['tabindex', 'role', 'aria-label', 'aria-describedby']) chainScroll.removeAttribute(attr);
+  }
+}
+new ResizeObserver(syncChainScroll).observe(chainScroll);
+
+const factsToggle = $('#facts-toggle');
+factsToggle.hidden = false;
+factsToggle.onclick = () => {
+  const open = factsToggle.getAttribute('aria-expanded') !== 'true';
+  factsToggle.setAttribute('aria-expanded', open);
+  factsToggle.firstChild.nodeValue = `${open ? 'Hide' : 'Show'} the model’s 14 facts `;
+  factsToggle.lastElementChild.textContent = open ? '−' : '+';
+};
 
 function qBucket() {
   return `<span class="bucket q"><span class="b-top">question</span><span class="b-sym">? ${SYM[S.q]}</span><span class="b-sub">${plural(S.k, 'link')}</span></span>`;
