@@ -280,3 +280,91 @@
 @media (max-width: 360px) {
   .learning-study .growth-figure .growth-stops { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* The chapter ribbon has one generated set of links at every width. */
+.study-nav-links {display:contents;}
+.learning-page .study-nav-more {display:none;}
+
+@media (max-width:700px) {
+  .learning-study .learning-page {
+    --chapter-safe-top: env(safe-area-inset-top, 0px);
+    --chapter-gutter: 20px;
+    padding-top:max(48px, calc(var(--chapter-safe-top) + 16px));
+  }
+  .learning-page .study-nav {
+    top:var(--chapter-safe-top);
+    margin-inline:calc(50% - 50vw);
+    padding-inline:max(var(--chapter-gutter), env(safe-area-inset-left, 0px)) max(var(--chapter-gutter), env(safe-area-inset-right, 0px));
+  }
+  .learning-page .study-nav-enhanced {
+    gap:0;
+    overflow:visible;
+    padding-inline:0 max(0px, env(safe-area-inset-right, 0px));
+  }
+  .learning-page .study-nav-enhanced[data-pinned]::before {
+    content:"";
+    position:absolute;
+    inset-inline:0;
+    bottom:100%;
+    height:calc(var(--chapter-safe-top) + 2px);
+    background:var(--page-background);
+    pointer-events:none;
+  }
+  .learning-page .study-nav-links {
+    display:flex;
+    flex:1;
+    min-width:0;
+    gap:20px;
+    padding-inline:max(var(--chapter-gutter), env(safe-area-inset-left, 0px)) var(--chapter-gutter);
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .learning-page .study-nav-links::-webkit-scrollbar {display:none;}
+  .learning-page .study-nav-links a {flex:none;}
+  .learning-page .study-nav-links a:focus-visible {outline-offset:-4px;}
+  .learning-page .study-nav-more:not([hidden]) {
+    display:grid;
+    flex:none;
+    place-items:center;
+    width:44px;
+    min-height:44px;
+    margin:0;
+    padding:0;
+    border:0;
+    border-left:1px solid var(--line);
+    border-radius:0;
+    background:var(--page-background);
+    color:var(--ink);
+  }
+  .learning-page .study-nav-more:focus-visible {outline-offset:-4px;}
+  .study-nav-more span {
+    width:8px;
+    height:8px;
+    border:solid currentColor;
+    border-width:1px 1px 0 0;
+    transform:rotate(45deg);
+    margin-right:4px;
+  }
+  .study-nav-more[data-direction=back] span {
+    transform:rotate(-135deg);
+    margin-right:0;
+    margin-left:4px;
+  }
+  .learning-study .learning-page section {scroll-margin-top:calc(62px + var(--chapter-safe-top));}
+  .learning-study .learning-page h2 {scroll-margin-top:calc(128px + var(--chapter-safe-top));}
+}
+
+
+/* Keep the three working-state readouts beside one another on phones. */
+@media (max-width: 540px) {
+  .learning-study .learning-page .growth-figure .growth-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .learning-study .learning-page .growth-figure .growth-metrics :is(dt, .metric-sub) {
+    white-space: normal;
+  }
+  .learning-study .learning-page .growth-figure .growth-metrics .key {
+    margin-right: 4px;
+  }
+}
