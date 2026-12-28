@@ -1,47 +1,29 @@
 const bandsSpec = {all:[0,27],lower:[0,8],middle:[9,18],upper:[19,27]};
 const bandNames = {all:'All layers',lower:'Lower third',middle:'Middle third',upper:'Upper third'};
-const NS = 'http://www.w3.org/2000/svg';
 const $ = (p,s) => p.querySelector(s);
 const text = (p,s,value) => { $(p,s).textContent = value; };
 const pick = (name, value, words) => '<button type="button" data-'+name+'="'+value+'" aria-pressed="false">'+words+'</button>';
 const selectButtons = (root,name,value) => root.querySelectorAll('[data-'+name+']').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset[name]===value)));
-const RX = 457;
-const sy = (i) => 227 - i*5.4;
-const qy = (i) => 227 - i*6.2;
-const polygon = (x,y) => [x,y,x+46,y,x+63,y-9,x+17,y-9].join(' ');
-function svg(tag,attrs={},contents) {
-  const el = document.createElementNS(NS,tag);
-  Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
-  if(contents!==undefined) el.textContent=contents;
-  return el;
-}
-function stack(root,mapping,settings) {
-  const {band} = settings;
-  const v = svg('svg',{viewBox:'0 0 620 292',class:'atlas-stacks',role:'img','aria-label':'Thirty-two SmolLM2 layers on the left route to twenty-eight Qwen layers on the right.'});
-  v.append(svg('text',{x:68,y:25,class:'atlas-model'},'SmolLM2'),svg('text',{x:446,y:25,class:'atlas-model'},'Qwen'),
-    svg('text',{x:68,y:43},'32 layers'),svg('text',{x:446,y:43},'28 layers'),
-    svg('text',{x:68,y:266},'program enters'),svg('text',{x:446,y:266},'task cue enters'));
-  const link = (i) => i>=band[0] && i<=band[1];
-  for(let i=0;i<28;i++){
-    const active=link(i), yy=qy(i)-4, start=sy(mapping[i])-4;
-    if(active) {
-      const g=svg('g',{class:'atlas-signal'});
-      g.append(svg('path',{d:'M 142,'+start+' C 207,'+start+' 220,'+yy+' 280,'+yy+' H 459'}));
-      for(let j=0;j<8;j++)g.append(svg('rect',{x:283+j*6.4,y:yy-1.5,width:4,height:3,rx:0.5}));
-      v.append(g);
-    } else {
-      v.append(svg('path',{d:'M 385,'+yy+' H 459',class:'atlas-mean'}));
-    }
-  }
-  for(let i=0;i<32;i++)v.append(svg('polygon',{points:polygon(79,sy(i)),class:'atlas-sheet'}));
-  for(let i=0;i<28;i++){
-    const shape=svg('polygon',{points:polygon(RX,qy(i)),class:'atlas-sheet'+(link(i)?' is-fed':'')});
-    shape.append(svg('title',{},'Qwen '+i+' · '+(link(i)?'SmolLM2 state '+mapping[i]:'fixed average cache')));
-    v.append(shape);
-  }
-  v.append(svg('text',{x:312,y:45,'text-anchor':'middle',class:'atlas-kv-label'},'Anji · eight cache slots'));
-  root.replaceChildren(v);
-  return v;
+const thirds = [['upper','vents',50],['middle','camera',149],['lower','dot',251]];   // the last layers on top, as in a stack
+// fig. 04: SmolLM2, the bridge's eight slots, and Qwen as three modules, one for each third of its layers. The clip sends the message in.
+function stack(root,mapping,band) {
+  const fed = k => band==='all'||band===k, span = k => bandsSpec[k].join(' to '), Q=184, mid=[96,195,298];
+  const lines = thirds.map(([k],i)=>fed(k)
+    ? '<path class="dv-cord" d="M150 '+(i===1?195:i?215:175)+(i===1?'H178':i?'H152a11 11 0 0 1 11 11V287a11 11 0 0 0 11 11H178':'H152a11 11 0 0 0 11-11V107a11 11 0 0 1 11-11H178')+'"/>'
+    : '<path class="dv-dash" d="M166 '+mid[i]+'H180"/>').join('');
+  const rest = band==='all' ? -1 : band==='lower' ? 0 : 2;
+  const [lo,hi]=bandsSpec[band], from=mapping.slice(lo,hi+1);
+  root.innerHTML = '<div class="dv"><div class="dv-lay"><p class="dv-sr">SmolLM2 has 32 layers and Qwen has 28. State from SmolLM2 layers '+from[0]+' to '+from.at(-1)+' goes through Anji’s eight cache slots and is sent into Qwen layers '+lo+' to '+hi+'.'+(band==='all'?'':' The other Qwen layers get a fixed average cache.')+'</p>'+
+    '<div class="dv-rig atlas-rig" style="--w:332;--h:380" aria-hidden="true"><svg class="dv-lines" viewBox="0 0 332 380"><path class="dv-rail" d="M42 128V244M223 40V354"/><path class="dv-cord" d="M80 195H92"/>'+lines+'</svg>'+
+    '<p style="--x:4;--y:0"><b>SmolLM2</b><br>32 layers</p><p style="--x:'+Q+';--y:0"><b>Qwen</b><br>28 layers in 3 modules</p>'+
+    '<i class="dv-m dv-m--lenses" style="--x:4;--y:146;--w:76"></i><i class="dv-m dv-m--speaker" style="--x:4;--y:195;--w:76"></i>'+
+    '<p class="atlas-anji" style="--x:92;--y:94"><b>Anji:</b><br>8 slots</p><div class="dv-board atlas-slots" style="--x:92;--y:133">'+'<i class="dv-lamp" style="--v:1"></i>'.repeat(8)+'</div>'+
+    '<p style="--x:84;--y:264">the clip<br>sends it in</p>'+
+    thirds.map(([k,m,y],i)=>'<i class="dv-m dv-m--'+m+(fed(k)?'':' is-off')+'" style="--x:'+Q+';--y:'+y+';--w:78"></i>'+(fed(k)?'<i class="dv-clip" style="--x:'+(Q-7)+';--y:'+mid[i]+';--w:92"></i>':'')+
+      '<i class="atlas-layers'+(fed(k)?' is-fed':'')+'" style="--x:'+(Q+(fed(k)?88:81))+';--y:'+(y+4)+';--n:'+(bandsSpec[k][1]-bandsSpec[k][0]+1)+'"></i>'+
+      '<p class="atlas-span'+(fed(k)?' is-fed':'')+'" style="--y:'+(mid[i]-(fed(k)?44:14))+'">layers<br>'+span(k)+'</p>').join('')+
+    (rest<0?'':'<p class="atlas-rest" style="--y:'+(mid[rest]+(rest?8:-40))+'">fixed<br>average</p>')+
+    '<p style="--x:4;--y:362">program enters</p><p style="--x:'+Q+';--y:362">task cue enters</p></div></div></div>';
 }
 function show(root) {
   const p=$(root,'.atlas-interactive');
@@ -67,7 +49,7 @@ function bands(root,data,mapping) {
   function bandUI(){
     const [lo,hi]=bandsSpec[band];
     selectButtons(p,'band',band);
-    stack($(p,'[data-stack]'),mapping,{band:[lo,hi]});
+    stack($(p,'[data-stack]'),mapping,band);
     let kept=0, gained=0, lost=0;
     for(const t of data.tasks){
       const was=t.ranks.all[0]===1, now=t.ranks[band][0]===1;

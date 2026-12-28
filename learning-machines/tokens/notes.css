@@ -13,10 +13,39 @@
 #r-listen .cover-row {margin-bottom:0;}   /* inside the figure, whose padding is the space below */
 .card-picker {margin:20px 0 0;}
 /* Cards */
-.card-lookup .ex-lookup-path {align-items:start;}
-.card-lookup .ex-id-card,.card-lookup .ex-link {margin-top:36px;}
-.card-face {min-width:0;}
-.card-reads-label {margin-top:24px!important;}
+/* fig. 02: the card as a module, and the reader clipped onto it (the parts are the site's device/device.css). */
+.card-lookup {margin:20px 0 0;}
+.card-lookup .dv-lay {display:grid;}
+.card-cord-wide {display:none;}
+.card-lookup .dv-face {display:flex;flex-direction:column;justify-content:space-between;padding:calc(8*var(--u)) calc(4*var(--u));}
+.card-lookup .card-piece {display:flex;justify-content:space-between;align-items:baseline;margin:0;padding:0 calc(4*var(--u));font:calc(10*var(--u)) var(--font-mono);}
+.card-piece strong {font:calc(14*var(--u)) var(--font-mono);}
+.card-lookup .ex-vector {grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(8*var(--u)) 0;background:none;border:0;}
+.card-lookup .ex-index {display:none;}
+.card-lookup .ex-cell {padding:0;gap:calc(2*var(--u));}
+.card-lookup .ex-cell b {font-size:max(9px,calc(9.5*var(--u)));color:inherit;}
+.card-lookup .ex-dot {--d:calc((5 + 16*var(--m))*var(--u));width:var(--d);height:var(--d);margin:calc((22*var(--u) - var(--d))/2) 0;}
+.card-lookup .positive .ex-dot {background:var(--dv-ink);}
+.card-lookup .negative .ex-dot {border-color:var(--dv-ink);}
+.card-lookup .zero .ex-dot {width:calc(12*var(--u));height:2px;margin:calc(10*var(--u)) 0;background:var(--dv-ink);opacity:.5;}
+.card-say p {font:min(12px,calc(12.2*var(--u)))/1.5 var(--font-mono);color:var(--ink);margin:0 0 12px;}
+.card-say span {color:var(--muted);}
+.note-lamps {margin:0;padding:8px 16px;font:12px/1.4 var(--font-mono);}
+.note-lamp {display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:28px;color:color-mix(in srgb,var(--dv-ink) 66%,var(--dv-board));}
+.note-lamp.is-on {color:var(--dv-ink);}
+.note-lamp dt {display:flex;align-items:center;gap:12px;}
+.note-lamp dd {display:flex;gap:12px;margin:0;}
+.note-lamp b {font-weight:400;}
+.note-lamp em {font-style:normal;color:var(--dv-lamp);}
+@container(min-width:640px){
+ .card-lookup .dv-lay {--u:1px;grid-template-columns:auto minmax(0,1fr);align-items:start;}
+ .card-cord {display:none;}.card-cord-wide {display:block;}
+ .note-lamps {padding:12px 20px;}
+}
+@container(min-width:820px){
+ .card-lookup .dv-lay {--u:1.3px;}
+ .note-lamps {font-size:13px;}.note-lamp {min-height:32px;}
+}
 .note-reads {margin:0;font:12px/1.5 var(--font-mono);}
 .note-read {display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:12px;padding:4px 0;color:var(--off);}
 .note-read.is-on {color:var(--ink);}
@@ -103,8 +132,6 @@
  .notes-row {grid-template-columns:1fr;gap:4px;}.notes-step {padding-top:0;}
  .learning-page button.path-chip {font-size:14px;padding:8px 8px;}.learning-page button.path-chip.role-worked {margin-left:0;}
  .score-row {grid-template-columns:86px minmax(0,1fr);gap:8px;font-size:11px;}
- .card-lookup .ex-id-card,.card-lookup .ex-link {margin-top:0;}
- .card-lookup .card-face {grid-column:1/-1;}   /* the card's face takes the full width under the id card and its arrow */
  .listen-arc text {font-size:20px;}
  .path-candidate text {font-size:21px;}.path-candidate.is-top text {font-size:25px;}.path-label {font-size:19px;}
  .path-caption {font-size:12px;min-height:60px;}

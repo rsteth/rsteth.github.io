@@ -1,0 +1,43 @@
+/* The modular device: the modules of the 2015 Mysterious Modular Device, a reader that clips onto one, and its board of lamps.
+   One set of parts for every page that uses it. A page lays the parts out; this file only says what each one looks like.
+
+     <div class="dv"><div class="dv-lay">                       the box, and the layout inside it
+       <div class="dv-rig" style="--w:342;--h:190">             a picture made of parts, w by h units
+         <svg class="dv-lines" viewBox="0 0 342 190">           lines behind the modules: dv-cord, dv-rail, dv-dash
+         <i class="dv-m dv-m--dot" style="--x:44;--y:34;--w:92">   a module: screen, lenses, vents, dial, camera, dot, speaker
+         <i class="dv-clip" style="--x:36;--y:82;--w:108">      the clip
+       <div class="dv-board"> <i class="dv-lamp" style="--v:.7"> a board, and a lamp lit from 0 to 1
+
+   One unit is one pixel; it shrinks when the box is narrower than --fit units and grows up to --most pixels.
+   A lamp's level is never told by brightness alone: the page also gives it as a number. */
+.dv{--dv-lamp:#ff6a33;--dv-ink:#b9ffe0;--dv-board:#0c1110;--dv-cord:#1b1917;--dv-rail:#a9abae;--fit:342;--most:1px;
+ container-type:inline-size;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.dv-lay{--u:min(var(--most),calc(100cqw / var(--fit)))}
+.dv-rig{position:relative;width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u))}
+.dv-rig>*{position:absolute;left:calc(var(--x,0)*var(--u));top:calc(var(--y,0)*var(--u))}
+.dv-lines{width:100%;height:100%;overflow:visible;pointer-events:none}
+.dv-lines path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dv-cord{stroke:var(--dv-cord);stroke-width:3.2}
+.dv-rail{stroke:var(--dv-rail);stroke-width:6}
+.dv-dash{stroke:var(--dv-rail);stroke-width:2.4;stroke-dasharray:2 6}
+.dv-lines .dv-head{fill:#85878a;stroke:none}
+.dv-m{display:block;width:calc(var(--w)*var(--u));background:url(modules.webp) no-repeat}
+.dv-m.is-off::after{content:'';position:absolute;inset:0;background:var(--paper,#fff);opacity:.6}
+/* cut by design/device/modules.py */
+.dv-m--screen{aspect-ratio:301/360;background-size:510.963% 100%;background-position:0% 0}
+.dv-m--lenses{aspect-ratio:296/173;background-size:519.595% 208.092%;background-position:24.718% 0}
+.dv-m--vents{aspect-ratio:148/173;background-size:1039.189% 208.092%;background-position:43.813% 0}
+.dv-m--dial{aspect-ratio:148/178;background-size:1039.189% 202.247%;background-position:54.892% 0}
+.dv-m--camera{aspect-ratio:154/185;background-size:998.701% 194.595%;background-position:66.257% 0}
+.dv-m--dot{aspect-ratio:150/182;background-size:1025.333% 197.802%;background-position:77.594% 0}
+.dv-m--speaker{aspect-ratio:305/185;background-size:504.262% 194.595%;background-position:100% 0}
+/* end of the cut */
+.dv-face{position:absolute;left:8.6%;top:6.7%;width:82.4%;height:85.8%;box-sizing:border-box;background:var(--dv-board);color:var(--dv-ink);border-radius:3px;font-style:normal}
+.dv-clip{box-sizing:border-box;width:calc(var(--w)*var(--u));height:calc(20*var(--u));margin-top:calc(-10*var(--u));border:calc(5*var(--u)) solid var(--dv-lamp);border-radius:calc(4*var(--u))}
+.dv-board{background:var(--dv-board);color:var(--dv-ink);border-radius:4px;box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact;forced-color-adjust:none}
+.dv-lamp{--v:0;--on:var(--dv-lamp);position:relative;display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle;flex:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dv-ink) 38%,transparent)}
+.dv-lamp::before,.dv-lamp::after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--on);opacity:var(--v);transition:opacity .3s}
+.dv-lamp::after{inset:-4px;opacity:clamp(0,(var(--v) - .9)*3,.24)}
+.dv-lamp--mint{--on:var(--dv-ink)}
+.dv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.dv-lamp::before,.dv-lamp::after{transition:none}}

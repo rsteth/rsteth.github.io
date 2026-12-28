@@ -7,16 +7,19 @@
 .atlas-controls button[aria-pressed=true]{color:var(--paper);background:var(--accent);border-color:var(--accent)}
 .atlas-controls button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .atlas-stage{max-width:680px;margin:0 auto}
-.atlas-stacks{display:block;width:100%;height:auto;overflow:visible}
-.atlas-stacks text{font:15px var(--font-mono);fill:var(--muted)}
-.atlas-stacks .atlas-model{font:600 22px var(--font-heading);fill:var(--ink)}
-.atlas-sheet{fill:var(--paper);stroke:var(--muted);stroke-width:.85;paint-order:stroke}
-.atlas-sheet.is-fed{fill:color-mix(in srgb,var(--accent) 13%,var(--paper));stroke:var(--accent)}
-.atlas-signal{color:var(--accent);opacity:.42}
-.atlas-signal path{fill:none;stroke:currentColor;stroke-width:.85}
-.atlas-signal rect{fill:currentColor}
-.atlas-mean{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:2 2;opacity:.5}
-.atlas-stacks .atlas-kv-label{fill:var(--accent)}
+/* fig. 04's device: the parts are the site's device/device.css. */
+.atlas-stage .dv{--fit:332;--most:1.35px}
+.atlas-rig{margin:0 auto}
+.atlas .atlas-rig p{font:max(9px,calc(10.5*var(--u)))/1.5 var(--font-mono);color:var(--muted);margin:0;max-width:none;white-space:nowrap}
+.atlas-rig p b{font:700 calc(13*var(--u))/1.4 var(--font-heading);color:var(--ink)}
+.atlas-rig .atlas-anji b{color:var(--accent)}
+.atlas-slots{display:grid;grid-template-columns:1fr 1fr;place-items:center;width:calc(58*var(--u));height:calc(124*var(--u));padding:calc(6*var(--u))}
+.atlas-slots .dv-lamp{width:calc(17*var(--u));height:auto;aspect-ratio:1}
+.atlas .atlas-rig .atlas-span{left:auto;right:0;text-align:right}
+.atlas .atlas-rig .atlas-span.is-fed{color:var(--ink)}
+.atlas .atlas-rig .atlas-rest{left:auto;right:calc(154*var(--u));text-align:right}
+.atlas-layers{width:calc(5*var(--u));height:calc(84*var(--u));background:repeating-linear-gradient(var(--faint) 0 60%,transparent 0 100%) 0 0/100% calc(100%/var(--n,9))}
+.atlas-layers.is-fed{background-image:linear-gradient(var(--accent) 0 60%,transparent 0)}
 .atlas-readout{max-width:680px;margin:0 auto}
 .atlas-meter{position:relative;height:8px;background:var(--hair);border-radius:4px;margin:12px 0 8px;overflow:hidden}
 .atlas-fill{display:block;height:100%;background:var(--accent)}
@@ -24,8 +27,4 @@
 .atlas-tick.is-all{background:var(--ink)}
 .atlas .atlas-small{font:var(--type-label)/1.5 var(--font-mono);color:var(--muted);max-width:none;margin:0}
 .atlas .atlas-score{font:var(--type-text)/1.5 var(--font-mono);color:var(--ink);max-width:none;margin:0 0 4px}
-@media(max-width:640px){
- .atlas-stacks text{font-size:19px}
- .atlas-stacks .atlas-model{font-size:27px}
-}
 @media(max-width:360px){.atlas-interactive{padding:12px}}

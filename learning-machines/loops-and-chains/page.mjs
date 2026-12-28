@@ -284,6 +284,32 @@ $('#buckets').onclick = e => {
   S.tok[i] = pick(others); S.tokP[i] = 0; S.tokAtt[i] = null; S.edited = i; draw();
 };
 
+// fig. 05: the numbers are in the page; this only picks which loop is marked and which lamp is spelled out.
+{
+  const box = $('#probe-device'), board = box.querySelector('.probe-board'), table = board.querySelector('table'), rows = [...table.tBodies[0].rows], loops = $('#probe-loops');
+  let at = null;
+  const read = (r, c, focus) => {
+    const row = rows[r], cell = row.cells[c], digit = c === 10, value = parseInt(cell.querySelector('.dv-sr').textContent, 10);
+    if (at) { at.classList.remove('is-read'); at.tabIndex = -1; at.removeAttribute('aria-selected'); }
+    at = cell; cell.classList.add('is-read'); cell.tabIndex = 0; cell.setAttribute('aria-selected', 'true'); if (focus) cell.focus({ preventScroll: true });
+    rows.forEach(x => x.classList.toggle('is-now', x === row));
+    loops.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.loop === row.dataset.loop));
+    const chance = digit ? value < 55 : c !== 9 && value <= 5, say = $('#probe-say'), b = document.createElement('b');   // step 9 always precedes a digit, so its chance is higher
+    b.textContent = `${value}% readable${chance ? ', about chance' : ''}`;
+    say.replaceChildren(`${digit ? 'the final digit' : `step ${c}`}${value > 98 ? ' is lit' : ''}: `, b);
+  };
+  const brightest = r => { const v = [...rows[r].cells].slice(1).map(c => parseInt(c.querySelector('.dv-sr').textContent, 10)); return v.indexOf(Math.max(...v)) + 1; };
+  table.setAttribute('role', 'grid'); board.classList.add('is-live'); loops.hidden = false;
+  rows.forEach(r => [...r.cells].slice(1).forEach(c => { c.tabIndex = -1; }));
+  loops.onclick = e => { const b = e.target.closest('button'); if (b) { const r = rows.findIndex(x => x.dataset.loop === b.dataset.loop); read(r, brightest(r)); } };
+  table.onclick = e => { const c = e.target.closest('td'); if (c) read(rows.indexOf(c.parentNode), c.cellIndex, true); };
+  table.onkeydown = e => {
+    const step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0], Home: [0, -9], End: [0, 9] }[e.key]; if (!step || !at) return;
+    e.preventDefault(); read(Math.max(0, Math.min(rows.length - 1, rows.indexOf(at.parentNode) + step[0])), Math.max(1, Math.min(10, at.cellIndex + step[1])), true);
+  };
+  const now = rows.findIndex(r => r.classList.contains('is-now')); read(now, brightest(now));
+}
+
 $('#say').textContent = 'Loading the models…';
 fetch(new URL('./weights.json', import.meta.url)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(W => {
   LM = model(W.loop1); CM = model(W.cot1); PR = probe(W.probe); S.seed = 11; newPuzzle(true); S.r = 1; tokStep(); draw();

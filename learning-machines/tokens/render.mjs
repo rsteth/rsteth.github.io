@@ -101,12 +101,19 @@ export function notesHTML(reads, { scale = 1, written = null } = {}) {
   }).join('');
   return `<dl class="note-reads">${rows}</dl>`;
 }
+// The card is a module of the modular device, with its six numbers on the screen. The reader clipped onto it has a lamp for each note.
 export function cardHTML(m, index) {
-  const piece = m.state.pieces[index];
-  const row = M.embeddingFor(piece);
-  return `<div class="explanation card-lookup"><div class="ex-lookup-path"><div class="ex-id-card"><strong class="ex-label">${esc(show(piece))}</strong><span class="ex-label">${idText(m.state.ids[index])}</span></div>`
-    + `<div class="ex-link">look up<br>${EAST}</div><div class="card-face"><p class="ex-label">What is stored · six numbers</p>${vectorHTML(row, { scale: 0.6 })}`
-    + `<p class="ex-label card-reads-label">What can be read from it · eight notes</p>${notesHTML(M.readNotes(row), { written: M.PIECES[piece].starts })}</div></div></div>`;
+  const piece = m.state.pieces[index], row = M.embeddingFor(piece), reads = M.readNotes(row), written = M.PIECES[piece].starts;
+  const lamps = M.NOTES.map(note => {
+    const value = Math.max(0, reads[note.key]), on = value > 0.005, leak = on && !(note.key in written);
+    return `<div class="note-lamp${on ? ' is-on' : ''}"><dt><i class="dv-lamp" style="--v:${num(Math.min(1, value))}" aria-hidden="true"></i>${esc(note.label)}</dt><dd>${leak ? '<em>overlap</em>' : ''}<b>${num(value)}</b></dd></div>`;
+  }).join('');
+  return `<div class="dv card-lookup"><div class="dv-lay"><div class="dv-rig" style="--w:342;--h:206">`
+    + `<svg class="dv-lines" viewBox="0 0 342 206" aria-hidden="true"><path class="dv-cord card-cord" d="M176 176H190a12 12 0 0 1 12 12V208"/><path class="dv-cord card-cord-wide" d="M176 176H342"/></svg>`
+    + `<div class="dv-m dv-m--screen" style="--x:18;--y:8;--w:150"><div class="dv-face"><p class="card-piece"><strong>${esc(show(piece))}</strong><span>${idText(m.state.ids[index])}</span></p>${vectorHTML(row, { scale: 0.6 })}</div></div>`
+    + `<i class="dv-clip" style="--x:10;--y:176;--w:166"></i>`
+    + `<div class="card-say" style="--x:200;--y:14"><p><span>the ID looks up:</span><br>this card</p><p><span>on the card:</span><br>six numbers</p><p><span>the reader:</span><br>eight notes,<br>one lamp each</p></div></div>`
+    + `<dl class="dv-board note-lamps">${lamps}</dl></div></div>`;
 }
 
 /* ---------- Listening and working out ---------- */

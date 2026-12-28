@@ -109,22 +109,44 @@
 .loops-study .chart-key{display:flex;flex-wrap:wrap;gap:8px 20px;list-style:none;margin:0 0 12px;padding:0;font-size:13px;color:var(--muted)}
 .loops-study .chart-key li{display:inline-flex;align-items:center;gap:8px}
 .loops-study .chart-key svg{width:22px;height:12px;flex:none}
-.chart-key .klet{fill:var(--loop)}
-.chart-key .kans{fill:var(--tok)}
-.probe-strips .slot{--bar-ink:var(--loop);--w:0%;--c:color-mix(in oklab,var(--bar-ink) var(--w),var(--paper))}
-.probe-strips .slot.ans{--bar-ink:var(--tok)}
-.probe-strips .track{fill:color-mix(in oklab,var(--hair) 45%,var(--paper));stroke:var(--line)}
-.probe-strips .mid,.chart-key .pmid line{stroke:var(--faint);stroke-dasharray:2 2;stroke-width:1.2}
-.probe-strips .fill{fill:var(--c)}
-.probe-strips .cap{stroke:var(--bar-ink);stroke-width:1.5}
-.probe-strips .slot.low .cap{stroke-opacity:.35}
-.probe-strips .slot.peak .fill{fill:var(--bar-ink)}
-.probe-strips .peak-text{fill:var(--paper);font-size:11px}
-.probe-strips .row-lab{fill:var(--ink);font-size:12px}
-.probe-strips .step-lab{fill:var(--muted);font-size:12px}
-.probe-strips .step-lab.ans{fill:var(--tok)}
-.probe-strips .chain-arr{fill:none;stroke:var(--faint);stroke-width:1.2}
-.probe-strips .scale-text{fill:var(--muted);font-size:11px}
+/* fig. 05: the reader on the looping layer (the parts are the site's device/device.css). */
+.loops-study #probe-device{margin:20px 0 0;--fit:340}
+#probe-device .dv-lay{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px}
+#probe-device .dv-rig{align-self:end}
+.probe-cord-wide{display:none}
+#probe-loops{display:flex;flex-wrap:wrap;gap:8px}
+#probe-loops .lab{flex:1 0 100%;margin:0}
+.loops-study #probe-loops button{width:44px;padding:0}
+.loops-study .probe-say{font:var(--type-text)/1.5 var(--font-mono);color:var(--ink);margin:12px 0 0;min-height:60px}
+.probe-say b{font-weight:400;display:block}
+.probe-board{grid-column:1/-1;padding:4px 4px 12px}
+.loops-study .probe-board table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0;font:11px var(--font-mono)}
+.loops-study .learning-page .probe-board :is(th,td){padding:0;border:0;text-align:center;font-weight:400;color:var(--dv-ink);background:none}
+.loops-study .learning-page .probe-board thead th{height:32px}
+.loops-study .learning-page .probe-board tr>:first-child{width:12%;text-align:right;padding-right:8px}
+.probe-board tr>:last-child{width:15%}
+.probe-board td{height:40px}
+.probe-board .dv-lamp{width:min(19px,80%);height:auto;aspect-ratio:1}
+.probe-board .dv-lamp--mint{width:22px}
+.loops-study .learning-page .probe-board .is-now :is(th,td){background:color-mix(in srgb,var(--dv-ink) 10%,transparent)}
+.probe-board .is-now th::before{content:'▸'/''}
+.probe-board td.is-read .dv-lamp{outline:2px solid var(--dv-ink);outline-offset:3px}
+.probe-board td:focus-visible{outline:2px solid var(--dv-lamp);outline-offset:-2px}
+.probe-board.is-live td{cursor:pointer}
+.loops-study .probe-chance{display:flex;align-items:center;gap:8px;font:11px/1.5 var(--font-mono);color:var(--dv-ink);margin:8px 0 0 12px;max-width:none}
+.loops-study .probe-chance .dv-lamp{width:16px}
+@container(min-width:640px){
+ #probe-device .dv-lay{--u:1.35px;grid-template-columns:260px minmax(0,1fr);column-gap:20px}
+ .probe-board{grid-column:2;grid-row:1/3}
+ .probe-cord{display:none}.probe-cord-wide{display:block}
+ #probe-device .dv-rig{align-self:start}
+ .probe-pick{grid-column:1;margin-top:12px}
+ .loops-study #probe-loops{flex-wrap:nowrap;gap:4px;align-items:center}
+ #probe-loops .lab{flex:0 0 auto;margin-right:4px}
+ .loops-study #probe-loops button{width:32px}
+ .probe-board td{height:56px}.loops-study .probe-board table{font-size:12px}
+ .probe-board .dv-lamp{width:24px}.probe-board .dv-lamp--mint{width:28px}
+}
 .chart .label{font-size:13px}
 .chart .label.shallow{fill:var(--muted)}.chart .label.deep{fill:var(--ink)}.chart .label.loop16{fill:var(--loop)}.chart .label.cot{fill:var(--tok)}
 .real-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
