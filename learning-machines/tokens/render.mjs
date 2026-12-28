@@ -265,17 +265,21 @@ export function scoresHTML(m) {
   const rest = `<div class="score-row is-other${top.aggregate ? ' is-top' : ''}"><dt>all other tokens</dt><dd><span class="score-track"><span class="score-seg role-other" style="width:${num(scores.other / full * 100, 2)}%"></span></span><b>${fixed(scores.other)}</b></dd></div>`;
   return `<dl class="score-bars">${rows}${rest}</dl><ul class="path-legend score-legend"><li class="role-start">its own note</li><li class="role-glue">heard from ·on</li><li class="role-verb">heard from the verb</li><li class="role-who">heard from who</li><li class="role-faint">heard from The</li><li class="role-worked">worked out from both</li><li class="role-other">fixed stand-in</li></ul>`;
 }
+/** The strip holds the shares; a line drops from each slice to its own name, so a thin slice stays readable. */
 export function ribbonHTML(m, selection = null) {
-  const { distribution, top } = m;
-  const segments = distribution.map(item => {
-    const name = item.aggregate ? 'all other tokens' : show(item.piece);
-    const chosen = selection && (item.aggregate ? selection.aggregate : selection.piece === item.piece);
-    return `<span class="ribbon-seg ${item === top ? 'seg-top' : 'seg-n'}${chosen ? ' chosen' : ''}" style="flex-basis:${num(item.probability * 100, 3)}%"><b>${esc(name)}</b><small>${pct(item.probability)}</small></span>`;
-  }).join('');
-  const needle = selection && m.state.mode === 'sample'
-    ? `<span class="ribbon-needle" style="left:${num(selection.seed / 4294967296 * 100, 2)}%"><small>draw ${num(selection.seed / 4294967296, 3)}</small></span>` : '';
-  const spoken = distribution.map(item => `${item.aggregate ? 'all other tokens' : show(item.piece)} ${pct(item.probability)}`).join(' · ');
-  return `<div class="ribbon" aria-hidden="true">${segments}${needle}</div><p class="small ribbon-text">${esc(spoken)}</p>`;
+  const { distribution, top } = m, column = 100 / distribution.length;
+  let from = 0;
+  const slices = distribution.map((item, index) => {
+    const share = item.probability * 100, middle = from + share / 2, chosen = selection && (item.aggregate ? selection.aggregate : selection.piece === item.piece);
+    from += share;
+    return { item, share, middle, label: (index + 0.5) * column, name: item.aggregate ? 'all other tokens' : show(item.piece), cls: chosen ? ' chosen' : !selection && item === top ? ' is-top' : '' };
+  });
+  const segments = slices.map(({ item, share, cls }) => `<span class="ribbon-seg ${item === top ? 'seg-top' : 'seg-n'}${cls.replace(' is-top', '')}" style="flex-basis:${num(share, 3)}%"></span>`).join('');
+  const lines = slices.map(({ middle, label, cls }) => `<path class="ribbon-line${cls}" d="M${num(middle, 2)} 0V20L${num(label, 2)} 80V100"/>`).join('');
+  const names = slices.map(({ item, name, cls }) => `<li class="ribbon-name${cls}"><b>${pct(item.probability)}</b> ${esc(name)}</li>`).join('');
+  const at = selection && m.state.mode === 'sample' ? selection.seed / 4294967296 : null;
+  const needle = at === null ? '' : `<span class="ribbon-needle${at > 0.5 ? ' is-late' : ''}" style="left:${num(at * 100, 2)}%"><small>draw ${num(at, 3)}</small></span>`;
+  return `<div class="ribbon" aria-hidden="true">${segments}${needle}</div><svg class="ribbon-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg><ol class="ribbon-names">${names}</ol>`;
 }
 
 /* ---------- Append ---------- */

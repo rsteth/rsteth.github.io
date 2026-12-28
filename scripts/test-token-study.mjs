@@ -29,7 +29,7 @@ for(const text of ['cl100k_base','tiktoken 0.14.0','unhappiness','01 / tokens','
 execFileSync(process.execPath,[fileURLToPath(new URL('./render-token-study.mjs',import.meta.url)),'--check']);
 const m=R.model();
 assert.equal(m.top.piece,' mat');
-for(const item of m.distribution)assert.ok(html.includes('<small>'+R.pct(item.probability)+'</small>'),'probability on the strip comes from the mechanics');
+for(const item of m.distribution)assert.ok(html.includes('<b>'+R.pct(item.probability)+'</b> '+(item.aggregate?'all other tokens':R.show(item.piece))+'</li>'),'probability on the strip comes from the mechanics');
 for(const candidate of m.scores.candidates)assert.ok(html.includes('<b>'+candidate.score.toFixed(2)+'</b>'),'score for '+candidate.piece);
 assert.ok(!/document\.|window\./.test(render),'render.mjs stays DOM-free so the static build and live page share it');
 
@@ -42,7 +42,7 @@ for(const subject of M.SUBJECTS)for(const verb of M.VERBS)for(const covered of [
 }
 
 // Caveats appear once; controls start disabled; nothing autoplays.
-for(const caveat of ['hand-authored example, not a trained model','The eight notes and their labels are ours','stands in for the rest of a real vocabulary'])assert.equal(count(html,caveat),1,caveat);
+for(const caveat of ['hand-authored example, not a trained model','The eight notes and their labels are ours','groups the rest of the vocabulary with a fixed stand-in score'])assert.equal(count(html,caveat),1,caveat);
 for(const id of ['choose','next-cycle','reset','mode','seed','yaw'])assert.match(html,new RegExp('disabled id="'+id+'"'));
 assert.equal(count(html,'<button '),count(html,' disabled>')+count(html,'<button disabled'),'every button starts disabled');
 assert.match(html,/role="status" aria-live="polite"/);assert.ok(!html.includes('<canvas'));

@@ -160,11 +160,20 @@
 .score-legend {margin:-8px 0 28px;}
 .ribbon-seg.seg-n {--bg:#ebe8de;--c:#c9c4b6;}
 .ribbon-seg.seg-top {--bg:#e0dccd;--c:#6b695f;}
-.ribbon-text {margin-top:-20px!important;}
+.ribbon-seg:last-of-type {border-right:0;}
+.ribbon-lines {display:block;width:100%;height:32px;}
+.ribbon-line {fill:none;stroke:var(--faint);stroke-width:1px;vector-effect:non-scaling-stroke;}
+.ribbon-names {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:4px 0 0;padding:0;list-style:none;font:13px/1.4 var(--font-mono);color:var(--muted);text-align:center;}
+.token-study .ribbon-names li {margin:0;padding:0;border:0;}
+.ribbon-names b {display:block;font-weight:400;}
+.ribbon-line.is-top,.ribbon-line.chosen {stroke:var(--ink);}
+.ribbon-name.is-top,.ribbon-name.chosen {color:var(--ink);}
+.ribbon-name.is-top b,.ribbon-name.chosen b {font-weight:700;}
 @media(max-width:540px){
  .note-read {grid-template-columns:104px minmax(0,1fr);gap:8px;font-size:11px;}
  .learning-page button.path-chip {font-size:14px;padding:8px 8px;}.learning-page button.path-chip.role-worked {margin-left:0;}
  .score-row {grid-template-columns:86px minmax(0,1fr);gap:8px;font-size:11px;}
+ .ribbon-seg {border-right-width:1px;}.ribbon-lines {height:24px;}.ribbon-names {font-size:11px;letter-spacing:-.02em;}
  .path-candidate text {font-size:21px;}.path-candidate.is-top text {font-size:25px;}.path-label {font-size:19px;}
  .path-caption {font-size:12px;min-height:60px;}
 }
