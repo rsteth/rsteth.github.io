@@ -290,8 +290,8 @@ export function statusText(m, results) {
 export function appendHTML(m, results) {
   const latest = results.at(-1);
   const table = count => `<p class="small cards-count">Cards on the table: ${count}. Every one has to be kept for the next piece to listen to.</p>`;
-  if (!latest) return `<p class="text-box">${esc(m.state.text)}</p><p class="small">Choose a piece in section 04 and it is appended here.</p>${table(m.state.pieces.length)}`;
-  if (latest.generated === 0) return `<p class="text-box">${esc(latest.text)}</p><p class="small">Nothing was appended: the choice fell outside this toy's handful of candidates.</p>${table(latest.pieces.length)}`;
+  if (!latest) return `${piecesHTML(m.state.pieces, m.state.ids)}<p class="text-box">${esc(m.state.text)}</p><p class="small">Choose a piece in section 04 and it is appended here.</p>${table(m.state.pieces.length)}`;
+  if (latest.generated === 0) return `${piecesHTML(latest.pieces, latest.ids)}<p class="text-box">${esc(latest.text)}</p><p class="small">Nothing was appended: the choice fell outside this toy's handful of candidates.</p>${table(latest.pieces.length)}`;
   const before = latest.pieces.slice(0, latest.pieces.length - 1).join(''), fresh = latest.pieces.at(-1);
   return piecesHTML(latest.pieces, latest.ids, { generated: latest.generated })
     + `<p class="text-box">${esc(before)}<mark>${esc(fresh)}</mark></p>`
