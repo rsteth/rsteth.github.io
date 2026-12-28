@@ -101,13 +101,15 @@ export function notesHTML(reads, { scale = 1, written = null } = {}) {
   }).join('');
   return `<dl class="note-reads">${rows}</dl>`;
 }
+// A row of the reader's board: a lamp for a note, lit as strongly as the note reads. A note that nothing wrote, and that reads only
+// because its direction lies near others, lights as a ring.
+function lampRow(note, value, { overlap = false, from = '' } = {}) {
+  return `<div class="note-lamp${value > 0.005 ? ' is-on' : ''}"><dt><i class="dv-lamp${overlap ? ' dv-lamp--ring' : ''}" style="--v:${num(Math.min(1, value))}" aria-hidden="true"></i>${esc(note.label)}</dt><dd>${overlap ? '<em>overlap</em>' : from ? `<span>${esc(from)}</span>` : ''}<b>${num(value)}</b></dd></div>`;
+}
 // The card is a module of the modular device, with its six numbers on the screen. The reader clipped onto it has a lamp for each note.
 export function cardHTML(m, index) {
   const piece = m.state.pieces[index], row = M.embeddingFor(piece), reads = M.readNotes(row), written = M.PIECES[piece].starts;
-  const lamps = M.NOTES.map(note => {
-    const value = Math.max(0, reads[note.key]), on = value > 0.005, leak = on && !(note.key in written);
-    return `<div class="note-lamp${on ? ' is-on' : ''}"><dt><i class="dv-lamp" style="--v:${num(Math.min(1, value))}" aria-hidden="true"></i>${esc(note.label)}</dt><dd>${leak ? '<em>overlap</em>' : ''}<b>${num(value)}</b></dd></div>`;
-  }).join('');
+  const lamps = M.NOTES.map(note => { const value = Math.max(0, reads[note.key]); return lampRow(note, value, { overlap: value > 0.005 && !(note.key in written) }); }).join('');
   return `<div class="dv card-lookup"><div class="dv-lay"><div class="dv-rig" style="--w:342;--h:206">`
     + `<svg class="dv-lines" viewBox="0 0 342 206" aria-hidden="true"><path class="dv-cord card-cord" d="M176 176H190a12 12 0 0 1 12 12V208"/><path class="dv-cord card-cord-wide" d="M176 176H342"/></svg>`
     + `<div class="dv-m dv-m--screen" style="--x:18;--y:8;--w:150"><div class="dv-face"><p class="card-piece"><strong>${esc(show(piece))}</strong><span>${idText(m.state.ids[index])}</span></p>${vectorHTML(row, { scale: 0.6 })}</div></div>`
@@ -118,25 +120,36 @@ export function cardHTML(m, index) {
 
 /* ---------- Listening and working out ---------- */
 // Steps A and B of section 03. Both read the same trace, so one function works out both drawings:
-// `listen` is the arcs and their cover buttons, `work` the card of the last piece and its exact numbers.
+// `listen` is the pieces as modules, the cables they are heard through and the reader on the last one, `work` the card of the last piece and its exact numbers.
 function listenParts(m, { live = true } = {}) {
   const { trace, state } = m;
   const heard = trace.legs.filter(leg => leg.kind === 'heard');
-  const last = trace.rowIndex, x = index => 80 + index * 135, tx = x(last);
-  const arcs = heard.map(leg => {
-    const sx = x(leg.index), mid = (sx + tx) / 2, peak = 196 - (tx - sx) * 0.3, cy = 2 * peak - 196, width = 2 + 26 * leg.share;
-    // Label a third of the way along the arc, where the arcs have not yet converged.
-    const t = 0.3, lx = (1 - t) ** 2 * sx + 2 * t * (1 - t) * mid + t * t * tx, ly = (1 - t) ** 2 * 196 + 2 * t * (1 - t) * cy + t * t * 196;
-    return `<g class="listen-arc role-${legRole(leg)}${leg.covered ? ' is-covered' : ''}"><path d="M${sx} 196Q${mid} ${num(cy, 1)} ${tx} 196" stroke-width="${num(width, 1)}"/><text x="${num(lx - 8, 1)}" y="${num(ly - width / 2 - 8, 1)}" text-anchor="end">${leg.covered ? 'covered' : pct(leg.share)}</text></g>`;
+  const last = trace.rowIndex, x = index => 28 + index * 70, top = 86;
+  // One cable from each earlier piece into the last, as wide as its share. They go in side by side, nearest piece first, so none cross.
+  // A covered piece keeps its cable and its share, but the cable is hollow: it is still listened to and carries nothing.
+  const wide = leg => 2 + 26 * leg.share, gap = 3;
+  let into = x(last) - (heard.reduce((sum, leg) => sum + wide(leg), 0) + gap * (heard.length - 1)) / 2;
+  const cables = heard.map(leg => {
+    const width = wide(leg), sx = x(leg.index), ex = into + width / 2, rise = top - 34 - (last - leg.index) * 20; into += width + gap;
+    const d = `M${sx} ${top}C${sx} ${rise} ${num(ex, 1)} ${rise} ${num(ex, 1)} ${top}`;
+    return `<g class="listen-cable role-${legRole(leg)}"><path d="${d}" stroke-width="${num(width, 1)}"/>${leg.covered ? `<path class="listen-hollow" d="${d}" stroke-width="${num(Math.max(0.8, width - 2.4), 1)}"/>` : ''}`
+      + `<path class="listen-plug" d="M${num(sx - width / 2 - 1.5, 1)} ${top - 5}h${num(width + 3, 1)}v6h-${num(width + 3, 1)}zM${num(ex - width / 2 - 0.8, 1)} ${top - 5}h${num(width + 1.6, 1)}v6h-${num(width + 1.6, 1)}z"/></g>`;
   }).join('');
-  const boxes = state.pieces.map((piece, index) => {
-    const covered = state.covered.includes(index);
-    return `<g class="ex-arc-piece${index === last ? ' ex-arc-target' : ''}${covered ? ' ex-arc-future' : ''}"><rect x="${x(index) - 50}" y="202" width="100" height="40"/><text x="${x(index)}" y="227" text-anchor="middle">${esc(covered ? '· · ·' : show(piece))}</text></g>`;
-  }).join('');
-  const spoken = heard.map(leg => `${leg.covered ? 'covered piece' : show(leg.piece)} ${pct(leg.share)}`).join(', ');
-  const covers = state.pieces.slice(0, last).map((piece, index) => {
+  const shares = heard.map(leg => `<span class="listen-share" style="--x:${num(x(leg.index) + wide(leg) / 2 + 5, 1)};--y:${top - 22}">${pct(leg.share)}</span>`).join('');
+  const face = (piece, row) => `<span class="dv-face"><strong>${esc(show(piece))}</strong><span class="listen-dots">${row.map(value =>
+    `<i class="${value > 0 ? '' : value < 0 ? 'negative' : 'zero'}" style="--m:${num(Math.min(1, Math.abs(value) / 1.3))}"></i>`).join('')}</span></span>`;
+  const spoken = heard.map(leg => `${show(leg.piece)} ${pct(leg.share)}${leg.covered ? ', covered' : ''}`).reverse().join('; ');
+  const modules = state.pieces.map((piece, index) => {
+    const at = `style="--x:${x(index) - 28};--y:${top};--w:56"`;
+    if (index === last) return `<span class="dv-m dv-m--screen" ${at} aria-hidden="true">${face(piece, trace.afterListening)}</span>`;
     const on = state.covered.includes(index);
-    return `<button type="button" data-act="cover" data-idx="${index}" data-fid="cover-${index}" aria-pressed="${on}"${live ? '' : ' disabled'}>${on ? 'uncover' : 'cover'} ${esc(show(piece))}</button>`;
+    return `<button type="button" class="listen-piece" ${at} data-act="cover" data-idx="${index}" data-fid="cover-${index}" aria-pressed="${on}" aria-label="${on ? 'uncover' : 'cover'} ${esc(show(piece))}"${live ? '' : ' disabled'}>`
+      + `<span class="dv-m dv-m--screen">${face(piece, M.embeddingFor(piece))}${on ? '<i class="dv-m dv-m--dot listen-lid"></i>' : ''}</span><span class="listen-do">${on ? 'uncover' : 'cover'}</span></button>`;
+  }).join('');
+  const wroteBy = key => trace.legs.filter(leg => leg.kind !== 'worked' && key in leg.wrote).map(leg => leg.kind === 'start' ? 'its own' : show(leg.piece));
+  const lamps = M.NOTES.map(note => {
+    const value = Math.max(0, trace.notes.afterListening[note.key]), by = wroteBy(note.key);
+    return lampRow(note, value, { overlap: value > 0.005 && !by.length, from: by[0] === 'its own' ? by.join(' + ') : by.length ? `from ${by.join(' + ')}` : '' });
   }).join('');
   const chip = (role, title, sub, dim = false) => `<span class="note-chip role-${role}${dim ? ' is-dim' : ''}"><b>${esc(title)}</b><small>${esc(sub)}</small></span>`;
   const start = trace.legs[0];
@@ -159,8 +172,11 @@ function listenParts(m, { live = true } = {}) {
     const wrote = Object.entries(leg.wrote).map(([key, value]) => `${label(key)} ${num(value, 4)}`).join(', ') || 'nothing';
     return `<tr><th scope="row">${esc(what)}</th><td>${leg.kind === 'heard' ? num(leg.share * 100, 2) + '%' : '—'}</td><td>${esc(wrote)}</td><td>[${leg.after.map(value => num(value, 3)).join(', ')}]</td></tr>`;
   }).join('');
-  const listen = `<figure class="ex-arcs listen-figure"><svg viewBox="0 0 700 250" role="img" aria-label="How much ${esc(show(trace.piece))} hears from each earlier piece: ${esc(spoken)}">${arcs}${boxes}</svg><figcaption>Thicker arc = larger share of what is heard.</figcaption></figure>`
-    + `<div class="cover-row"><span class="switch-label">Cover a word to see what goes missing</span>${covers}</div>`;
+  const listen = `<figure class="listen-figure"><p class="switch-label">Cover a word to see what goes missing</p><div class="dv"><div class="dv-lay">`
+    + `<div class="dv-rig" style="--w:342;--h:188"><svg class="dv-lines" viewBox="0 0 342 188" role="img" aria-label="How much ${esc(show(trace.piece))} hears from each earlier piece: ${esc(spoken)}">${cables}<path class="dv-cord listen-cord" d="M308 159V190"/><path class="dv-cord listen-cord-wide" d="M340 150H380"/></svg>`
+    + `${shares}${modules}<i class="dv-clip" style="--x:275;--y:150;--w:66"></i></div>`
+    + `<div class="dv-board listen-board"><p id="listen-board-label">${esc(show(trace.piece))}’s card, after listening</p><dl class="note-lamps" aria-labelledby="listen-board-label">${lamps}</dl></div></div></div>`
+    + `<figcaption>Thicker arc = larger share of what is heard.</figcaption></figure>`;
   const work = `<div class="notes-card viewfinder"><p class="panel-label">the card of the last piece · ${esc(show(trace.piece))}</p>`
     + `<div class="notes-row"><span class="notes-step">Starts with</span><span class="chips">${startChips}</span></div>`
     + `<div class="notes-row"><span class="notes-step">Hears</span><span class="chips">${heardChips}</span></div>`

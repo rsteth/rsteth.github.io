@@ -10,7 +10,6 @@
 .switch-group {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .switch-label {margin-right:8px;}
 .cover-row,.card-picker {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 36px;}
-#r-listen .cover-row {margin-bottom:0;}   /* inside the figure, whose padding is the space below */
 .card-picker {margin:20px 0 0;}
 /* Cards */
 /* fig. 02: the card as a module, and the reader clipped onto it (the parts are the site's device/device.css). */
@@ -55,12 +54,41 @@
 .note-read.is-leak .note-track>span {background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px);}
 .note-read b {font-weight:400;min-width:34px;text-align:right;}
 .note-read em {font-style:normal;font-size:10px;color:var(--accent);}
-/* Listening */
-.listen-figure svg {overflow:visible;}
-.listen-arc path {fill:none;stroke:var(--role);stroke-linecap:round;opacity:.9;}
-.listen-arc text {font:12px var(--font-mono);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round;}
-.listen-arc.is-covered path {stroke:#b9b2a3;stroke-dasharray:2 6;stroke-linecap:butt;}
-.listen-arc.is-covered text {fill:var(--off);}
+/* fig. 03: the pieces as modules, a cable from each earlier one into the last, and the reader on the last one. */
+.listen-figure {margin:20px 0 0;}
+.listen-figure>.switch-label {margin:0 0 12px;max-width:none;}
+.listen-figure .dv-lay {display:grid;}
+.dv-lines .listen-cable path {stroke:var(--role);stroke-linecap:butt;}
+.dv-lines .listen-cable .listen-hollow {stroke:var(--paper);}
+.dv-lines .listen-cable .listen-plug {fill:#4a4744;stroke:none;}
+.listen-share {font:max(10px,calc(11*var(--u))) var(--font-mono);color:var(--ink);}
+.listen-figure strong {display:block;font:calc(12*var(--u))/1 var(--font-mono);text-align:center;padding-top:calc(7*var(--u));letter-spacing:-.02em;}
+.listen-dots {display:grid;grid-template-columns:repeat(3,1fr);place-items:center;height:calc(26*var(--u));margin-top:calc(2*var(--u));padding:0 calc(4*var(--u));}
+.listen-dots i {display:block;flex:none;--d:calc((2.5 + 6*var(--m))*var(--u));width:var(--d);height:var(--d);border-radius:50%;box-sizing:border-box;background:var(--dv-ink);}
+.listen-dots .negative {background:none;border:calc(1.3*var(--u)) solid var(--dv-ink);}
+.listen-dots .zero {width:calc(4*var(--u));height:1px;border-radius:0;opacity:.5;}
+.learning-page .listen-figure .listen-piece {width:calc(56*var(--u));min-height:0;height:auto;padding:0;border:0;background:none;opacity:1;color:var(--ink);text-align:center;}
+.listen-piece .dv-m {position:relative;--w:56;}
+.listen-piece .listen-lid {position:absolute;--w:50;left:calc(3*var(--u));top:calc(4*var(--u));filter:drop-shadow(0 1px 2px rgb(0 0 0/.45));}
+.listen-do {display:block;font:max(10px,calc(11*var(--u)))/1 var(--font-mono);padding-top:calc(6*var(--u));text-decoration:underline;text-underline-offset:2px;}
+.listen-cord-wide {display:none;}
+.listen-board {container-type:inline-size;}
+.listen-board>p {font:12px/1.5 var(--font-mono);color:var(--dv-ink);margin:0;padding:12px 16px 0;max-width:none;}
+.note-lamp dd span {white-space:nowrap;color:color-mix(in srgb,var(--dv-ink) 72%,var(--dv-board));}
+@container(min-width:640px){
+ .listen-figure .dv-lay {grid-template-columns:auto minmax(0,1fr);column-gap:24px;align-items:center;}
+ .listen-cord {display:none;}.listen-cord-wide {display:block;}
+ .listen-board>p {padding:16px 20px 0;}
+}
+@container(max-width:330px){
+ .listen-board>p {padding:12px 12px 0;}
+ .listen-board .note-lamps {padding:8px 12px;font-size:11px;}
+ .listen-board :is(.note-lamp,dt,dd) {gap:8px;}
+ .listen-board dd span {font-size:10px;}
+}
+@container(min-width:900px){
+ .listen-figure .dv-lay {--u:1.45px;}
+}
 .notes-card {padding:0;margin:0;}
 .notes-row {display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line);}
 .notes-step {font:11px/1.6 var(--font-mono);color:var(--muted);padding-top:8px;}
@@ -132,7 +160,6 @@
  .notes-row {grid-template-columns:1fr;gap:4px;}.notes-step {padding-top:0;}
  .learning-page button.path-chip {font-size:14px;padding:8px 8px;}.learning-page button.path-chip.role-worked {margin-left:0;}
  .score-row {grid-template-columns:86px minmax(0,1fr);gap:8px;font-size:11px;}
- .listen-arc text {font-size:20px;}
  .path-candidate text {font-size:21px;}.path-candidate.is-top text {font-size:25px;}.path-label {font-size:19px;}
  .path-caption {font-size:12px;min-height:60px;}
 }

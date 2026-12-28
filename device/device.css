@@ -23,7 +23,7 @@
 .dv-lines .dv-head{fill:#85878a;stroke:none}
 .dv-m{display:block;width:calc(var(--w)*var(--u));background:url(modules.webp) no-repeat}
 .dv-m.is-off::after{content:'';position:absolute;inset:0;background:var(--paper,#fff);opacity:.6}
-/* cut by design/device/modules.py */
+/* the modules, cut from the 2015 render */
 .dv-m--screen{aspect-ratio:301/360;background-size:510.963% 100%;background-position:0% 0}
 .dv-m--lenses{aspect-ratio:296/173;background-size:519.595% 208.092%;background-position:24.718% 0}
 .dv-m--vents{aspect-ratio:148/173;background-size:1039.189% 208.092%;background-position:43.813% 0}
@@ -34,10 +34,12 @@
 /* end of the cut */
 .dv-face{position:absolute;left:8.6%;top:6.7%;width:82.4%;height:85.8%;box-sizing:border-box;background:var(--dv-board);color:var(--dv-ink);border-radius:3px;font-style:normal}
 .dv-clip{box-sizing:border-box;width:calc(var(--w)*var(--u));height:calc(20*var(--u));margin-top:calc(-10*var(--u));border:calc(5*var(--u)) solid var(--dv-lamp);border-radius:calc(4*var(--u))}
-.dv-board{background:var(--dv-board);color:var(--dv-ink);border-radius:4px;box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact;forced-color-adjust:none}
+.dv-board{position:relative;background:var(--dv-board);color:var(--dv-ink);border-radius:4px;box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact;forced-color-adjust:none}
 .dv-lamp{--v:0;--on:var(--dv-lamp);position:relative;display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle;flex:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dv-ink) 38%,transparent)}
 .dv-lamp::before,.dv-lamp::after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--on);opacity:var(--v);transition:opacity .3s}
 .dv-lamp::after{inset:-4px;opacity:clamp(0,(var(--v) - .9)*3,.24)}
+.dv-lamp--ring::before{background:none;box-shadow:inset 0 0 0 3px var(--on)}
+.dv-lamp--ring::after{content:none}
 .dv-lamp--mint{--on:var(--dv-ink)}
 .dv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.dv-lamp::before,.dv-lamp::after{transition:none}}
