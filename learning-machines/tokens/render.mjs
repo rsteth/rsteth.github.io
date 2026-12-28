@@ -120,7 +120,7 @@ export function cardHTML(m, index) {
 
 /* ---------- Listening and working out ---------- */
 // Steps A and B of section 03. Both read the same trace, so one function works out both drawings:
-// `listen` is the pieces as modules, the cables they are heard through and the reader on the last one, `work` the card of the last piece and its exact numbers.
+// `listen` is the pieces as modules, the cables they are heard through and the reader on the last one, `work` what the last piece works out from its card, and the exact numbers.
 function listenParts(m, { live = true } = {}) {
   const { trace, state } = m;
   const heard = trace.legs.filter(leg => leg.kind === 'heard');
@@ -151,21 +151,17 @@ function listenParts(m, { live = true } = {}) {
     const value = Math.max(0, trace.notes.afterListening[note.key]), by = wroteBy(note.key);
     return lampRow(note, value, { overlap: value > 0.005 && !by.length, from: by[0] === 'its own' ? by.join(' + ') : by.length ? `from ${by.join(' + ')}` : '' });
   }).join('');
-  const chip = (role, title, sub, dim = false) => `<span class="note-chip role-${role}${dim ? ' is-dim' : ''}"><b>${esc(title)}</b><small>${esc(sub)}</small></span>`;
-  const start = trace.legs[0];
-  const startChips = Object.keys(start.wrote).map(key => chip('start', label(key), `its own note · ${num(start.wrote[key])}`)).join('');
-  const heardChips = [...heard].sort((a, b) => a.index - b.index).map(leg => leg.covered
-    ? chip(legRole(leg), 'covered', 'nothing copied', true)
-    : Object.keys(leg.wrote).map(key => chip(legRole(leg), label(key), `from ${show(leg.piece)} · ${num(leg.wrote[key])}`)).join('')).join('');
-  const workedChips = trace.units.map(unit => unit.amount > 0
-    ? chip('worked', label(unit.writes), `worked out · ${num(unit.amount)}`)
-    : chip('worked', label(unit.writes), `needs ${UNIT_NEEDS[unit.key]}`, true)).join('');
-  const unitLines = trace.units.map(unit => {
-    const terms = Object.keys(unit.reads).map(key => `${label(key)} ${num(trace.notes.afterListening[key])}`).join(' + ');
-    const verdict = unit.amount > 0
-      ? `over the bar of ${num(unit.threshold)} ${EAST} writes ${num(unit.amount)} of ${quote(unit.writes)}`
-      : `under the bar of ${num(unit.threshold)} ${EAST} writes nothing`;
-    return `<p class="unit-line${unit.amount > 0 ? ' is-on' : ''}">${esc(terms)} = ${num(unit.input)} · ${verdict}</p>`;
+  // Each rule adds up its notes against one bar. The board draws the sum, each part in the colour of the piece its note was heard from.
+  // A sum that crosses the bar writes a note and lights the rule's lamp.
+  const full = 2.4, at = value => num(Math.min(value, full) / full * 100, 2);
+  const roleOf = key => { const leg = heard.find(leg => key in leg.wrote); return leg ? legRole(leg) : 'faint'; };
+  const rules = trace.units.map(unit => {
+    const on = unit.amount > 0, bar = num(unit.threshold);
+    const parts = Object.keys(unit.reads).map(key => [key, trace.notes.afterListening[key]]).filter(([, value]) => value > 0.005)
+      .map(([key, value]) => `<span class="work-part role-${roleOf(key)}" style="width:${at(value)}%">${esc(label(key))} ${num(value)}</span>`).join('');
+    return `<div class="work-rule${on ? ' is-on' : ''}"><p class="work-note"><i class="dv-lamp" style="--v:${num(Math.min(1, unit.amount))}" aria-hidden="true"></i><strong>${esc(label(unit.writes))}</strong><span>${on ? `writes ${num(unit.amount)}` : 'writes nothing'}</span></p>`
+      + `<p class="work-sum">${parts}<i class="work-bar" style="left:${at(unit.threshold)}%" aria-hidden="true"></i></p>`
+      + `<p class="work-why"><span>${num(unit.input)}, ${on ? 'over' : 'under'} the bar of ${bar}</span><span>needs ${UNIT_NEEDS[unit.key]}</span></p></div>`;
   }).join('');
   const rows = trace.legs.map(leg => {
     const what = leg.kind === 'start' ? `starts as ${show(leg.piece)}` : leg.kind === 'worked' ? `works out ${label(Object.keys(leg.wrote)[0])}` : `hears ${leg.covered ? 'a covered piece' : show(leg.piece)}`;
@@ -177,11 +173,7 @@ function listenParts(m, { live = true } = {}) {
     + `${shares}${modules}<i class="dv-clip" style="--x:275;--y:150;--w:66"></i></div>`
     + `<div class="dv-board listen-board"><p id="listen-board-label">${esc(show(trace.piece))}’s card, after listening</p><dl class="note-lamps" aria-labelledby="listen-board-label">${lamps}</dl></div></div></div>`
     + `<figcaption>Thicker arc = larger share of what is heard.</figcaption></figure>`;
-  const work = `<div class="notes-card viewfinder"><p class="panel-label">the card of the last piece · ${esc(show(trace.piece))}</p>`
-    + `<div class="notes-row"><span class="notes-step">Starts with</span><span class="chips">${startChips}</span></div>`
-    + `<div class="notes-row"><span class="notes-step">Hears</span><span class="chips">${heardChips}</span></div>`
-    + `<div class="notes-row"><span class="notes-step">Works out</span><span class="chips">${workedChips}</span></div>`
-    + `<div class="unit-lines">${unitLines}</div></div>`
+  const work = `<div class="dv"><div class="dv-board work-board">${rules}</div></div>`
     + `<details class="ex-details explanation"><summary>Inspect the exact numbers</summary><p>Every row below is computed from the one above it. Shares are a softmax of hand-written match scores; a share times ${M.LISTEN_GAIN} is the amount copied.</p>`
     + `<table><caption>The card of ${esc(show(trace.piece))}, step by step</caption><thead><tr><th>Step</th><th>Share</th><th>Writes</th><th>Six stored numbers afterwards</th></tr></thead><tbody>${rows}</tbody></table>`
     + `<p class="ex-label">The finished card</p>${vectorHTML(trace.output, { scale: 2.4, caption: 'The finished card: six stored numbers' })}${notesHTML(trace.notes.output, { scale: 2.6 })}</details>`;

@@ -6,25 +6,56 @@
     <title>Page not found — Robin Stethem</title>
     <meta name="robots" content="noindex">
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
-    <link rel="stylesheet" href="/styles.css?v=20261105-arrows">
+    <link rel="stylesheet" href="/homepage.css?v=20261124-1">
+    <style>
+        .lost { min-height: 100svh; }
+        .lost__home { text-decoration: none; }
+        .lost__home:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+        .lost__home .arrow { margin: 0 0.6em 0 0; }
+        .lost__part { display: block; width: min(52vw, 360px); height: auto; margin: auto; padding: 24px 0; }
+        .lost__part path + path { stroke: var(--ink); stroke-width: 0.6; stroke-dasharray: 2 1.6; stroke-linejoin: round; }
+        .lost__say { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 16px 48px; align-items: end; }
+        .lost__say p { margin: 0; max-width: 24ch; }
+        .lost__say ul { list-style: none; margin: 0; padding: 0; columns: 3; column-gap: 24px; color: var(--muted); }
+        .lost__say li { break-inside: avoid; padding: 2px 0; }
+        .lost__say a { text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+        .lost__say a:hover { color: var(--ink); }
+        .lost a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+        .hero.lost h1 { font-size: min(300px, calc((100vw - 2 * var(--gutter)) / 6.9)); margin-top: 24px; padding-bottom: 0.24em; }
+        @media (max-width: 700px) {
+            .lost__say { grid-template-columns: 1fr; }
+            .lost__say p { max-width: none; }
+            .lost__say ul { columns: 2; }
+            .lost__say li { padding: 4px 0; line-height: 1.4; }
+            .hero.lost h1 { font-size: 24vw; line-height: 0.88; white-space: normal; padding-bottom: 0.2em; }
+        }
+    </style>
 </head>
 <body>
-    <main class="container project-detail">
-        <a class="project-detail__back" href="/"><svg class="arrow arrow-w arrow-before" viewBox="0 0 24 11" aria-hidden="true" focusable="false"><path d="M24 5.5H1.2M6 1 1.2 5.5 6 10"/></svg>robin stethem</a>
-        <article class="object-work">
-            <h1>Page not found</h1>
-            <p>That page doesn't exist, or it moved. Try one of these:</p>
-            <ul>
-                <li><a href="/">All projects</a></li>
-                <li><a href="/market-river/">Market River</a></li>
-                <li><a href="/objects/mysterious-modular-device/">Mysterious Modular Device</a></li>
-                <li><a href="/objects/fischer-price-revolutionary-device/">Fischer Price Revolutionary Device</a></li>
-                <li><a href="/objects/the-spoon-app/">The Spoon App</a></li>
-                <li><a href="/great_circle/">Great Circle</a></li>
-                <li><a href="/verbosele/">Verbosele</a></li>
-                <li><a href="/focus-speed-reader/">Focus Speed Reader</a></li>
-            </ul>
-        </article>
-    </main>
+<main class="hero lost">
+    <div class="hero__bar mono">
+        <a class="lost__home" href="/"><svg class="arrow arrow-w" viewBox="0 0 24 11" aria-hidden="true" focusable="false"><path d="M24 5.5H1.2M6 1 1.2 5.5 6 10"/></svg>robin stethem</a>
+    </div>
+    <svg class="lost__part" viewBox="-13 -163 98 58" fill="none" aria-hidden="true"><path d="M36-154 84-130 36-106-12-130z" fill="#ddd6c6" opacity=".6"/><path d="M36-162 52-154V-138L36-130 20-138V-154zM20-154 36-146 52-154M36-146V-130"/></svg>
+    <div class="lost__say">
+        <p>That page doesn't exist, or it moved. Try one of these:</p>
+        <ul class="mono">
+            <li><a href="https://museumor.com">Museum of Other Realities</a></li>
+            <li><a href="/learning-machines/">Learning Machines</a></li>
+            <li><a href="https://reads.sh">Reads</a></li>
+            <li><a href="https://gathermotion.io">Gather Motion</a></li>
+            <li><a href="/objects/mysterious-modular-device/">Mysterious Modular Device</a></li>
+            <li><a href="https://cve-compass.org">CVE Compass</a></li>
+            <li><a href="/design-system/">Design System</a></li>
+            <li><a href="/objects/fischer-price-revolutionary-device/">Fischer Price Revolutionary Device</a></li>
+            <li><a href="/market-river/">Market River</a></li>
+            <li><a href="https://prosocial.design">Prosocial Design</a></li>
+            <li><a href="/great_circle/">Great Circle</a></li>
+            <li><a href="/verbosele/">Verbosele</a></li>
+            <li><a href="/objects/the-spoon-app/">The Spoon App</a></li>
+        </ul>
+    </div>
+    <h1>page not found</h1>
+</main>
 </body>
 </html>

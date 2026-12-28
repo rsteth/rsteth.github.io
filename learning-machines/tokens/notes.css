@@ -89,18 +89,24 @@
 @container(min-width:900px){
  .listen-figure .dv-lay {--u:1.45px;}
 }
-.notes-card {padding:0;margin:0;}
-.notes-row {display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line);}
-.notes-step {font:11px/1.6 var(--font-mono);color:var(--muted);padding-top:8px;}
-.chips {display:flex;flex-wrap:wrap;gap:8px;}
-.note-chip {display:flex;flex-direction:column;gap:2px;padding:8px 12px 8px 12px;border:1px solid var(--line);border-left:4px solid var(--role);background:var(--paper);min-width:0;}
-.note-chip b {font:500 15px/1.3 var(--font-heading);}
-.note-chip small {font:10px/1.5 var(--font-mono);color:var(--muted);}
-.note-chip.is-dim {border-style:dashed;border-left-style:dashed;border-left-width:1px;}
-.note-chip.is-dim b {color:var(--off);font-weight:400;}
-.unit-lines {border-top:1px solid var(--line);padding-top:12px;margin-top:4px;}
-.unit-line {font:11px/1.8 var(--font-mono);color:var(--off);margin:2px 0!important;overflow-wrap:anywhere;}
-.unit-line.is-on {color:var(--ink);}
+/* Fig. 04: the reader's board again, with one sum against one bar for each rule */
+.work-board {padding:8px 16px;}
+.work-rule {padding:16px 0;}
+.work-rule + .work-rule {border-top:1px solid color-mix(in srgb,var(--dv-ink) 16%,transparent);}
+.learning-page .work-rule p {margin:0;max-width:none;font:12px/1.6 var(--font-mono);color:color-mix(in srgb,var(--dv-ink) 64%,transparent);}
+.learning-page .work-rule .work-note {display:flex;align-items:center;gap:12px;font-size:14px;}
+.work-note strong {font-weight:400;}
+.work-note span {margin-left:auto;}
+.learning-page .work-rule.is-on .work-note,.work-rule.is-on .work-why span:first-child {color:var(--dv-ink);}
+.learning-page .work-rule .work-sum {position:relative;display:flex;height:36px;margin:12px 0;background:color-mix(in srgb,var(--dv-ink) 8%,transparent);}
+.work-part {box-sizing:border-box;display:flex;align-items:center;padding:0 8px;background:var(--role);color:var(--dv-board);white-space:nowrap;overflow:hidden;border-right:2px solid var(--dv-board);}
+.work-part + .work-part {justify-content:flex-end;}
+.work-bar {position:absolute;top:-8px;bottom:-8px;border-left:2px dashed var(--dv-ink);}
+.is-on .work-bar {border-left:2px solid var(--dv-lamp);}
+.work-why {display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px;}
+@container(max-width:320px){
+ .work-part {padding:0 4px;font-size:10px;letter-spacing:-.02em;}
+}
 /* Path */
 .path-figure {margin:0;}
 .path-sentence {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;}
@@ -157,7 +163,6 @@
 .ribbon-text {margin-top:-20px!important;}
 @media(max-width:540px){
  .note-read {grid-template-columns:104px minmax(0,1fr);gap:8px;font-size:11px;}
- .notes-row {grid-template-columns:1fr;gap:4px;}.notes-step {padding-top:0;}
  .learning-page button.path-chip {font-size:14px;padding:8px 8px;}.learning-page button.path-chip.role-worked {margin-left:0;}
  .score-row {grid-template-columns:86px minmax(0,1fr);gap:8px;font-size:11px;}
  .path-candidate text {font-size:21px;}.path-candidate.is-top text {font-size:25px;}.path-label {font-size:19px;}

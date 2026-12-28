@@ -9,6 +9,9 @@
   <link rel="icon" href="../favicon.png">
   <link rel="stylesheet" href="../styles.css?v=20261105-arrows">
   <link rel="stylesheet" href="learning.css?v=20261105-arrows">
+  <link rel="stylesheet" href="../device/device.css">
+  <link rel="stylesheet" href="index.css">
+  <script type="module" src="index.mjs"></script>
 </head>
 <body>
 <main class="container learning-page">
@@ -19,7 +22,10 @@
     <p>Small experiments for understanding what happens inside a model.</p>
   </header>
 
+  <div class="parts">
+  <i class="dv part-clip" aria-hidden="true"><i class="dv-clip" style="--w:80"></i></i>
   <section aria-labelledby="tokens">
+    <i class="dv part" aria-hidden="true"><i class="dv-m dv-m--screen" style="--w:64"></i></i>
     <p class="eyebrow">01 / tokens</p>
     <h2 id="tokens"><a href="tokens/">What is a token?<svg class="arrow arrow-ne arrow-after" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.2 21.8 20.6 3.4M6.4 3.4h14.2v14.2"/></svg></a></h2>
     <p>What goes into a language model, what comes out, and what happens in the middle.</p>
@@ -27,6 +33,7 @@
   </section>
 
   <section aria-labelledby="second">
+    <i class="dv part" aria-hidden="true"><i class="dv-m dv-m--camera" style="--w:48"></i></i>
     <p class="eyebrow">02 / attention and memory</p>
     <h2 id="second"><a href="attention-and-memory/">How much does a model need to keep?<svg class="arrow arrow-ne arrow-after" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.2 21.8 20.6 3.4M6.4 3.4h14.2v14.2"/></svg></a></h2>
     <p>To write the next token, a full-attention layer keeps a card for every token it has read so far. A recurrent layer rewrites one fixed-size state instead.</p>
@@ -34,6 +41,7 @@
   </section>
 
   <section aria-labelledby="third">
+    <i class="dv part" aria-hidden="true"><i class="dv-m dv-m--dial" style="--w:48"></i></i>
     <p class="eyebrow">03 / manifolds and motion</p>
     <h2 id="third"><a href="manifolds/">How many dimensions does a movement need? <svg class="arrow arrow-e" viewBox="0 0 24 11" aria-label="to" role="img"><path d="M0 5.5h22.8M18 1l4.8 4.5L18 10"/></svg></a></h2>
     <p>The smaller spaces hiding inside complicated machines.</p>
@@ -41,6 +49,7 @@
   </section>
 
   <section aria-labelledby="fourth">
+    <i class="dv part" aria-hidden="true"><i class="dv-m dv-m--lenses" style="--w:72"></i></i>
     <p class="eyebrow">04 / talking in vectors</p>
     <h2 id="fourth"><a href="vectors/">Can language models speak in shapes? <svg class="arrow arrow-e" viewBox="0 0 24 11" aria-label="to" role="img"><path d="M0 5.5h22.8M18 1l4.8 4.5L18 10"/></svg></a></h2>
     <p>As a language model reads, its vectors trace paths through a space with many dimensions, but a message carries only what it puts into words. We tried sending the shape instead.</p>
@@ -48,11 +57,13 @@
   </section>
 
   <section aria-labelledby="fifth">
+    <i class="dv part" aria-hidden="true"><i class="dv-m dv-m--dot" style="--w:48"></i></i>
     <p class="eyebrow">05 / loops and chains</p>
     <h2 id="fifth"><a href="loops-and-chains/">Can a language model think without writing it down? <svg class="arrow arrow-e" viewBox="0 0 24 11" aria-label="to" role="img"><path d="M0 5.5h22.8M18 1l4.8 4.5L18 10"/></svg></a></h2>
     <p>We trained two tiny models to solve the same puzzle: one writes each step as a token and reads it back, while the other feeds its hidden state back through the same layer for another pass.</p>
     <p class="small">Measured experiment · trained toy models run in your browser</p>
   </section>
+  </div>
 
   <footer>
     <p>The mechanics live separately in <a href="https://github.com/rsteth/learning-machines">Learning Machines on GitHub</a>. Each experiment runs without this site. Browse the source, assumptions and tests, or run an experiment locally.</p>

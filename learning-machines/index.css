@@ -1,0 +1,13 @@
+/* The series index: each article has a module of the modular device, all on one rail. The clip slides to the article you are on (index.mjs). */
+.parts {position:relative;--part-x:-116px;--gap:80px;}
+.parts section {position:relative;}
+.part,.part-clip {--u:1px;position:absolute;left:var(--part-x);top:-20px;width:80px;height:80px;pointer-events:none;}
+.part {display:flex;align-items:center;justify-content:center;z-index:1;}
+.part-clip {z-index:2;translate:0 var(--to,0px);transition:translate .35s cubic-bezier(.3,.7,.2,1);}
+.part-clip .dv-clip {position:absolute;left:0;top:40px;}
+.parts section:not(:last-of-type)::before {content:"";position:absolute;left:calc(var(--part-x) + 37px);top:20px;width:6px;height:calc(100% + var(--gap));background:#a9abae;}
+/* The module opens its article too. */
+.parts h2 a::after {content:"";position:absolute;left:var(--part-x);top:-20px;width:80px;height:80px;z-index:3;}
+@media(max-width:960px) {.parts {--part-x:-8px;}.parts section {padding-left:88px;}}
+@media(max-width:540px) {.parts {--gap:64px;--part-x:-16px;}.parts section {padding-left:72px;}.part,.part-clip {scale:.8;}}
+@media print {.part-clip {display:none;}}
