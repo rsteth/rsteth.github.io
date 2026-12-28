@@ -1,0 +1,48 @@
+/* The 2015 device comes apart and restacks as a column of layers. Without the script the four lines read as plain paragraphs. */
+.restack__text p { margin: 24px 0; text-align: left; }
+.restack__world, .restack__lamps { display: none; }
+.restack--live { height: 460vh; height: 460svh; margin-top: 24px; }
+.restack--live .restack__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.restack--live .restack__world { display: block; position: absolute; left: 50%; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.restack__world div { position: absolute; left: 0; top: 0; box-sizing: border-box; transform-origin: 0 0; will-change: transform; }
+.restack__world .m { background: url("../../images/invisible-objects/IMG_8487.jpeg") 0 0 / 1440px 1080px; }
+.restack__world canvas { position: absolute; left: 0; top: 0; }
+.restack--live .restack__lamps { display: block; position: absolute; left: 0; top: 0; border-radius: 4px; opacity: 0; }
+.restack--live .restack__text p { position: absolute; inset: auto 0 20px; height: 7.6em; margin: 0; line-height: 1.5; opacity: 0; transition: opacity .25s; }
+.restack--live .restack__text p.on { opacity: 1; }
+.restack__lamp { display: none; }
+.restack--live .restack__lamp.on { display: block; }
+.restack__lamp b { display: inline-block; width: 1.35em; font-weight: inherit; font-variant-numeric: tabular-nums; text-align: right; }
+.restack__lamp i { display: block; font-style: normal; }
+
+/* A finger on a diagram only plays or scrolls: nothing in it can be selected, dragged or long-pressed. */
+.restack, .restack *, .device__frame { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
+
+/* The two devices, running in the page. */
+.device { margin-top: 72px; text-align: left; }
+.device h2 { margin: 0 0 20px; font-size: clamp(24px, 2.6vw, 30px); letter-spacing: -.03em; line-height: 1.2; }
+.device p { margin: 24px 0; }
+.device ul { margin: 24px 0; padding: 0; list-style: none; }
+.device li { margin: 14px 0; }
+.device__frame { display: block; width: 100%; border: 0; margin: 32px 0; }
+.device__frame--read { height: 748px; background: #d8e1db; }
+@media (max-width: 640px) {
+    .device__frame { width: calc(100% + 40px); margin-inline: -20px; }
+    .device__frame--read { height: clamp(676px, 96svh + 56px, 856px); }
+}
+@media (min-width: 980px) {
+    .device__frame { --w: min(1080px, 100vw - 100px); width: var(--w); margin-left: calc(50% - var(--w) / 2); }
+}
+@media (max-width: 640px) { .restack--live .restack__text p { height: 9.1em; } }
+@media (prefers-reduced-motion: reduce) { .restack--live .restack__text p { transition: none; } }
+
+/* Last, a device that builds itself. It has no background of its own, and a finger on it only scrolls the page. */
+.device-loop { height: 720px; margin: 72px 0 0; overflow: hidden; }
+.device-loop iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
+@media (max-width: 640px) { .device-loop { height: clamp(440px, 70svh, 580px); margin-inline: -20px; } }
+@media (min-width: 980px) { .device-loop { --w: min(1080px, 100vw - 100px); width: var(--w); margin-left: calc(50% - var(--w) / 2); } }
+
+/* The second photo, cut out so the two devices sit on the wood: edge to edge on a phone, fading out on wider screens. */
+.on-wood { display: block; margin: 40px 0; }
+@media (max-width: 640px) { .on-wood { margin-inline: -20px; } }
+@media (min-width: 980px) { .on-wood { --w: min(1080px, 100vw - 100px); width: var(--w); margin-left: calc(50% - var(--w) / 2); } }

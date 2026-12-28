@@ -27,6 +27,8 @@
     <link rel="preload" href="../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../fonts/space-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../styles.css?v=20261105-arrows">
+    <link rel="stylesheet" href="restack.css">
+    <script type="module" src="restack.js"></script>
 
     <script type="application/ld+json">
     {
@@ -54,9 +56,43 @@
                 <img src="../../images/invisible-objects/IMG_8487.jpeg" alt="The colorful Mysterious Modular Device assembled upright against a white background" class="centered-image" width="1440" height="1080" loading="eager" fetchpriority="high" decoding="async">
                 <h1 id="modular-device-title">Mysterious Modular Device</h1>
                 <p>Mysterious Modular Device comes in pieces and you assemble it yourself. You aren't quite sure what all the pieces do but you know you need all of them for the device to function. The device is an integral part of your life, and so the complete device also completes you.</p>
-                <img src="../../images/invisible-objects/IMG_8488.jpeg" alt="Two configurations of the Mysterious Modular Device on a wooden tabletop beside a window" class="centered-image" width="1620" height="1080" loading="lazy" decoding="async">
+                <picture class="on-wood">
+                    <source media="(max-width: 640px)" srcset="../../images/invisible-objects/IMG_8488-wood.webp">
+                    <img src="../../images/invisible-objects/IMG_8488-wood-fade.webp" alt="Two configurations of the Mysterious Modular Device on a wooden tabletop, one lying flat and one standing" class="centered-image" width="1620" height="996" loading="lazy" decoding="async">
+                </picture>
                 <p>Mysterious Modular Device is a commentary on what Albert Borgmann describes as the dichotomy between opaque and articulate design. Modern consumer electronics are typically opaque in their design in that it obscures mechanism and function as opposed to expressing it, because of this our cell phones now have capabilities far beyond our ability to understand or relate. <strong>Mysterious Modular Device attempts to articulate the seemingly benign but potentially sinister nature of the opaque black boxes we take for granted.</strong></p>
             </article>
+            <section class="restack" id="restack" aria-label="The seven modules restack into a column">
+                <div class="restack__stage">
+                    <div class="restack__world" aria-hidden="true"></div>
+                    <canvas class="restack__lamps" role="img" aria-label="The reader's lamps, two lit at a time"></canvas>
+                    <div class="restack__text">
+                        <p>2015. Seven modules make a phone.</p>
+                        <p>2026. Put the same seven in one column, with a line running through them. A language model is built like this, one layer on the next.</p>
+                        <p>What came before goes in at the bottom. A guess at what comes next comes out on the screen. Nobody decided what each layer does.</p>
+                        <p>So clip a reader onto one layer: a second network that only watches, and tells you what it sees with a few lamps. <span class="restack__lamp" id="restack-lamp">Lamp <b>1</b> is lit, <b>90</b>% fit. It may mean: <i></i></span></p>
+                    </div>
+                </div>
+            </section>
+            <section class="device" aria-labelledby="read-title">
+                <h2 id="read-title">Reading one</h2>
+                <p>This one works. It watches a row of glyphs go by and guesses the next. A language model does the same with words, at an enormous scale. This one is far simpler and only ever sees the last three.</p>
+                <p>It was trained, not designed. It starts out guessing blindly, and within seconds it is right as often as the pattern allows. Nobody chose what its three middle modules do. Look inside one and you find 24 numbers with no labels. The square lights on its front are those numbers as it works them out: the bigger the number, the brighter the light, and zero is dark.</p>
+                <p>To find out what a module is for, you put an observer on it. The orange clip is one: a second small network called a transcoder. It watches what goes into the module and what comes out, and learns to do the same job in a form you can follow. It has 24 lamps and may light only two at a time, so each lamp has a chance to mean one thing.</p>
+                <p>Researchers read language models with the same kind of tool, using many thousands of lamps.</p>
+                <iframe class="device__frame device__frame--read" data-src="read/index.html#embed" title="A small device that guesses the next glyph, with a reader clipped onto it"></iframe>
+                <ul>
+                    <li><strong>Tap a lamp</strong> to see what it seems to mean. Hold it down to switch it on, and see whether the guess moves.</li>
+                    <li><strong>Missed:</strong> the line under the lamps is the part of the module's work that they failed to capture for this glyph. The calmer it is, the more they caught. It has nothing to do with the red crosses, which mark the device's wrong guesses.</li>
+                    <li><strong>Listen:</strong> the reader only watches. The module still does its own job, so the guesses don't change.</li>
+                    <li><strong>Splice:</strong> the reader takes the module's place, and the device has to run on the reader's version. The better it still guesses, the more of the job the reader has caught. The module's lights turn round and orange, because they are the reader's lamps now.</li>
+                    <li><strong>Pull:</strong> the module is switched off and nothing takes its place, so you can see what the device forgets. Watch the lights above it change too. A small orange glyph is a wrong guess it would have got right before. On the first device, try module 2: without it, most solid glyphs come out hollow. Then tap module 3, and it goes the other way.</li>
+                    <li><strong>Noise out</strong> leaves half of the reader untrained. Its lamps are almost as easy to describe, but the missed line jumps, and it does the job worse when you splice it in. A good description is not the same as understanding the piece.</li>
+                </ul>
+            </section>
+            <div class="device-loop" role="img" aria-label="A new Mysterious Modular Device in the 2015 colors. It turns slowly while pieces add themselves, then they all fly up and vanish, and it starts again.">
+                <iframe src="build/index.html" title="A device building itself" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+            </div>
     </main>
 </body>
 </html>
