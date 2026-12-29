@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Source for images/og/home.png, the homepage link preview (1200 × 630).
+  Source for images/og/home-2.png, the homepage link preview (1200 × 630).
   The name is the homepage's own, and one work is hung above it: the drawing
   and its wall label are read from index.html when this page renders, so the
   card follows the homepage. Change WORK below to hang a different one.
@@ -9,7 +9,7 @@
     python3 -m http.server 8765 --bind 127.0.0.1
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
       --window-size=1200,630 --force-device-scale-factor=1 --hide-scrollbars \
-      --virtual-time-budget=4000 --screenshot=images/og/home.png \
+      --virtual-time-budget=4000 --screenshot=images/og/home-2.png \
       http://127.0.0.1:8765/scripts/og-home.html
 
   Link previews are cached by URL, so publish a changed image under a new
