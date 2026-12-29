@@ -116,7 +116,7 @@ a { color: inherit; }
 }
 .film__toggle:hover { color: var(--room-ink); }
 .room .placard { grid-column: 9 / -1; padding-left: 8px; margin-top: -6px; }
-.room .placard__no, .room .placard__medium { color: var(--room-muted); }
+.room .placard__no { color: var(--room-muted); }
 .room .placard h2 { font-size: clamp(30px, 3.1vw, 42px); }
 .room .placard__action { color: var(--room-accent); }
 
@@ -131,7 +131,6 @@ a { color: inherit; }
     line-height: 1.15;
     letter-spacing: -0.03em;
 }
-.placard__medium { display: block; margin-top: 6px; color: var(--muted); }
 .placard p { margin: 14px 0 0; max-width: 46ch; }
 .placard__action {
     display: inline-block; margin-top: 14px; color: var(--accent);

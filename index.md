@@ -16,7 +16,7 @@ Learning Machines: https://stethem.com/learning-machines/ — small ML teaching 
 
 ## late.surf
 
-Roll with your friends instead of doom scrolling alone. Choose Skate or Snow and ride downhill. Go solo or share a link with up to five friends.
+Roll with your friends instead of doomscrolling alone.
 
 https://late.surf
 

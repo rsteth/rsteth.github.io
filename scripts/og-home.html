@@ -50,7 +50,7 @@
 <body>
 <p class="bar mono">stethem.com</p>
 <div class="work">
-    <div class="placard"><span class="mono" data-no></span><h2 data-title></h2><span class="mono" data-medium></span></div>
+    <div class="placard"><span class="mono" data-no></span><h2 data-title></h2></div>
     <div data-art></div>
 </div>
 <h1>robin stethem</h1>
@@ -64,7 +64,6 @@
         const work = home.querySelector(`.work[data-no="${WORK.no}"]`);
         document.querySelector("[data-no]").textContent = work.querySelector(".placard__no").textContent;
         document.querySelector("[data-title]").textContent = work.querySelector(".placard h2").textContent;
-        document.querySelector("[data-medium]").textContent = work.querySelector(".placard__medium").textContent;
         const art = document.importNode(work.querySelector(`.frame ${WORK.art}`), true);
         art.setAttribute("viewBox", WORK.crop.join(" "));
         art.setAttribute("width", WORK.crop[2]);
